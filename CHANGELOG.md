@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90q beta · 2026-11-30 · Tap PREVIOUS, KG or REPS
+- Live workout: the PREVIOUS, KG and REPS column titles (and KG / REPS / "Last time" in Focus) open a small sheet:
+  - **Previous values:** Any workout (last time you did the exercise, as before) or Same routine (last time in this routine). Saved as a setting; the PREVIOUS column and Focus "Last time" follow it.
+  - **Weight:** what to type for this exercise (total with the bar for barbells, one dumbbell, one side, assistance, stack / plates), kg / lb switch for the exercise, and "Machine weight" for machines.
+  - **Reps:** the rep range when there is one, how to change it in Edit workout (button), and what RIR means.
+  EN + FR. (Serena)
+
 ## 0.90p beta · 2026-11-30 · RIR back on the reps box
 - Live workout list: the RIR button is back as a small badge at the top right of the reps box (as before 0.90k); no separate RIR column, so KG and REPS are wider again. Rows get a little more space between them so the badge doesn't touch the row above. (Serena)
 

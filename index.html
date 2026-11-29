@@ -1018,6 +1018,25 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .lvc .lvnotes{margin-top:.6rem}
 .lvrange{display:inline-flex;align-items:center;height:1.35rem;padding:0 .4rem;margin-left:.4rem;vertical-align:.12em;border-radius:5px;background:oklch(0.92 0.05 35);color:oklch(0.4 0.1 35);font-size:.72rem;font-weight:650;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration:none}
 [data-theme="dark"] .lvrange{background:oklch(0.42 0.08 35 / 55%);color:oklch(0.9 0.05 35)}
+.lvhb,.lvhd2{all:unset;box-sizing:border-box;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);transition:background var(--t-micro,.18s) var(--e-out,ease-out)}
+.lvhb{font-size:.68rem;color:var(--muted);font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.fflds.lab .lvhb{font-size:inherit;letter-spacing:inherit}
+.lvhb:hover,.lvhd2:hover{background:color-mix(in oklch,var(--ink) 6%,transparent)}
+.lvhb:active,.lvhd2:active{background:color-mix(in oklch,var(--ink) 10%,transparent)}
+.lvhb:focus-visible,.lvhd2:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
+.lvsh h3{margin:0 0 .9rem;text-align:center}
+.lvsh p{margin:0 0 .6rem;line-height:1.45}
+.lvopt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:.8rem;width:100%;min-height:56px;padding:.7rem .5rem;border-radius:var(--r-md)}
+.lvopt+.lvopt{margin-top:.2rem}
+.lvopt:hover{background:color-mix(in oklch,var(--ink) 4%,transparent)}
+.lvopt:focus-visible{outline:2px solid var(--plum);outline-offset:-2px}
+.lvopt .rad{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong,rgb(0 0 0 / 25%));margin-top:.1rem;display:grid;place-items:center;transition:background var(--t-micro,.18s) var(--e-out,ease-out)}
+.lvopt[aria-checked="true"] .rad{background:var(--plum);border-color:var(--plum)}
+.lvopt[aria-checked="true"] .rad::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-accent,#fff)}
+.lvopt b{display:block;font-weight:650}.lvopt small{display:block;color:var(--muted);font-size:.85rem;margin-top:.15rem;line-height:1.35}
+.lvrow{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.8rem 0 .2rem;padding:.6rem .8rem;border-radius:var(--r-md);background:color-mix(in oklch,var(--ink) 5%,transparent)}
+.lvsh .lvgo{width:100%;margin-top:.9rem}
+@media (prefers-reduced-motion:reduce){.lvhb,.lvhd2,.lvopt .rad{transition:none}}
 .lvtag{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.82rem}
 .lvtag .lvlab{margin-top:0}
 .lvwnote{display:flex;gap:.5rem;align-items:flex-start}.lvwnote .i{flex:none;margin-top:.15rem;color:var(--plum)}
@@ -4664,7 +4683,7 @@ function posTog(n,l){const all=posLabels(n);let s=posSel(n).slice();if(s.include
 function liveFields(name){const md=exMode(name);return md==="c"?[["min","MIN"],["speed","KM/H"]]:md==="t"?[["sec","SEC"]]:md==="wt"?[["w","KG"+(dbCount(name)>1?" (EACH)":perSide(name)?" (1 SIDE)":"")],["sec","SEC"]]:md==="r"?[["r","REPS"]]:[["w",(isAssisted(name)?"ASSIST ":"")+(isLb(name)?"LB":"KG")+(perSide(name)?" (1 SIDE)":"")],["r","REPS"]]}
 function liveDef(e){const dy=window._phDay||(A()&&A().day);const d=dy&&S.core.workout[dy];const d0=(d&&d.ex.find(x=>x.name===e.name))||{name:e.name,reps:e.reps,sets:e.sets.filter(x=>x.t!=="W").length||3};const po=e.sets.filter(x=>setCls(x)!=="W").some(x=>kindOf(x)==="PO");return Object.assign({},d0,e.prog?{prog:e.prog}:{},{_po:po})}
 const setCls=x=>{const k=kindOf(x);return k==="W"||k==="FE"?"W":isSideSet(x)?x.t:"N"};
-function prevSetAt(name,e,k){const h=(S.core.lifts||{})[name];if(!h||!h.length)return null;const cur=e.sets[k];if(!cur)return null;const c=setCls(cur);const idx=e.sets.slice(0,k).filter(x=>setCls(x)===c).length;const last=h[h.length-1].sets||[];let ps=last.filter(x=>setCls(x)===c);if(!ps.length&&c!=="W"&&c!=="N")ps=last.filter(x=>setCls(x)==="N");return ps[idx]||null}
+function prevSetAt(name,e,k){const h=(S.core.lifts||{})[name];if(!h||!h.length)return null;const cur=e.sets[k];if(!cur)return null;const c=setCls(cur);const idx=e.sets.slice(0,k).filter(x=>setCls(x)===c).length;const le=prevEntry(h);if(!le)return null;const last=le.sets||[];let ps=last.filter(x=>setCls(x)===c);if(!ps.length&&c!=="W"&&c!=="N")ps=last.filter(x=>setCls(x)==="N");return ps[idx]||null}
 function rangeNext(e,k){const s=e.sets[k];if(!s||setCls(s)==="W"||kindOf(s)==="D"||kindOf(s)==="B")return null;let m="";try{m=methodFor(liveDef(e),window._phDay||(A()&&A().day))}catch(_){}if(m!=="range"||exMode(e.name)!=="w"||isAssisted(e.name))return null;
  const same=x=>x.done&&setCls(x)!=="W"&&kindOf(x)!=="D"&&kindOf(x)!=="FE"&&(!isSideSet(s)||x.t===s.t)&&parseFloat(x.w)&&rrReps(x);let j=k-1;while(j>=0&&!same(e.sets[j]))j--;if(j<0)return null;
  const p=e.sets[j],w=+p.w,r=rrReps(p);const [lo,hi]=kindOf(p)==="PO"?PO_RANGE:repRange(liveDef(e).reps);const inc=incFor(e.name,w);
@@ -4860,10 +4879,10 @@ function focusCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=live
  if(md==="c"){const el=cdElapsed(e);h+=`<div class="row" style="align-items:center;gap:.6rem;margin:.2rem 0 .6rem"><span class="bignum cdtime" data-i="${i}">${fmtClock(el/1000)}</span><span class="grow"></span>${e.cStart?`<button class="ghost small" onclick="cdPause(${i})">❚❚</button>`:`<button class="small" onclick="cdStart(${i})">▶ ${el?LL("Resume","Reprendre"):LL("Start","Démarrer")}</button>`}${el?`<button class="ghost small" onclick="cdStop(${i})">■</button>`:""}</div>`}
  if(!s){h+=`<div class="fset fall"><b>✓ ${LL("All sets done","Toutes les séries faites")}</b><button class="ghost small" style="margin-top:.5rem" onclick="addLiveSet(${i})">＋ ${LL("Add set","Ajouter une série")}</button></div></div>`;return h}
  const p=prevSetAt(e.name,e,k);let tg="";if(!e.plan&&md!=="c"){try{const t=nextTarget(liveDef(e),a.day);if(t.range)tg={range:t};else if(t.text)tg=t.text}catch(_){}}
- h+=`<div class="fset ${s.done?"isdone":""}"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${LL("Set","Série")} ${focusSetLab(e,k)}</b><span class="muted" style="font-size:.82rem">${LL("Last time","La dernière fois")}: ${p?esc(fmtSet(e.name,p)):"—"}</span></div>
+ h+=`<div class="fset ${s.done?"isdone":""}"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${LL("Set","Série")} ${focusSetLab(e,k)}</b><button type="button" class="lvhd2 muted" style="font-size:.82rem" onclick="lvHdSheet('prev',${i})">${LL("Last time","La dernière fois")}: ${p?esc(fmtSet(e.name,p)):"—"}</button></div>
   ${tg&&tg.range?"":tg?`<div class="muted" style="font-size:.8rem;margin:.25rem 0 0">🎯 ${esc(tg)}</div>`:""}
   ${e.sets.some(x=>x.t==="PO")?`<div class="row fposrow"><b>PO</b>${posLabels(e.name).map(l=>`<button class="chip ${posSel(e.name).includes(l)?"on":""}" aria-pressed="${posSel(e.name).includes(l)}" onclick="posTog(${esc(JSON.stringify(e.name))},'${l}')">${esc(posLab(l))}</button>`).join("")}</div>`:""}
-  <div class="fflds lab" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${f.map(x=>`<span>${x[1]}</span>`).join("")}</div>
+  <div class="fflds lab" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${f.map(x=>x[0]==="w"||x[0]==="r"?lvHdBtn(x[0],i,x[1]):`<span>${x[1]}</span>`).join("")}</div>
   <div class="fflds" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${liveInputsHTML(i,k,e,s,f)}</div>
   ${kindOf(s)==="PO"?`<div class="fflds poslab" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${f.map(([fld])=>fld==="r"?`<span class="posnames">${posSel(e.name).map(l=>`<span>${esc(posLab(l))}</span>`).join("")}</span>`:"<span></span>").join("")}</div>`:""}
   <button class="fdone ${s.done?"ghost":""}" onclick="focusDone(${i},${k})">${s.done?LL("Undo ✓","Annuler ✓"):"✓ "+LL("Complete set","Valider la série")}</button>
@@ -6165,7 +6184,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90p beta";
+const APP_VERSION="0.90q beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6797,6 +6816,24 @@ function exBestHTML(name){const md=exMode(name);if(md==="c")return"";const h=(S.
 function lvLab(a,i){const G=focusGroups(a);const gi=G.findIndex(g=>g.includes(i));if(gi<0)return"";const L=(gi>=26?String.fromCharCode(65+Math.floor(gi/26)-1):"")+String.fromCharCode(65+gi%26);const g=G[gi];return g.length>1?L+(g.indexOf(i)+1):L}
 function lvWith(a,i){const si=ssInfo(a.ex,i);return si?si.mem.filter(j=>j!==i).map(j=>a.ex[j].name):[]}
 function lvTagHTML(a,i){const si=ssInfo(a.ex,i);if(!si)return"";return`<div class="lvtag ss" style="--ssc:${si.col}"><span class="lvlab">${lvLab(a,i)}</span><span class="muted">${LL("Superset with","Superset avec")} ${esc(lvWith(a,i).join(", "))}</span></div>`}
+/* 0.90q · Tap PREVIOUS / KG / REPS in a live workout for what they mean + their setting */
+function prevEntry(h){if(!h||!h.length)return null;const a=A();if(prefs().prevMode==="day"&&a&&a.day&&a.day!=="FREE"&&a.day!=="CARDIO"){const ids=new Set((S.core.sessions||[]).filter(x=>x.day===a.day).map(x=>x.id));for(let j=h.length-1;j>=0;j--)if(h[j].sid&&ids.has(h[j].sid))return h[j];return null}return h[h.length-1]}
+function lvHdBtn(k,i,lab){return`<button type="button" class="lvhb" onclick="lvHdSheet('${k}',${i})">${lab}</button>`}
+function lvPrevSet(m){prefs().prevMode=m;save("core");closeSheet();render()}
+function lvHdSheet(k,i){const a=A();const e=a&&a.ex[i];if(!e)return;const n=e.name;let h="";
+ if(k==="prev"){const m=prefs().prevMode==="day"?"day":"any";const o=(v,t,d)=>`<button type="button" class="lvopt" role="radio" aria-checked="${m===v}" onclick="lvPrevSet('${v}')"><span class="rad"></span><span><b>${t}</b><small>${d}</small></span></button>`;
+  h=`<h3>${LL("Previous values","Valeurs précédentes")}</h3><div role="radiogroup">${o("any",LL("Any workout","N'importe quelle séance"),LL("Last time you did this exercise.","La dernière fois que tu as fait cet exercice."))}${o("day",LL("Same routine","Même routine"),LL("Last time you did it in this routine.","La dernière fois que tu l'as fait dans cette routine."))}</div>`}
+ else if(k==="w"){const eq=eqLabel(n);let t;
+  if(isAssisted(n))t=LL("Enter the assistance weight (the machine helps you).","Note le poids d'assistance (la machine t'aide).");
+  else if(perSide(n))t=LL("Enter the weight on one side.","Note le poids d'un seul côté.");
+  else if(dbCount(n)>1)t=LL("Enter the weight of one dumbbell.","Note le poids d'un haltère.");
+  else if(eq==="Barbell")t=LL("Enter the total weight, bar included.<br>Example: bar 20 kg + 10 kg on each side = 40 kg.","Note le poids total, barre comprise.<br>Exemple : barre 20 kg + 10 kg de chaque côté = 40 kg.");
+  else if(isMachine(n))t=LL("Enter the weight on the stack or the plates you add.","Note le poids de la pile ou des disques ajoutés.");
+  else t=LL("Enter the weight you lift.","Note le poids que tu soulèves.");
+  const lb=isLb(n);h=`<h3>${LL("Weight","Poids")}</h3><p>${t}</p><div class="lvrow"><b>${LL("Unit","Unité")}</b><div class="seg" role="group" aria-label="${LL("Unit","Unité")}"><button type="button" class="${lb?"":"on"}" aria-pressed="${!lb}" onclick="if(isLb(${esc(JSON.stringify(n))}))toggleLb(${i});closeSheet()">kg</button><button type="button" class="${lb?"on":""}" aria-pressed="${lb}" onclick="if(!isLb(${esc(JSON.stringify(n))}))toggleLb(${i});closeSheet()">lb</button></div></div>${isMachine(n)?`<button type="button" class="ghost lvgo" onclick="closeSheet();baseSheet(${esc(JSON.stringify(n))})">${LL("Machine weight","Poids de la machine")}</button>`:""}`}
+ else{const rg=lvRangeOf(a,e);const ed=a.day&&S.core.workout&&S.core.workout[a.day];
+  h=`<h3>${LL("Reps","Reps")}</h3>${rg?`<p>${LL("Aim for","Vise")} ${lvRangeHTML(rg).replace('class="lvrange"','class="lvrange" style="margin-left:0"')}</p>`:""}<p>${ed?LL("To change it, open Edit workout and type the range in the reps field (e.g. 8-12).","Pour la changer, ouvre Modifier la séance et tape la fourchette dans le champ reps (ex. 8-12)."):LL("Rep ranges (e.g. 8–12) are set when you edit a routine.","Les fourchettes (ex. 8–12) se règlent en modifiant une routine.")}</p><p class="muted">${LL("RIR = reps in reserve, how many more you could do. Tap the small RIR badge on a set.","RIR = reps en réserve, combien tu pourrais encore en faire. Touche le petit badge RIR d'une série.")}</p>${ed?`<button type="button" class="ghost lvgo" onclick="closeSheet();wkEdit(${esc(JSON.stringify(a.day))})">${LL("Edit workout","Modifier la séance")}</button>`:""}`}
+ openSheet(`<div class="lvsh">${h}<button type="button" class="lvgo" onclick="closeSheet()">${LL("Got it","Compris")}</button></div>`)}
 function lvRangeOf(a,e){if(!a||!e||e.plan||exMode(e.name)==="c")return null;try{const t=nextTarget(liveDef(e),a.day);return t&&t.range?t:null}catch(_){return null}}
 function lvRangeHTML(t){const[lo,hi]=t.range;return`<span class="lvrange" aria-label="${LL("Rep range","Fourchette de reps")} ${lo}–${hi}">${lo===hi?lo:lo+"–"+hi} reps</span>`}
 function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const hasR=f.some(x=>x[0]==="r");const si=ssInfo(a.ex,i);
@@ -6814,7 +6851,7 @@ function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFie
   if(e.plan)h+=`<div class="lvtgt">${ic("target")}<span>${LL("Hit the reps on a set → that set goes up next time.","Atteins les reps d'une série → elle monte la prochaine fois.")}</span></div>`;
   else{try{const t=nextTarget(pd,a.day);if(t.range){if(t.sugg)h+=`<div class="lvtgt">${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</div>`}else if(t.text)h+=`<div class="lvtgt ${t.status||""}">${ic("target")}<span>${esc(t.text)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</span></div>`}catch(_){}}
   h+=`<div class="lvtools"><button class="lvchip" onclick="restSheet(${i})">${ic("clock")}${LL("Rest","Repos")} ${fmtRest(rs)}</button>${md==="w"?`<button class="lvchip" aria-label="${LL("Switch kg / lb","Passer kg / lb")}" onclick="toggleLb(${i})">${ic("scale")}${isLb(e.name)?"lb":"kg"} ⇄</button>`:""}</div>`;
-  h+=`<div class="setgrid sgp head" style="grid-template-columns:${cols}"><span>SET</span><span>PREVIOUS</span>${f.map(x=>`<span>${x[1]}</span>`).join("")}<span aria-hidden="true">✓</span></div>`;
+  h+=`<div class="setgrid sgp head" style="grid-template-columns:${cols}"><span>SET</span>${lvHdBtn("prev",i,"PREVIOUS")}${f.map(x=>x[0]==="w"||x[0]==="r"?lvHdBtn(x[0],i,x[1]):`<span>${x[1]}</span>`).join("")}<span aria-hidden="true">✓</span></div>`;
   h+=e.sets.map((s,k)=>{const ty=SET_TYPES.find(t=>t[0]===s.t);let n=0;if(isSideSet(s)){for(let j=0;j<=k;j++)if(e.sets[j].t===s.t)n++}else for(let j=0;j<=k;j++){const x=e.sets[j];if(setCls(x)==="W"||isSideSet(x))continue;n++}const p=prevSetAt(e.name,e,k);const po=kindOf(s)==="PO";
    return`<div class="setgrid sgp ${s.done?"done":""}" style="grid-template-columns:${cols}"><button class="setlab" style="${ty?`color:${ty[2]}`:""}" onclick="setTypeSheet(${i},${k})" aria-label="${LL("Set type","Type de série")}">${isSideSet(s)?n+s.t+(s.sub?`<small style="font-size:.62rem">·${s.sub}</small>`:""):ty?ty[0]:n}</button>
    <span class="muted">${p?esc(fmtSet(e.name,p)):"—"}</span>${liveInputsHTML(i,k,e,s,f)}<button class="chk ${s.done?"on":""}" aria-label="${LL("Set done","Série faite")}" aria-pressed="${!!s.done}" onclick="toggleSetDone(${i},${k})">✓</button></div>`}).join("");
