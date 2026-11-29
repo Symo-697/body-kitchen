@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90x beta · 2026-11-30 · Fix: Settings tiles fit the card
+- Settings › My body (Sex / Age / Height, Start / Goal / Activity) and My gym › Sport water (Refill / Wait / kcal): the third tile ran past the card's right edge and the middle tile's value was cut. Cause: **0.86j** gave Progress › Stats' sideways tiles a minimum width of 8.6 rem on the class `.ptile`, which the Settings tiles also use, so three tiles no longer fit. The Settings grids now ignore that minimum: three equal tiles inside the card on every phone width. (Serena's screenshots, 30 Nov)
+
 ## 0.90w beta · 2026-11-30 · Fix: body maps can't stay blank
 - The small body map in the live stats box (and any body map) could stay empty after a while in a session. Cause (since the cached body map, **0.88c**): the map's picture is kept in a small cache that was emptied all at once past 24 pictures; when a box was filled again after that, its picture was gone and nothing was drawn. Now the oldest pictures are dropped one by one, and a missing picture is rebuilt on the spot, identical to the original. (Serena's screenshot, 30 Nov)
 - Correction to 0.90u: the map was already blank before 0.90s, so 0.90s's grid wasn't the cause; the flex row it brought back looks the same and stays.
