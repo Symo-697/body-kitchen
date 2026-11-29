@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89y beta · 2026-11-29 · Home stock Add with the picker
+- Home stock: "＋ Add" opens the same picker as the recipe form (Home stock → other ingredients → Open Food Facts; a branded product is matched to its generic item, asks before creating one), then asks the amount. Undo for 5 s. EN + FR. (HQ To do 4)
+
 ## 0.89x beta · 2026-11-29 · No low-stock chips or pop-up
 - Kitchen: no more "… low · ＋" chips under the week budget, and the "Running low" pop-up no longer opens by itself on Plan & groceries. Items only reach the grocery list when a planned recipe needs them or you add them. (HQ To do 4)
 
