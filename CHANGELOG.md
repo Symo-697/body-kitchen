@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90g beta · 2026-11-29 · Muscle pictures focus on the muscle
+- Library tiles and exercise thumbnails now zoom on the muscle, like Lyfta: the crop is measured from the highlighted muscles, on the side of the body that shows them best (forearms from the back, neck from the front), sized so both sides fit inside the round tile. Forearms, biceps and triceps are now clearly visible. Male / female drawing still follows the profile. (Serena, 29 Nov)
+
 ## 0.90f beta · 2026-11-29 · Library redesign
 - Train › Exercise library: search on top, then a **My gym** row (icon, how many items, tap to see / edit your gym as before), then Areas / Equipment / Movements. In Areas, a sideways row of body-area chips (All + each area, edge fades) opens an area right there: the area's name as the title with its count under it, the equipment filter, then **At your gym** first and **Other exercises** after (used exercises first in each). "All" keeps the picture tiles. Select circles are now 44 px taps; rows slide in when you change area. Search, ＋ New exercise, select → add to a day / new routine, Equipment and Movements tiles, My gym edit all unchanged. EN + FR. (HQ To do 3, part 2)
 
