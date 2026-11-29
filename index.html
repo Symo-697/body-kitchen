@@ -857,6 +857,14 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 [data-theme="dark"] .rsrow{border-bottom-color:rgb(255 255 255 / 10%)}
 .rsin{width:6.5rem;min-height:44px;text-align:right}
 .stktools button{min-height:44px}
+
+/* Home stock folds (0.90a) */
+.stkh{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:none;margin:.5rem 0 .1rem}
+.stkfold{margin-top:.9rem;border-top:1px solid rgb(0 0 0 / 10%);padding-top:.2rem}
+[data-theme="dark"] .stkfold{border-top-color:rgb(255 255 255 / 12%)}
+.stkfold>summary{min-height:44px;display:flex;align-items:center;gap:.4rem;font-weight:700;cursor:pointer}
+.stkoffrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:48px}
+.stkoffrow button{min-height:44px}
 </style>
 </head>
 <body>
@@ -3485,7 +3493,7 @@ function stockRowHTML(id,need,rem){const st=S.core.stock||{};const u=unitKind(id
   <div class="track" style="margin:.3rem 0;position:relative;height:12px"><div class="fill" style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100,q/max*100)}%;background:${low?"var(--warn)":"var(--plum)"}"></div>${rn?`<div style="position:absolute;left:0;top:2px;bottom:2px;border-radius:999px;width:${Math.max(0,Math.min(100,end/max*100))}%;background:${endLow?"#F2A3A0":"color-mix(in srgb,var(--sage) 55%,white)"}"></div>`:""}</div>
   ${endLow?`<div style="font-size:.78rem;color:var(--warn)">${end<0?`Not enough for the meals still planned: buy at least ${fmtQ(id,-end+lowOf(id))}.`:"Almost empty by Sunday"}</div>`:""}
   ${st[id].byProd&&Object.keys(st[id].byProd).length?`<div class="muted" style="font-size:.75rem">${Object.entries(st[id].byProd).filter(([v,g])=>food(v)&&g>0).map(([v,g])=>`${esc(food(v).name.split(" (")[0])} ${fmtQ(id,g)}`).join(" · ")}</div>`:""}
-  <details class="stkadj"><summary aria-label="Adjust">⚙︎</summary>${n?`<div class="muted" style="font-size:.75rem">${LL("Needed this week","Besoin cette semaine")}: ${fmtQ(id,n)}</div>`:""}<div class="row" style="margin-top:.3rem"><div style="width:6.5rem"><label style="font-size:.75rem">At home (${ul})</label><input type="number" step="any" value="${cv(q)}" onchange="setStock('${id}',{qty:uToG('${id}',+this.value||0)});stkR()"></div><div style="width:6.5rem"><label style="font-size:.75rem">Pack size (${ul})</label><input type="number" step="any" value="${cv(pk)}" onchange="setStock('${id}',{pack:uToG('${id}',+this.value||0)});stkR()"></div><div style="width:6.5rem"><label style="font-size:.75rem">Alert below (${ul})</label><input type="number" step="any" value="${cv(lowOf(id))}" onchange="setStock('${id}',{low:this.value===''?'':uToG('${id}',+this.value)});stkR()"></div><div style="width:7rem"><label style="font-size:.75rem">Bought</label><select onchange="setBuyMode('${id}',this.value);stkR()">${[["","—"],["pc","by the piece"],["pack","in packs"],["kg","loose, by weight"]].map(([k,l])=>`<option value="${k}" ${(buyMode(id)||"")===k?"selected":""}>${l}</option>`).join("")}</select></div>${buyMode(id)==="pc"?`<div style="width:6.5rem"><label style="font-size:.75rem">1 piece ≈ (g)</label><input type="number" step="any" value="${r0(pwOf(id))}" onchange="S.core.pieceW=S.core.pieceW||{};S.core.pieceW['${id}']=+this.value||null;save('core');stkR()"></div>`:""}<div style="width:6.5rem"><label style="font-size:.75rem">Count in</label><select onchange="setStock('${id}',{unit:this.value});stkR()">${[["g","grams"],["ml","ml / L"],["pc","pieces"]].map(([k,l])=>`<option value="${k}" ${u===k?"selected":""}>${l}</option>`).join("")}</select></div><button class="x" onclick="delete S.core.stock['${id}'];save('core');stkR()" aria-label="Stop tracking">×</button></div><button class="x" style="font-size:.8rem;color:var(--plum);margin-top:.3rem" onclick="mergeSheet('${id}')">⇄ Same as another ingredient? Merge</button></details></div>`}
+  <details class="stkadj"><summary aria-label="Adjust">⚙︎</summary>${n?`<div class="muted" style="font-size:.75rem">${LL("Needed this week","Besoin cette semaine")}: ${fmtQ(id,n)}</div>`:""}<div class="row" style="margin-top:.3rem"><div style="width:6.5rem"><label style="font-size:.75rem">At home (${ul})</label><input type="number" step="any" value="${cv(q)}" onchange="setStock('${id}',{qty:uToG('${id}',+this.value||0)});stkR()"></div><div style="width:6.5rem"><label style="font-size:.75rem">Pack size (${ul})</label><input type="number" step="any" value="${cv(pk)}" onchange="setStock('${id}',{pack:uToG('${id}',+this.value||0)});stkR()"></div><div style="width:6.5rem"><label style="font-size:.75rem">Alert below (${ul})</label><input type="number" step="any" value="${cv(lowOf(id))}" onchange="setStock('${id}',{low:this.value===''?'':uToG('${id}',+this.value)});stkR()"></div><div style="width:7rem"><label style="font-size:.75rem">Bought</label><select onchange="setBuyMode('${id}',this.value);stkR()">${[["","—"],["pc","by the piece"],["pack","in packs"],["kg","loose, by weight"]].map(([k,l])=>`<option value="${k}" ${(buyMode(id)||"")===k?"selected":""}>${l}</option>`).join("")}</select></div>${buyMode(id)==="pc"?`<div style="width:6.5rem"><label style="font-size:.75rem">1 piece ≈ (g)</label><input type="number" step="any" value="${r0(pwOf(id))}" onchange="S.core.pieceW=S.core.pieceW||{};S.core.pieceW['${id}']=+this.value||null;save('core');stkR()"></div>`:""}<div style="width:6.5rem"><label style="font-size:.75rem">Count in</label><select onchange="setStock('${id}',{unit:this.value});stkR()">${[["g","grams"],["ml","ml / L"],["pc","pieces"]].map(([k,l])=>`<option value="${k}" ${u===k?"selected":""}>${l}</option>`).join("")}</select></div><button class="ghost small" onclick="stkHide('${id}')">${LL("Stop tracking","Ne plus suivre")}</button></div><button class="x" style="font-size:.8rem;color:var(--plum);margin-top:.3rem" onclick="mergeSheet('${id}')">⇄ Same as another ingredient? Merge</button></details></div>`}
 function stockUrg(id,rem){return(stockQty(id)-(rem[id]||0))/(lowOf(id)||1)}
 function stkR(){render();const b=document.getElementById("allstk");if(b)b.innerHTML=allStockRows()}
 function allStockRows(){const rem=remainingNeed();const ids=Object.keys(S.core.stock||{}).filter(id=>food(id)&&(!stkQ.trim()||searchMatch(food(id).name,stkQ))).sort((a,b)=>food(a).name.localeCompare(food(b).name));return ids.map(id=>stockRowHTML(id,stkNeed,rem)).join("")||`<p class="muted">Nothing found.</p>`}
@@ -6015,7 +6023,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89z beta";
+const APP_VERSION="0.90a beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6444,7 +6452,7 @@ async function stkReset(){const st=S.core.stock||{};const ids=Object.keys(st).fi
  const old={};ids.forEach(id=>{old[id]=stockQty(id);setStock(id,{qty:0})});save("core");render();
  snackUndo(LL("Home stock set to zero","Stock maison mis à zéro"),()=>{ids.forEach(id=>setStock(id,{qty:old[id]}));save("core");render()})}
 let rsQ="";
-function rsRows(){const rem=remainingNeed();const nq=nrm(rsQ.trim());const ids=Object.keys(S.core.stock||{}).filter(id=>food(id)&&!food(id).of&&(!nq||nq.split(/\s+/).every(w=>nrm(food(id).name).includes(w))));
+function rsRows(){const rem=remainingNeed();const nq=nrm(rsQ.trim());const ids=Object.keys(S.core.stock||{}).filter(id=>food(id)&&!food(id).of&&!stkHidden(id)&&(!nq||nq.split(/\s+/).every(w=>nrm(food(id).name).includes(w))));
  ids.sort((a,b)=>((rem[b]||0)>0)-((rem[a]||0)>0)||food(a).name.localeCompare(food(b).name));
  return ids.map(id=>{const u=unitKind(id);return`<div class="rsrow"><span style="flex:1;min-width:0"><b>${esc(food(id).name.split(" (")[0])}</b><small class="muted" style="display:block">${fmtQ(id,stockQty(id))} ${LL("at home","à la maison")}</small></span><input class="rsin" data-id="${id}" inputmode="decimal" placeholder="${u==="pc"?LL("pcs","pcs"):u==="ml"?"ml / L":"g / kg"}" aria-label="${esc(LL("Bought: ","Acheté : ")+food(id).name.split(" (")[0])}" value="${esc((window._rsv||{})[id]||"")}" oninput="(window._rsv=window._rsv||{})['${id}']=this.value"></div>`}).join("")||`<p class="muted">${LL("Nothing found.","Rien trouvé.")}</p>`}
 function stkRestock(){rsQ="";window._rsv={};openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">✕</button><b>${LL("What did you buy?","Qu'as-tu acheté ?")}</b><span style="width:2.6rem"></span></div>
@@ -6456,6 +6464,34 @@ function stkRestockGo(){const v=window._rsv||{};const add={},bad=[];Object.keys(
  const ids=Object.keys(add);if(!ids.length){toast(LL("Type an amount next to what you bought.","Tape une quantité à côté de ce que tu as acheté."));return}
  const old={};ids.forEach(id=>{old[id]=stockQty(id);setStock(id,{qty:old[id]+add[id]})});window._rsv={};save("core");closeSheet();render();
  snackUndo(LL(`Restocked ${ids.length} item${ids.length>1?"s":""}`,`${ids.length} article${ids.length>1?"s":""} réapprovisionné${ids.length>1?"s":""}`),()=>{ids.forEach(id=>setStock(id,{qty:old[id]}));save("core");render()})}
+
+/* Home stock: only what matters (0.90a, Serena's redesign 29 Nov). Top = what this week's meals use (rem / need);
+   everything else folds into a searchable "Everything else (n)"; "Stop tracking" hides an item (S.core.stock[id].hide,
+   settings kept) into a "Not tracked" list with Put back. Adding it again (＋ Add / Restock / buying it) brings it back. */
+let stkOpen=false,stkOffOpen=false;
+const stkHidden=id=>!!((S.core.stock||{})[id]||{}).hide;
+function stkHide(id){const nm=food(id).name.split(" (")[0];setStock(id,{hide:true});save("core");stkR();snackUndo(LL(`${nm}: not tracked`,`${nm} : plus suivi`),()=>{setStock(id,{hide:false});save("core");stkR()})}
+function stkUnhide(id){setStock(id,{hide:false});save("core");stkR()}
+stockHTML=function(need){stkNeed=need||{};const rem=remainingNeed();const all=Object.keys(S.core.stock||{}).filter(id=>food(id)&&!food(id).of);
+ const vis=all.filter(id=>!stkHidden(id)),off=all.filter(stkHidden);const wk=id=>(rem[id]||0)>0||(stkNeed[id]||0)>0;
+ const week=vis.filter(wk).sort((a,b)=>stockUrg(a,rem)-stockUrg(b,rem)||food(a).name.localeCompare(food(b).name));
+ const rest=vis.filter(id=>!wk(id)).sort((a,b)=>food(a).name.localeCompare(food(b).name));
+ const nq=nrm((stkQ||"").trim());const restF=nq?rest.filter(id=>nq.split(/\s+/).every(w=>nrm(food(id).name).includes(w))):rest;
+ return`<h2>Home stock</h2><div class="box">
+ <div class="row" style="gap:1rem;font-size:.78rem;color:var(--muted);margin:0 0 .4rem"><span class="row" style="gap:.3rem"><span style="width:14px;height:8px;border-radius:3px;background:var(--plum);display:inline-block"></span>${LL("now","maintenant")}</span><span class="row" style="gap:.3rem"><span style="width:14px;height:8px;border-radius:3px;background:color-mix(in srgb,var(--sage) 55%,white);display:inline-block"></span>${LL("end of week","fin de semaine")}</span></div>
+ <div class="stkh">${LL("For this week's meals","Pour les repas de la semaine")}</div>
+ ${week.map(id=>stockRowHTML(id,need,rem)).join("")||`<p class="muted" style="margin:.2rem 0 .4rem;font-size:.88rem">${LL("Nothing you've planned this week uses your stock yet.","Rien de ce que tu as prévu cette semaine n'utilise ton stock.")}</p>`}
+ <div class="row stktools" style="margin-top:.7rem;gap:.5rem;flex-wrap:wrap"><button class="small" onclick="stkAdd()">＋ ${LL("Add","Ajouter")}</button><button class="small ghost" onclick="stkRestock()">${LL("Restock","Réapprovisionner")}</button><span class="grow"></span><button class="small ghost" onclick="stkReset()">${LL("Reset to zero","Tout à zéro")}</button></div>
+ ${rest.length?`<details class="stkfold" ${stkOpen?"open":""} ontoggle="stkOpen=this.open"><summary>${LL("Everything else","Tout le reste")} <span class="muted">${rest.length}</span></summary>
+  ${rest.length>8?`<input type="search" placeholder="${LL("Search…","Chercher…")}" value="${esc(stkQ||"")}" oninput="stkQ=this.value;const b=document.getElementById('stkrest');if(b)b.innerHTML=stkRestRows()" style="width:100%;margin:.4rem 0">`:""}
+  <div id="stkrest">${stkRestRows()}</div></details>`:""}
+ ${off.length?`<details class="stkfold" ${stkOffOpen?"open":""} ontoggle="stkOffOpen=this.open"><summary>${LL("Not tracked","Plus suivis")} <span class="muted">${off.length}</span></summary>${off.sort((a,b)=>food(a).name.localeCompare(food(b).name)).map(id=>`<div class="stkoffrow"><span>${esc(food(id).name.split(" (")[0])}</span><button class="small ghost" onclick="stkUnhide('${id}')">${LL("Put back","Remettre")}</button></div>`).join("")}</details>`:""}
+ </div>`};
+function stkRestRows(){const rem=remainingNeed();const nq=nrm((stkQ||"").trim());const ids=Object.keys(S.core.stock||{}).filter(id=>food(id)&&!food(id).of&&!stkHidden(id)&&!((rem[id]||0)>0||((stkNeed||{})[id]||0)>0)&&(!nq||nq.split(/\s+/).every(w=>nrm(food(id).name).includes(w)))).sort((a,b)=>food(a).name.localeCompare(food(b).name));
+ return ids.map(id=>stockRowHTML(id,stkNeed,rem)).join("")||`<p class="muted">${LL("Nothing found.","Rien trouvé.")}</p>`}
+{const _sr=stkR;stkR=function(){_sr();const b=document.getElementById("stkrest");if(b&&!document.getElementById("sheetmodal"))b.innerHTML=stkRestRows()}}
+/* adding / buying something brings it back */
+{const _ss=setStock;setStock=function(id,patch){const r=(S.core.stock||{})[id];if(r&&r.hide&&patch&&patch.qty!=null&&patch.hide==null&&+patch.qty>(+r.qty||0))patch=Object.assign({},patch,{hide:false});return _ss(id,patch)}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

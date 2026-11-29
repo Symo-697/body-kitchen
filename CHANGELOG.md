@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90a beta · 2026-11-29 · Home stock: only what matters
+- Home stock shows only what matters: "For this week's meals" on top; everything else folds into a searchable "Everything else (n)". "Stop tracking" (in ⚙︎) hides an item into a "Not tracked" list with Put back; adding or buying it brings it back. EN + FR. (Home stock redesign, Serena 29 Nov)
+
 ## 0.89z beta · 2026-11-29 · Home stock Restock and Reset
 - Home stock: "Restock" (type what you bought next to each item, added to what you have; ＋ Something else opens the picker) and "Reset to zero" (asks first). Undo for 5 s on both. EN + FR. (HQ To do 4)
 
