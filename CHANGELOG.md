@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90o beta · 2026-11-30 · Rep range tag next to the name
+- Live workout (list + Focus): the rep range ("8–12 reps") is now a small coloured tag (soft peach, rounded rectangle, light / dark) right after the exercise name instead of a line of its own; visible even when the card is folded. The "Switch to …" suggestion, when there is one, keeps its own line. (Serena)
+
 ## 0.90n beta · 2026-11-29 · Rep range in a frame
 - Live workout (list + Focus), "Rep range, set by set": the target sentence is replaced by the range alone in a small frame ("8–12 reps"); the weight and reps to beat are already the grey placeholders in the set rows. The first-time hint (no history yet) and other progression methods keep their sentence; the "Switch to …" suggestion button stays. (Serena)
 

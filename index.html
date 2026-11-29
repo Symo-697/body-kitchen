@@ -1018,7 +1018,8 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .lvadd{width:100%;margin-top:.65rem;display:flex;align-items:center;justify-content:center;gap:.4rem}
 .lvadd .i{width:16px;height:16px}
 .lvc .lvnotes{margin-top:.6rem}
-.lvrange{display:inline-flex;align-items:center;min-height:32px;padding:0 .75rem;border-radius:var(--r-pill);border:1px solid var(--line-strong,rgb(0 0 0 / 18%));font-size:.85rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.lvrange{display:inline-flex;align-items:center;height:1.35rem;padding:0 .4rem;margin-left:.4rem;vertical-align:.12em;border-radius:5px;background:oklch(0.92 0.05 35);color:oklch(0.4 0.1 35);font-size:.72rem;font-weight:650;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration:none}
+[data-theme="dark"] .lvrange{background:oklch(0.42 0.08 35 / 55%);color:oklch(0.9 0.05 35)}
 .lvtag{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.82rem}
 .lvtag .lvlab{margin-top:0}
 .lvwnote{display:flex;gap:.5rem;align-items:flex-start}.lvwnote .i{flex:none;margin-top:.15rem;color:var(--plum)}
@@ -4855,14 +4856,14 @@ function lpUp(){if(_lp&&!_lp.fired)clearTimeout(_lp.t)}
 function lpClick(fn){if(_lp&&_lp.fired){_lp=null;return}_lp=null;fn()}
 function focusCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const k=focusCur(e);const s=k>=0?e.sets[k]:null;
  const work=e.sets.filter(x=>setCls(x)!=="W").length,wd=e.sets.filter(x=>setCls(x)!=="W"&&x.done).length;
- let h=`<div class="box fcard">${lvTagHTML(a,i)}<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><button class="exname fname" onclick="showEx(${esc(JSON.stringify(e.name))})">${esc(e.name)}</button><button class="iconbtn" aria-label="${LL("Exercise options","Options de l'exercice")}" onclick="exMenu(${i})">•••</button></div>
+ let h=`<div class="box fcard">${lvTagHTML(a,i)}<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><button class="exname fname" onclick="showEx(${esc(JSON.stringify(e.name))})">${esc(e.name)}</button>${(()=>{const rg=lvRangeOf(a,e);return rg?lvRangeHTML(rg):""})()}<button class="iconbtn" aria-label="${LL("Exercise options","Options de l'exercice")}" onclick="exMenu(${i})">•••</button></div>
  <div class="muted" style="font-size:.85rem">${wd} / ${work} ${LL("sets done","séries faites")}</div>
  <div class="fsets" role="group" aria-label="${LL("Sets","Séries")}">${e.sets.map((x,q)=>`<button class="${x.done?"done":""} ${q===k?"cur":""}" aria-label="${LL("Set","Série")} ${focusSetLab(e,q)}${x.done?" ✓":""}" aria-label="${LL("Set","Série")} ${q+1}: ${LL("set type","type de série")}" onclick="focusTap(${i},${q})">${x.done?"✓":focusSetLab(e,q)}</button>`).join("")}<button class="add" aria-label="${LL("Add set","Ajouter une série")}" onclick="addLiveSet(${i})">＋</button></div>`;
  if(md==="c"){const el=cdElapsed(e);h+=`<div class="row" style="align-items:center;gap:.6rem;margin:.2rem 0 .6rem"><span class="bignum cdtime" data-i="${i}">${fmtClock(el/1000)}</span><span class="grow"></span>${e.cStart?`<button class="ghost small" onclick="cdPause(${i})">❚❚</button>`:`<button class="small" onclick="cdStart(${i})">▶ ${el?LL("Resume","Reprendre"):LL("Start","Démarrer")}</button>`}${el?`<button class="ghost small" onclick="cdStop(${i})">■</button>`:""}</div>`}
  if(!s){h+=`<div class="fset fall"><b>✓ ${LL("All sets done","Toutes les séries faites")}</b><button class="ghost small" style="margin-top:.5rem" onclick="addLiveSet(${i})">＋ ${LL("Add set","Ajouter une série")}</button></div></div>`;return h}
  const p=prevSetAt(e.name,e,k);let tg="";if(!e.plan&&md!=="c"){try{const t=nextTarget(liveDef(e),a.day);if(t.range)tg={range:t};else if(t.text)tg=t.text}catch(_){}}
  h+=`<div class="fset ${s.done?"isdone":""}"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${LL("Set","Série")} ${focusSetLab(e,k)}</b><span class="muted" style="font-size:.82rem">${LL("Last time","La dernière fois")}: ${p?esc(fmtSet(e.name,p)):"—"}</span></div>
-  ${tg&&tg.range?`<div style="margin:.4rem 0 0">${lvRangeHTML(tg.range)}</div>`:tg?`<div class="muted" style="font-size:.8rem;margin:.25rem 0 0">🎯 ${esc(tg)}</div>`:""}
+  ${tg&&tg.range?"":tg?`<div class="muted" style="font-size:.8rem;margin:.25rem 0 0">🎯 ${esc(tg)}</div>`:""}
   ${e.sets.some(x=>x.t==="PO")?`<div class="row fposrow"><b>PO</b>${posLabels(e.name).map(l=>`<button class="chip ${posSel(e.name).includes(l)?"on":""}" aria-pressed="${posSel(e.name).includes(l)}" onclick="posTog(${esc(JSON.stringify(e.name))},'${l}')">${esc(posLab(l))}</button>`).join("")}</div>`:""}
   <div class="fflds lab" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${f.map(x=>`<span>${x[1]}</span>`).join("")}</div>
   <div class="fflds" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${liveInputsHTML(i,k,e,s,f)}</div>
@@ -6166,7 +6167,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90n beta";
+const APP_VERSION="0.90o beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6798,6 +6799,7 @@ function exBestHTML(name){const md=exMode(name);if(md==="c")return"";const h=(S.
 function lvLab(a,i){const G=focusGroups(a);const gi=G.findIndex(g=>g.includes(i));if(gi<0)return"";const L=(gi>=26?String.fromCharCode(65+Math.floor(gi/26)-1):"")+String.fromCharCode(65+gi%26);const g=G[gi];return g.length>1?L+(g.indexOf(i)+1):L}
 function lvWith(a,i){const si=ssInfo(a.ex,i);return si?si.mem.filter(j=>j!==i).map(j=>a.ex[j].name):[]}
 function lvTagHTML(a,i){const si=ssInfo(a.ex,i);if(!si)return"";return`<div class="lvtag ss" style="--ssc:${si.col}"><span class="lvlab">${lvLab(a,i)}</span><span class="muted">${LL("Superset with","Superset avec")} ${esc(lvWith(a,i).join(", "))}</span></div>`}
+function lvRangeOf(a,e){if(!a||!e||e.plan||exMode(e.name)==="c")return null;try{const t=nextTarget(liveDef(e),a.day);return t&&t.range?t:null}catch(_){return null}}
 function lvRangeHTML(t){const[lo,hi]=t.range;return`<span class="lvrange" aria-label="${LL("Rep range","Fourchette de reps")} ${lo}–${hi}">${lo===hi?lo:lo+"–"+hi} reps</span>`}
 function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const hasR=f.some(x=>x[0]==="r");const si=ssInfo(a.ex,i);
  const done=e.sets.filter(s=>s.done).length,all=e.sets.length>0&&done===e.sets.length;const lab=lvLab(a,i);const nm=esc(JSON.stringify(e.name));
@@ -6805,14 +6807,14 @@ function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFie
  const wi=lvWith(a,i);
  let h=`<div class="box livecard lvc${si?" ss":""}${si&&!si.last?" ssnext":""}${all?" alldone":""}" data-li="${i}"${si?` style="--ssc:${si.col}"`:""}>
  <div class="lvhd"><span class="lvlab" aria-label="${LL("Exercise","Exercice")} ${lab}">${lab}</span>
-  <div class="lvtt"><button class="exname lvname" onclick="showEx(${nm})">${esc(e.name)}</button>${impBadge(e.name,(S.core.workout[a.day]||{ex:[]}).ex.find(x=>x.name===e.name)||e)}
+  <div class="lvtt"><button class="exname lvname" onclick="showEx(${nm})">${esc(e.name)}</button>${(()=>{const rg=lvRangeOf(a,e);return rg?lvRangeHTML(rg):""})()}${impBadge(e.name,(S.core.workout[a.day]||{ex:[]}).ex.find(x=>x.name===e.name)||e)}
   <button class="lvmeta" aria-expanded="${!!e.open}" onclick="A().ex[${i}].open=!A().ex[${i}].open;liveSave();render()"><span>${done}/${e.sets.length} ${LL("sets","séries")}${wi.length?` · ${LL("with","avec")} ${esc(wi.join(", "))}`:""}</span>${ic("down")}</button></div>
   ${a.ex.length>1?`<span class="draghandle" role="button" aria-label="${LL("Drag to reorder","Glisser pour réordonner")}" onpointerdown="liveDragStart(event,${i})">⠿</span>`:""}<button class="iconbtn" aria-label="${LL("Exercise options","Options de l'exercice")}" onclick="exMenu(${i})">•••</button></div>`;
  if(e.open&&md==="c"){const el=cdElapsed(e);const tgt=+String(e.reps||"").match(/\d+/)||0;h+=`<div class="row" style="align-items:center;gap:.6rem;margin:.5rem 0 .2rem"><span style="font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums" class="cdtime" data-i="${i}">${fmtClock(el/1000)}</span>${tgt?`<span class="muted" style="font-size:.85rem">/ ${fmtMin(tgt)}</span>`:""}<span class="grow"></span>${e.cStart?`<button class="ghost small" onclick="cdPause(${i})">❚❚ ${LL("Pause","Pause")}</button>`:`<button class="small" onclick="cdStart(${i})">▶ ${el?LL("Resume","Reprendre"):LL("Start","Démarrer")}</button>`}${el?`<button class="ghost small" onclick="cdStop(${i})">■ ${LL("Done","Fini")}</button>`:""}</div>`}
  if(e.open){const rs=restFor(e,"");const pd=liveDef(e);
   if(pd&&pd.note)h+=`<div class="lvnote">${ic("pen")}<span>${esc(pd.note)}</span></div>`;
   if(e.plan)h+=`<div class="lvtgt">${ic("target")}<span>${LL("Hit the reps on a set → that set goes up next time.","Atteins les reps d'une série → elle monte la prochaine fois.")}</span></div>`;
-  else{try{const t=nextTarget(pd,a.day);if(t.range)h+=`<div class="lvtgt">${lvRangeHTML(t)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</div>`;else if(t.text)h+=`<div class="lvtgt ${t.status||""}">${ic("target")}<span>${esc(t.text)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</span></div>`}catch(_){}}
+  else{try{const t=nextTarget(pd,a.day);if(t.range){if(t.sugg)h+=`<div class="lvtgt">${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</div>`}else if(t.text)h+=`<div class="lvtgt ${t.status||""}">${ic("target")}<span>${esc(t.text)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</span></div>`}catch(_){}}
   h+=`<div class="lvtools"><button class="lvchip" onclick="restSheet(${i})">${ic("clock")}${LL("Rest","Repos")} ${fmtRest(rs)}</button>${md==="w"?`<button class="lvchip" aria-label="${LL("Switch kg / lb","Passer kg / lb")}" onclick="toggleLb(${i})">${ic("scale")}${isLb(e.name)?"lb":"kg"} ⇄</button>`:""}</div>`;
   h+=`<div class="setgrid sgp head" style="grid-template-columns:${cols}"><span>SET</span><span>PREVIOUS</span>${f.map(x=>`<span>${x[1]}</span>`).join("")}${hasR?"<span>RIR</span>":""}<span aria-hidden="true">✓</span></div>`;
   h+=e.sets.map((s,k)=>{const ty=SET_TYPES.find(t=>t[0]===s.t);let n=0;if(isSideSet(s)){for(let j=0;j<=k;j++)if(e.sets[j].t===s.t)n++}else for(let j=0;j<=k;j++){const x=e.sets[j];if(setCls(x)==="W"||isSideSet(x))continue;n++}const p=prevSetAt(e.name,e,k);const po=kindOf(s)==="PO";
