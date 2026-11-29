@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89v beta · 2026-11-29 · Un-log a planned meal
+- Today: tap the ✓ on a planned meal to remove it from today (stock given back); Undo for 5 s. EN + FR. (HQ To do 0j)
+
 ## 0.89u beta · 2026-11-29 · Workout summary fits one screen
 - After a workout: the summary cards (week streak, weight lifted, comparison, workout list) are sized to the space between the title and the **Share** button, with a smaller flame, number and picture, so the whole sheet fits one screen and Share is always visible without scrolling.
 

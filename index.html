@@ -2025,7 +2025,7 @@ function todayWeekStrip(T){const fr=LANG()==="fr";const DN=fr?["L","M","M","J","
   return`<button class="wkd ${ds===today()?"today":""} ${ds===logDate?"sel":""}" aria-label="${esc(d.toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"}))}${lg&&!prefs().hideKcal?` · ${r0(k)} kcal`:""}" aria-current="${ds===logDate?"date":"false"}" onclick="setLogDate('${ds}')"><span class="l">${DN[i]}</span><span class="n">${d.getDate()}</span><span class="b">${lg&&T?`<i style="width:${Math.min(100,v*100)}%;background:${col}"></i>`:""}</span></button>`}).join("");
  return`<div class="wkstrip" role="group" aria-label="${fr?"Semaine":"Week"}">${days}</div>`}
 function plannedRowsHTML(L){if(!hasFood())return"";let pt=[];try{pt=plannedSlots(logDate)}catch(e){}if(!pt.length)return"";const done=L.slotsDone||{};
- return`<div class="box plantoday">${pt.map(([k,l,id])=>`<button class="plrow ${done[k]?"pldone":""}" onclick="logSlot('${k}')"><span class="ic" aria-hidden="true">${{b:"🌅",l:"☀️",d:"🌙",s:"🍎"}[k]||"🍽"}</span><span class="tx"><small>${esc(l)}</small><span>${esc(slotName(id))}</span></span><span class="go" aria-hidden="true">${done[k]?"✓":"＋"}</span></button>`).join("")}</div>`}
+ return`<div class="box plantoday">${pt.map(([k,l,id])=>`<button class="plrow ${done[k]?"pldone":""}" onclick="${done[k]?`unlogSlot('${k}')`:`logSlot('${k}')`}" aria-label="${esc(l)}: ${esc(slotName(id))}${done[k]?" · "+LL("logged, tap to remove","noté, touche pour retirer"):""}"><span class="ic" aria-hidden="true">${{b:"🌅",l:"☀️",d:"🌙",s:"🍎"}[k]||"🍽"}</span><span class="tx"><small>${esc(l)}</small><span>${esc(slotName(id))}</span></span><span class="go" aria-hidden="true">${done[k]?"✓":"＋"}</span></button>`).join("")}</div>`}
 function nRing(v,lab,val,size){const R=size==="lg"?34:24,w=size==="lg"?7:5,C=2*Math.PI*R,x=Math.max(0,Math.min(1,v||0)),d=(R+w)*2;const col=x>=.85?"var(--sage)":x>=.5?"var(--apricot)":"var(--over)";
  return`<div class="nring ${size||""}" role="img" aria-label="${esc(lab)}: ${esc(String(val))}"><svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}" aria-hidden="true"><circle cx="${d/2}" cy="${d/2}" r="${R}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${d/2}" cy="${d/2}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C*x} ${C}" transform="rotate(-90 ${d/2} ${d/2})"/></svg><b>${esc(String(val))}</b><span>${esc(lab)}</span></div>`}
 /* week (Mon → shown day): average daily score and average macros of the logged days */
@@ -6004,7 +6004,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89u beta";
+const APP_VERSION="0.89v beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6376,6 +6376,12 @@ function swMiniHTML(){const sw=prefs().sw||{};if(!sw.on||!A())return"";const w=A
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const b=document.querySelector(".fview .fslide .strbody");
  if(b&&A()){const ph=b.dataset.ph;if(!STR||!STR.card||STR.ph!==ph){clearInterval(_strTick);_strTick=null;STR={ph,day:A().day,live:true,edit:false,run:null,card:true}}strPaint()}
  else if(STR&&STR.card){clearInterval(_strTick);_strTick=null;STR=null}}catch(e){}return r}}
+
+/* Un-log a planned meal from Today (0.89v, HQ To do 0j): tapping its ✓ removes that meal's entries (stock given back
+   as when deleting from the food log) and the meal goes back to ＋; Undo for 5 s puts everything back. */
+function unlogSlot(k){const d=logDate;const L=dayLog(d);const keep=[],gone=[];(L.food||[]).forEach((e,i)=>(e.slot===k?gone:keep).push(e));
+ const wasDone=!!(L.slotsDone||{})[k];if(!gone.length&&!wasDone)return;gone.forEach(e=>{if(e.used)stockUse(e.used,-1)});L.food=keep;if(L.slotsDone)delete L.slotsDone[k];save(monthKey(d));render();
+ snackUndo(LL("Meal removed from today","Repas retiré d'aujourd'hui"),()=>{const L2=dayLog(d);gone.forEach(e=>{if(e.used)stockUse(e.used,1);L2.food.push(e)});if(wasDone)L2.slotsDone=Object.assign(L2.slotsDone||{},{[k]:true});save(monthKey(d));render()})}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
