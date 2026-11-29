@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90y beta · 2026-11-30 · Live stats numbers a bit to the left
+- Live workout stats box: Duration / Volume / Sets sit a little further left (left spacer 52 → 20 px), giving the body map on the right more room. (Serena)
+
 ## 0.90x beta · 2026-11-30 · Fix: Settings tiles fit the card
 - Settings › My body (Sex / Age / Height, Start / Goal / Activity) and My gym › Sport water (Refill / Wait / kcal): the third tile ran past the card's right edge and the middle tile's value was cut. Cause: **0.86j** gave Progress › Stats' sideways tiles a minimum width of 8.6 rem on the class `.ptile`, which the Settings tiles also use, so three tiles no longer fit. The Settings grids now ignore that minimum: three equal tiles inside the card on every phone width. (Serena's screenshots, 30 Nov)
 
