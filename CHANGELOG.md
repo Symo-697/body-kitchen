@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90r beta · 2026-11-30 · Live workout stats: cards in a strip
+- Live workout stats sheet: the two cards are slightly narrower than the sheet with a small gap, so the edge of the next card peeks at the side and both slide together when you swipe, then the card settles in the middle (one card per swipe), like Lyfta. No edge fade on this strip; the dots follow the card. (Serena)
+
 ## 0.90q beta · 2026-11-30 · Tap PREVIOUS, KG or REPS
 - Live workout: the PREVIOUS, KG and REPS column titles (and KG / REPS / "Last time" in Focus) open a small sheet:
   - **Previous values:** Any workout (last time you did the exercise, as before) or Same routine (last time in this routine). Saved as a setting; the PREVIOUS column and Focus "Last time" follow it.
