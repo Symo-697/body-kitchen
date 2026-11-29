@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90k beta · 2026-11-29 · Live workout list redesigned
+- Live workout (list view): each exercise card starts with a letter label (**A1 / A2** for a superset, **B**, **C**… for single exercises; turns green when all its sets are done) next to the exercise name as the title; under it "2/4 sets" (· "with …" for a superset), tap to fold / unfold. Set table columns **SET · PREVIOUS · KG · REPS · RIR · ✓**: RIR now has its own column (was a small badge on the reps box), timed sets keep **SEC + ▶**; rows and buttons are 44 px taps. Rest timer and kg / lb are pill buttons with line icons, the target line and the exercise note get line icons, "Add set" then Notes at the bottom. Supersets get a thin coloured rail instead of the thick border. Header ⌄ / ⏱ / 📝 are line icons. Focus view shows the same A1 label for supersets. Rest pill, ☰ / Focus switch, ⋯ menus, set types, drag to reorder, PREVIOUS from `prevSetAt`, side targets, positions, drop-set and superset flow all unchanged. EN + FR. (HQ To do 3, part 4: last detail screen)
+
 ## 0.90j beta · 2026-11-29 · Exercise page: Male / Female switch, Your best
 - Exercise page (About): the exercise name stays the title; a **Your best** row shows your best set and its date (tap → Records); the body drawing gets a **Female / Male** switch (starts on your profile's, the icon swap fades with a light blur, instant with reduced motion; your profile doesn't change) and a Primary / Secondary colour legend above it. Demo / YouTube / weight buttons, muscles lists, How to, alternatives, Edit, the History / Progress / Records tabs and "Add to day" all unchanged. EN + FR. (HQ To do 3, part 3)
 
