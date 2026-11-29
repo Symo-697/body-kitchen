@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90u beta · 2026-11-30 · Fix: small body map back in the live stats box
+- Live workout (list + Focus): the small body map on the right of Duration / Volume / Sets had disappeared on iPhone. Cause: **0.90s** turned that row into a grid to centre the numbers, and Safari didn't draw the map in it (Chrome did). Back to the flex row from before 0.90s, with an equal 52 px space on the left, so the numbers stay centred and the map shows. (Serena's screenshot, 30 Nov)
+
 ## 0.90t beta · 2026-11-30 · Fix: rep range tag fits in its box (Focus)
 - Focus card: on long exercise names the "8–12 reps" tag was squeezed narrower than its text, so "reps" stuck out of the peach box onto the ⋯ button. Cause: **0.90o** put the tag as a shrinkable item between the name and ⋯. The name and tag now share the space left of ⋯ (tag right after the name, on the next line when the name is long), the tag never shrinks, ⋯ keeps its full size. (Serena's screenshot, 30 Nov)
 

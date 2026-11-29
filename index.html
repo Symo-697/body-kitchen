@@ -1052,10 +1052,11 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .statscroll.fit .stgrow>div{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%;max-width:none!important;box-sizing:border-box}
 .statscroll.fit .stgrow>div>svg{flex:1 1 0;min-height:0;width:100%;height:100%}
 .statscroll.fit .statcard svg[viewBox="0 0 120 110"]{width:84px!important}
-.livebm{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:.6rem}
-.livebm::before{content:""}
-.livebm>.grid3{grid-column:2}
-.livebm>.bmap{grid-column:3;width:52px}
+/* 0.90u: back to the flex row (0.90s's grid hid the map on iPhone); an equal 52 px spacer on the left keeps the numbers centred */
+.livebm{display:flex;align-items:center;gap:.6rem}
+.livebm::before{content:"";flex:none;width:52px}
+.livebm>.grid3{flex:1;min-width:0}
+.livebm>.bmap{flex:none;width:52px}
 .lvtag{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.82rem}
 .lvtag .lvlab{margin-top:0}
 .lvwnote{display:flex;gap:.5rem;align-items:flex-start}.lvwnote .i{flex:none;margin-top:.15rem;color:var(--plum)}
@@ -6203,7 +6204,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90t beta";
+const APP_VERSION="0.90u beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
