@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90t beta · 2026-11-30 · Fix: rep range tag fits in its box (Focus)
+- Focus card: on long exercise names the "8–12 reps" tag was squeezed narrower than its text, so "reps" stuck out of the peach box onto the ⋯ button. Cause: **0.90o** put the tag as a shrinkable item between the name and ⋯. The name and tag now share the space left of ⋯ (tag right after the name, on the next line when the name is long), the tag never shrinks, ⋯ keeps its full size. (Serena's screenshot, 30 Nov)
+
 ## 0.90s beta · 2026-11-30 · Live workout stats fit one screen, no kg pill
 - Live workout stats sheet: both slides (rings + body map, Sets performed radar) are the same height, sized to the screen (visible height minus the sheet title, dots and Share workout), so everything shows without scrolling; the body map and radar shrink to fit, no empty space under the radar. Resizes with the phone.
 - Live workout list: the "kg ⇄" pill next to Rest is gone; switch kg / lb by tapping KG (0.90q) as before.

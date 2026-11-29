@@ -141,7 +141,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--plum)}
 .hfade.fl{--fl:min(12%,2.5rem)}.hfade.fr{--fr:min(12%,2.5rem)}
 .livehead .focustog{white-space:nowrap;width:auto;flex:none;line-height:1.2;display:inline-flex;align-items:center;gap:.25rem;}.focustog{background:transparent;border:1px solid var(--line);color:var(--plum);font-weight:600;font-size:.85rem;padding:.3rem .7rem;border-radius:var(--r-pill);min-height:2rem}.focustog.on{background:var(--plum);color:var(--on-accent);border-color:transparent}
 .focusnav{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:0 0 var(--sp-3)}.focusnav .circbtn:disabled{opacity:.3}.fpos{text-align:center}.fdots{display:flex;gap:5px;justify-content:center;margin-top:5px;flex-wrap:wrap}.fdots i{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}.fdots i.done{background:var(--sage)}.fdots i.on{background:var(--plum);width:18px;border-radius:var(--r-pill)}
-.fcard .fname{font-size:1.2rem;font-weight:700;text-align:left}
+.fcard .fname{font-size:1.2rem;font-weight:700;text-align:left}/* 0.90t: name + rep range tag share the space left of ⋯; the tag never shrinks below its text */.fhead .fhtt{flex:1 1 auto;min-width:0}.fhead .fhtt .fname{display:inline}.fhead>.iconbtn,.fhtt .lvrange{flex:none}
 .fsets{display:flex;gap:6px;flex-wrap:wrap;margin:.6rem 0 .8rem}.fsets button{min-width:2.5rem;min-height:2.5rem;padding:0 .5rem;border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:.9rem;box-shadow:none}.fsets button{text-decoration:none!important}.fsets button.done{background:color-mix(in oklch,var(--sage) 24%,transparent);border-color:transparent;color:var(--ink)}.fsets button.cur{border-color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum);color:var(--plum)}.fsets button.add{color:var(--muted);border-style:dashed}
 .fset{background:var(--surface-2);border-radius:calc(var(--r-lg) - var(--sp-2));padding:var(--sp-3)}.fset.fall{text-align:center}
 .fflds{display:grid;gap:.5rem;margin-top:.45rem}.fflds.lab{margin-top:.8rem}.fflds.lab span{font-size:.75rem;color:var(--muted);text-align:center;font-weight:600}
@@ -4892,7 +4892,7 @@ function lpUp(){if(_lp&&!_lp.fired)clearTimeout(_lp.t)}
 function lpClick(fn){if(_lp&&_lp.fired){_lp=null;return}_lp=null;fn()}
 function focusCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const k=focusCur(e);const s=k>=0?e.sets[k]:null;
  const work=e.sets.filter(x=>setCls(x)!=="W").length,wd=e.sets.filter(x=>setCls(x)!=="W"&&x.done).length;
- let h=`<div class="box fcard">${lvTagHTML(a,i)}<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><button class="exname fname" onclick="showEx(${esc(JSON.stringify(e.name))})">${esc(e.name)}</button>${(()=>{const rg=lvRangeOf(a,e);return rg?lvRangeHTML(rg):""})()}<button class="iconbtn" aria-label="${LL("Exercise options","Options de l'exercice")}" onclick="exMenu(${i})">•••</button></div>
+ let h=`<div class="box fcard">${lvTagHTML(a,i)}<div class="row fhead" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div class="fhtt"><button class="exname fname" onclick="showEx(${esc(JSON.stringify(e.name))})">${esc(e.name)}</button>${(()=>{const rg=lvRangeOf(a,e);return rg?lvRangeHTML(rg):""})()}</div><button class="iconbtn" aria-label="${LL("Exercise options","Options de l'exercice")}" onclick="exMenu(${i})">•••</button></div>
  <div class="muted" style="font-size:.85rem">${wd} / ${work} ${LL("sets done","séries faites")}</div>
  <div class="fsets" role="group" aria-label="${LL("Sets","Séries")}">${e.sets.map((x,q)=>`<button class="${x.done?"done":""} ${q===k?"cur":""}" aria-label="${LL("Set","Série")} ${focusSetLab(e,q)}${x.done?" ✓":""}" aria-label="${LL("Set","Série")} ${q+1}: ${LL("set type","type de série")}" onclick="focusTap(${i},${q})">${x.done?"✓":focusSetLab(e,q)}</button>`).join("")}<button class="add" aria-label="${LL("Add set","Ajouter une série")}" onclick="addLiveSet(${i})">＋</button></div>`;
  if(md==="c"){const el=cdElapsed(e);h+=`<div class="row" style="align-items:center;gap:.6rem;margin:.2rem 0 .6rem"><span class="bignum cdtime" data-i="${i}">${fmtClock(el/1000)}</span><span class="grow"></span>${e.cStart?`<button class="ghost small" onclick="cdPause(${i})">❚❚</button>`:`<button class="small" onclick="cdStart(${i})">▶ ${el?LL("Resume","Reprendre"):LL("Start","Démarrer")}</button>`}${el?`<button class="ghost small" onclick="cdStop(${i})">■</button>`:""}</div>`}
@@ -6203,7 +6203,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90s beta";
+const APP_VERSION="0.90t beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
