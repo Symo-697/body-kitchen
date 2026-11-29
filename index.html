@@ -808,6 +808,8 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .trbig{width:min(76vw,360px);max-height:62vh}
 .trbig>svg{width:100%;height:auto;max-height:62vh;display:block}
 .trname{font-size:1.55rem;font-weight:700;line-height:1.2;text-align:center;color:var(--ink);max-width:22ch}
+
+.pwseg{flex:1;max-width:20rem}
 </style>
 </head>
 <body>
@@ -3036,7 +3038,7 @@ function setPrice(id,v,shop){v=+String(v).replace(",",".").replace(/[^0-9.]/g,""
 function planCounts(){const c={};Object.values(S.core.plan.slots).forEach(id=>{if(id)c[id]=(c[id]||0)+1});for(const id in S.core.plan.extras){c[id]=(c[id]||0)+(+S.core.plan.extras[id]||0)}return c}
 function vShop(){migrateShops();
  const pl=S.core.plan;const R=S.core.recipes;
- let h=`<div class="row" style="justify-content:space-between"><div class="muted">Week of ${new Date(pl.week+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"long"})}</div><button class="ghost small" onclick="newWeek()">Start a new week</button></div>`;
+ let h=`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:.6rem"><div class="seg pwseg" role="tablist" aria-label="${LL("Week to plan","Semaine à planifier")}"><button role="tab" aria-selected="${!S.core._pswap}" class="${S.core._pswap?"":"on"}" onclick="planWeekGo(0)">${LL("This week","Cette semaine")}</button><button role="tab" aria-selected="${!!S.core._pswap}" class="${S.core._pswap?"on":""}" onclick="planWeekGo(1)">${LL("Next week","Semaine pro")}</button></div>${S.core._pswap?"":`<button class="ghost small" onclick="newWeek()">${LL("Start a new week","Nouvelle semaine")}</button>`}</div><div class="muted" style="margin:.3rem 0 0">${S.core._pswap?LL("Next week","Semaine prochaine")+" · ":""}${weekRange(pl.week)}${S.core._pswap?`<br><span style="font-size:.85rem">${LL("The grocery list below is for next week, after what this week still needs.","La liste de courses ci-dessous est pour la semaine prochaine, après ce dont cette semaine a encore besoin.")}</span>`:""}</div>`;
  if(!R.length)return h+`<div class="box"><p style="margin:0 0 .6rem">No recipes yet.</p><div class="row"><button onclick="tab='kitchen';kView='discover';render();window.scrollTo(0,0)">Discover recipes</button><button class="ghost" onclick="tab='kitchen';kView='mine';render();window.scrollTo(0,0)">Log a new recipe</button></div></div>`;
  const ro=(sel,slot)=>`<option value="">—</option><option value="__add">＋ Add recipes…</option><option value="crous" ${sel==="crous"?"selected":""}>🍽 Crous</option>`+(slot?R.slice().sort((a,b)=>((b.meal||"").includes(slot))-((a.meal||"").includes(slot))):R).map(r=>`<option value="${r.id}" ${sel===r.id?"selected":""}>${recipeConflicts(r).length?"⚠ ":""}${slot&&(r.meal||"").includes(slot)?"★ ":""}${esc(r.name)}</option>`).join("");
  {const fr=LANG()==="fr";const DN=fr?["L","M","M","J","V","S","D"]:["M","T","W","T","F","S","S"];const ck=[6,(prefs().prepMode||"sunthu")==="sunwed"?2:3];if(planDay==null){const ti=Math.round((new Date(today()+"T12:00")-new Date(pl.week+"T12:00"))/864e5);planDay=ti>=0&&ti<7?ti:0}const pd=planDay;
@@ -3060,8 +3062,8 @@ function vShop(){migrateShops();
  // grocery list (stock-aware)
  const need={};for(const id in counts){const r=R.find(x=>x.id===id);if(!r)continue;const ate=eaten[id]||0;const toMake=Math.max(0,counts[id]-ate-(+(pl.have||{})[id]||0));const k=toMake/r.portions;r.items.forEach(it=>{const b=stockBase(it.food);need[b]=(need[b]||0)+it.g*k});(r.sides||[]).forEach(it=>{const b=stockBase(it.food);need[b]=(need[b]||0)+it.g*Math.max(0,counts[id]-ate)})}
  const st=S.core.stock||{};const lowIds=Object.keys(st).filter(id=>food(id)&&st[id].track!==false&&stockQty(id)<lowOf(id));
- const ids=[...new Set([...Object.keys(need),...lowIds])];let total=0;
- const rows=ids.map(id=>{const f=food(id);if(!f)return null;const g=need[id]||0;const tracked=!!st[id];const have=stockQty(id);const pack=packOf(id);
+ const ids=[...new Set([...Object.keys(need),...lowIds])];let total=0;const _keepCur=S.core._pswap?planWithCur(remainingNeed):{};
+ const rows=ids.map(id=>{const f=food(id);if(!f)return null;const g=need[id]||0;const tracked=!!st[id];const have=Math.max(0,stockQty(id)-(_keepCur[id]||0));const pack=packOf(id);
   if(isPantry(f)&&!tracked&&!(S.core.buyPantry||{})[id])return{f,g,have,pack,packs:0,cost:0,pantryUnknown:true};
   const short=Math.max(0,g-have);let packs=short>0?Math.ceil(short/pack-.02):0;const forced=!!(S.core.forceBuy||{})[id];if(forced&&!packs)packs=1;if((S.core.buyPantry||{})[id]&&!packs)packs=1;
   const cost=packs*pack/1000*priceOf(f);total+=cost;return{f,g,have,pack,packs,cost,low:lowIds.includes(id),tracked,forced}}).filter(Boolean);
@@ -5965,7 +5967,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89p beta";
+const APP_VERSION="0.89q beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6298,6 +6300,27 @@ function trIntro(m,svg,title){
   name.animate([{opacity:1,transform:"none"},{opacity:0,transform:rt?`translate(${rt.left-rn.left}px,${rt.top-rn.top}px) scale(.6)`:"translateY(-10px)"}],{duration:TR_SETTLE_MS,easing:EZ.io,fill:"forwards"});
   scrim.animate([{opacity:1},{opacity:0}],{duration:TR_SETTLE_MS,easing:EZ.io,fill:"forwards"}).onfinish=end},TR_HERO_MS)}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);if(tab==="train")requestAnimationFrame(trIntroCheck);return r}}
+
+/* ---------- Plan next week ahead (0.89q, HQ To do 0e) ----------
+   S.core.planNext holds the other week. Viewing Next week swaps it with S.core.plan (and the grocery-list ticks), so
+   every planner / grocery function works unchanged; anything outside Plan & groceries swaps back first, so Today and
+   the rest always see this week. On Monday a planned Next week becomes the current week instead of an empty one. */
+const PL_LISTS=["checked","pantry","bought","buyPantry","forceBuy"];
+function nextMonday(){const d=new Date(mondayOf(today())+"T12:00");d.setDate(d.getDate()+7);return d.toLocaleDateString("sv-SE")}
+function weekRange(mon){const a=new Date(mon+"T12:00"),b=new Date(mon+"T12:00");b.setDate(b.getDate()+6);const o={day:"numeric",month:"short"};return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.toLocaleDateString(LOC(),o)}`:`${a.toLocaleDateString(LOC(),o)} – ${b.toLocaleDateString(LOC(),o)}`}
+function planFlip(){const c=S.core;if(!c.planNext||c.planNext.week<mondayOf(today()))c.planNext={week:c._pswap?mondayOf(today()):nextMonday(),slots:{},extras:{},have:{},haveAt:{}};
+ const st={};PL_LISTS.forEach(k=>st[k]=c[k]||{});const o=c.planNext.lists||{};PL_LISTS.forEach(k=>c[k]=o[k]||{});
+ const cur=c.plan;cur.lists=st;delete c.planNext.lists;c.plan=c.planNext;c.planNext=cur;c._pswap=!c._pswap}
+function planWithCur(fn){if(!S.core._pswap)return fn();planFlip();try{return fn()}finally{planFlip()}}
+function planWeekGo(n){if(!!S.core._pswap!==!!n){planFlip();planDay=n?0:null;save("core")}render();window.scrollTo(0,0)}
+function planHas(p){return!!p&&(Object.values(p.slots||{}).some(Boolean)||Object.values(p.extras||{}).some(v=>+v>0))}
+/* swap back whenever we leave Plan & groceries; Monday roll-over promotes a planned Next week */
+{const _roll=rollPlan;rollPlan=function(){try{const c=S.core;if(!c)return _roll();if(c._pswap&&(tab!=="shop"||(c.planNext&&c.planNext.week<mondayOf(today()))))planFlip();
+ const p=c.plan,m=mondayOf(today()),nx=c.planNext;
+ if(!c._pswap&&p&&p.week&&p.week<m&&nx&&nx.week===m&&planHas(nx)){const left=planLeft(p);const la={};Object.keys(left).forEach(id=>la[id]=(p.haveAt||{})[id]);planArchive(p);
+  const o=nx.lists||{};PL_LISTS.forEach(k=>c[k]=o[k]||{});delete nx.lists;nx.have=Object.assign({},left,nx.have||{});nx.haveAt=Object.assign({},la,nx.haveAt||{});c.plan=nx;delete c.planNext;save("core");
+  setTimeout(()=>flash(LL("🗓 New week: the week you planned is ready","🗓 Nouvelle semaine : la semaine que tu as planifiée est prête")),400);return}
+ if(nx&&nx.week<=m&&!c._pswap&&p&&p.week>=m)delete c.planNext}catch(e){}return _roll()}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

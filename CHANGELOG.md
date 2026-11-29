@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89q beta · 2026-11-29 · Plan next week ahead
+- Plan & groceries: a **This week / Next week** switch above the planner (with the dates). Next week can be planned the same way (same days, four meals, recipes, portions) so you can plan at the weekend and shop on Saturday or Sunday.
+- The grocery list follows the week you're looking at. For Next week it counts what next week needs minus Home stock, after keeping back what this week's remaining days still need: only what's missing. A short line says the list is for next week. Ticks on each week's list are kept separately.
+- Monday: if you planned the new week ahead, it becomes the current week (cooked portions from the last 3 days still carried over) instead of an empty week. An unplanned week starts empty as before.
+- Today, the Kitchen week bars and everything outside Plan & groceries always show this week.
+
 ## 0.89p beta · 2026-11-29 · Train intro: big body map first
 - Train: the first time you open Train on a day with today's planned workout not done yet, the day's body map appears big in the middle with the workout's name under it, over a blurred page, lights up (strongest muscles first, soft glow), then shrinks into its place on the day card while the name moves to the card title. About 1.2 s + 0.45 s; once a day; any tap or scroll skips it. Not on rest days, not during a workout. Reduced motion: no intro.
 
