@@ -851,6 +851,12 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 [data-theme="dark"] .gymx{border-color:rgb(255 255 255 / 14%)}
 .gymoff{margin-top:1.1rem}.gymoff summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .gymaddrow{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer}
+
+/* Restock sheet (0.89z) */
+.rsrow{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid rgb(0 0 0 / 8%)}
+[data-theme="dark"] .rsrow{border-bottom-color:rgb(255 255 255 / 10%)}
+.rsin{width:6.5rem;min-height:44px;text-align:right}
+.stktools button{min-height:44px}
 </style>
 </head>
 <body>
@@ -3489,7 +3495,7 @@ function stockHTML(need){stkNeed=need||{};const rem=remainingNeed();const all=Ob
  <div class="row" style="gap:1rem;font-size:.78rem;color:var(--muted);margin:0 0 .4rem"><span class="row" style="gap:.3rem"><span style="width:14px;height:8px;border-radius:3px;background:var(--plum);display:inline-block"></span>now</span><span class="row" style="gap:.3rem"><span style="width:14px;height:8px;border-radius:3px;background:color-mix(in srgb,var(--sage) 55%,white);display:inline-block"></span>end of week</span></div>
  ${ids.map(id=>stockRowHTML(id,need,rem)).join("")||`<p class="muted" style="margin:0">Nothing tracked yet.</p>`}
  ${all.length>10?`<button class="ghost" style="width:100%;margin-top:.6rem" onclick="openAllStock()">See all ${all.length} items (A–Z)</button>`:""}
- <div class="row stktools" style="margin-top:.7rem"><button class="small" onclick="stkAdd()">＋ ${LL("Add","Ajouter")}</button></div>
+ <div class="row stktools" style="margin-top:.7rem;gap:.5rem;flex-wrap:wrap"><button class="small" onclick="stkAdd()">＋ ${LL("Add","Ajouter")}</button><button class="small ghost" onclick="stkRestock()">${LL("Restock","Réapprovisionner")}</button><span class="grow"></span><button class="small ghost" onclick="stkReset()">${LL("Reset to zero","Tout à zéro")}</button></div>
  </div>`}
 function addStockItem(){const f=foodByName(($("#stkf")||{}).value);if(!f){toast("Pick an ingredient from the list.");return}const g=parseQty(f.id,($("#stkg")||{}).value);if(!g){toast("Enter an amount, e.g. 250ml, 500g or 3.");return}setStock(f.id,{qty:stockQty(f.id)+g});render()}
 async function shareGroceries(){const rows=groceryRows;if(!rows.length){toast("Your list is empty this week.");return}
@@ -6009,7 +6015,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89y beta";
+const APP_VERSION="0.89z beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6431,6 +6437,25 @@ async function stkAmount(id){const f=food(id);if(!f)return;const u=unitKind(id);
  snackUndo(LL(`${nm}: ${fmtQ(id,q0+(g||0))} at home`,`${nm} : ${fmtQ(id,q0+(g||0))} à la maison`),()=>{if(had)setStock(id,{qty:q0});else delete S.core.stock[id];save("core");render()})}
 {const _s=ipSet;ipSet=function(id){if(ipk&&ipk.stock){if(!food(id))return;ipk=null;ipStockRow=null;closeSheet();return stkAmount(stockBase(id))}return _s(id)}}
 {const _o=ipOffPick;ipOffPick=async function(k){const st=ipk&&ipk.stock;await _o(k);if(st){const r=ipStockRow;ipStockRow=null;if(r&&r.food)return stkAmount(stockBase(r.food))}}}
+
+/* Home stock Reset to zero / Restock (0.89z, HQ To do 4) */
+async function stkReset(){const st=S.core.stock||{};const ids=Object.keys(st).filter(id=>food(id));if(!ids.length)return;
+ if(!await ask(LL(`Set all ${ids.length} Home stock items to zero?`,`Mettre les ${ids.length} articles du stock maison à zéro ?`)))return;
+ const old={};ids.forEach(id=>{old[id]=stockQty(id);setStock(id,{qty:0})});save("core");render();
+ snackUndo(LL("Home stock set to zero","Stock maison mis à zéro"),()=>{ids.forEach(id=>setStock(id,{qty:old[id]}));save("core");render()})}
+let rsQ="";
+function rsRows(){const rem=remainingNeed();const nq=nrm(rsQ.trim());const ids=Object.keys(S.core.stock||{}).filter(id=>food(id)&&!food(id).of&&(!nq||nq.split(/\s+/).every(w=>nrm(food(id).name).includes(w))));
+ ids.sort((a,b)=>((rem[b]||0)>0)-((rem[a]||0)>0)||food(a).name.localeCompare(food(b).name));
+ return ids.map(id=>{const u=unitKind(id);return`<div class="rsrow"><span style="flex:1;min-width:0"><b>${esc(food(id).name.split(" (")[0])}</b><small class="muted" style="display:block">${fmtQ(id,stockQty(id))} ${LL("at home","à la maison")}</small></span><input class="rsin" data-id="${id}" inputmode="decimal" placeholder="${u==="pc"?LL("pcs","pcs"):u==="ml"?"ml / L":"g / kg"}" aria-label="${esc(LL("Bought: ","Acheté : ")+food(id).name.split(" (")[0])}" value="${esc((window._rsv||{})[id]||"")}" oninput="(window._rsv=window._rsv||{})['${id}']=this.value"></div>`}).join("")||`<p class="muted">${LL("Nothing found.","Rien trouvé.")}</p>`}
+function stkRestock(){rsQ="";window._rsv={};openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">✕</button><b>${LL("What did you buy?","Qu'as-tu acheté ?")}</b><span style="width:2.6rem"></span></div>
+ <p class="muted" style="font-size:.85rem;margin:.2rem 0 .5rem">${LL("Type the amount next to each thing you bought; it's added to what you have.","Tape la quantité à côté de chaque chose achetée ; elle s'ajoute à ce que tu as.")}</p>
+ <input type="search" placeholder="${LL("Search…","Chercher…")}" oninput="rsQ=this.value;document.getElementById('rslist').innerHTML=rsRows()" style="width:100%;margin-bottom:.4rem"><div id="rslist">${rsRows()}</div>
+ <div class="row" style="margin-top:.8rem;gap:.5rem"><button class="ghost small" onclick="closeSheet();stkAdd()">＋ ${LL("Something else","Autre chose")}</button><span class="grow"></span><button onclick="stkRestockGo()">${LL("Add to stock","Ajouter au stock")}</button></div>`)}
+function stkRestockGo(){const v=window._rsv||{};const add={},bad=[];Object.keys(v).forEach(id=>{const t=String(v[id]||"").trim();if(!t)return;const g=parseQty(id,t);if(g>0)add[id]=g;else bad.push(food(id).name.split(" (")[0])});
+ if(bad.length){toast(LL(`Check the amount for ${bad.join(", ")} (e.g. 500g, 1L or 3).`,`Vérifie la quantité pour ${bad.join(", ")} (ex. 500g, 1L ou 3).`));return}
+ const ids=Object.keys(add);if(!ids.length){toast(LL("Type an amount next to what you bought.","Tape une quantité à côté de ce que tu as acheté."));return}
+ const old={};ids.forEach(id=>{old[id]=stockQty(id);setStock(id,{qty:old[id]+add[id]})});window._rsv={};save("core");closeSheet();render();
+ snackUndo(LL(`Restocked ${ids.length} item${ids.length>1?"s":""}`,`${ids.length} article${ids.length>1?"s":""} réapprovisionné${ids.length>1?"s":""}`),()=>{ids.forEach(id=>setStock(id,{qty:old[id]}));save("core");render()})}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
