@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90v beta · 2026-11-30 · Live stats: body map grows into the stats sheet
+- Live workout: tapping the Duration / Volume / Sets box now makes the small body map on its right grow and fly into the big body map of the Live workout stats sheet (~0.4 s): it scales up from the box, its recovery colours fade into the Primary / Secondary colours, and the sheet fades up around it. Instant with reduced motion; the sheet itself is unchanged. (Serena)
+
 ## 0.90u beta · 2026-11-30 · Fix: small body map back in the live stats box
 - Live workout (list + Focus): the small body map on the right of Duration / Volume / Sets had disappeared on iPhone. Cause: **0.90s** turned that row into a grid to centre the numbers, and Safari didn't draw the map in it (Chrome did). Back to the flex row from before 0.90s, with an equal 52 px space on the left, so the numbers stay centred and the map shows. (Serena's screenshot, 30 Nov)
 

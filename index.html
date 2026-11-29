@@ -1057,6 +1057,8 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .livebm::before{content:"";flex:none;width:52px}
 .livebm>.grid3{flex:1;min-width:0}
 .livebm>.bmap{flex:none;width:52px}
+.bmfly{position:fixed;z-index:10001;pointer-events:none;transform-origin:0 0;will-change:transform}
+.bmfly>svg{position:absolute;inset:0;width:100%;height:100%}
 .lvtag{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.82rem}
 .lvtag .lvlab{margin-top:0}
 .lvwnote{display:flex;gap:.5rem;align-items:flex-start}.lvwnote .i{flex:none;margin-top:.15rem;color:var(--plum)}
@@ -6204,7 +6206,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90u beta";
+const APP_VERSION="0.90v beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6862,6 +6864,23 @@ function lsFit(){const sh=document.querySelector("#sheetmodal .sheet");const sc=
  const H=Math.max(300,Math.floor(lim-other-2));sc.style.setProperty("--sch",H+"px");sc.classList.add("fit")}
 {const _ls=liveStatsSheet;liveStatsSheet=function(){const r=_ls.apply(this,arguments);try{lsFit();requestAnimationFrame(lsFit)}catch(e){console.warn("lsFit",e)}return r}}
 window.addEventListener("resize",()=>{if(document.querySelector("#sheetmodal .statscroll"))lsFit()},{passive:true});
+/* 0.90v · Tap the live stats box: its small body map grows into the stats sheet's big body map (shared-element flight) */
+function bmFitRect(svg){const r=svg.getBoundingClientRect();const vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width||!vb.height||!r.width||!r.height)return r;const ar=vb.width/vb.height;let w=r.width,h=r.height;if(w/h>ar)w=h*ar;else h=w/ar;return{left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h}}
+{const _lsx=liveStatsSheet;liveStatsSheet=function(){const src=document.querySelector("#app .livebm .bmap>svg");const sr=src&&src.getBoundingClientRect();
+ const r=_lsx.apply(this,arguments);
+ try{if(RM()||!src||!sr||!sr.width||sr.bottom<0||sr.top>innerHeight)return r;const sh=document.querySelector("#sheetmodal .sheet");const tg=sh&&sh.querySelector(".statcard .stgrow>div>svg");if(!tg)return r;
+  sh.getAnimations().forEach(a=>{try{a.finish()}catch(_){}});
+  const s0=bmFitRect(src),t0=bmFitRect(tg);if(!t0.width)return r;
+  const fly=document.createElement("div");fly.className="bmfly";fly.setAttribute("aria-hidden","true");
+  Object.assign(fly.style,{left:t0.left+"px",top:t0.top+"px",width:t0.width+"px",height:t0.height+"px"});
+  const a=src.cloneNode(true),b=tg.cloneNode(true);[a,b].forEach(x=>{x.removeAttribute("id");x.setAttribute("preserveAspectRatio","xMidYMid meet")});b.style.opacity="0";fly.append(a,b);document.body.appendChild(fly);
+  tg.style.visibility="hidden";src.style.visibility="hidden";
+  const k=s0.width/t0.width,dx=s0.left-t0.left,dy=s0.top-t0.top,D=MT.large||420;
+  sh.animate([{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:Math.round(D*.75),easing:EZ.out});
+  const an=fly.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:"none"}],{duration:D,easing:EZ.out});
+  a.animate([{opacity:1},{opacity:0}],{duration:D,easing:"linear",fill:"forwards"});b.animate([{opacity:0},{opacity:1}],{duration:Math.round(D*.8),delay:Math.round(D*.2),easing:"linear",fill:"forwards"});
+  const done=()=>{tg.style.visibility="";src.style.visibility="";fly.remove()};an.onfinish=done;an.oncancel=done;setTimeout(()=>{if(fly.isConnected)done()},D+400)}catch(e){console.warn("bmfly",e)}
+ return r}}
 function lvRangeOf(a,e){if(!a||!e||e.plan||exMode(e.name)==="c")return null;try{const t=nextTarget(liveDef(e),a.day);return t&&t.range?t:null}catch(_){return null}}
 function lvRangeHTML(t){const[lo,hi]=t.range;return`<span class="lvrange" aria-label="${LL("Rep range","Fourchette de reps")} ${lo}–${hi}">${lo===hi?lo:lo+"–"+hi} reps</span>`}
 function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const hasR=f.some(x=>x[0]==="r");const si=ssInfo(a.ex,i);
