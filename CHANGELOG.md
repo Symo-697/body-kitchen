@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89t beta · 2026-11-29 · Stretches inside the Focus stretch cards
+- Focus mode: the pre / post stretch cards now show the stretches themselves instead of opening a sheet: tick each one, start its timer (▶), switch the stretching **version** when there are two, and edit the list (✎). When all pre-workout stretches are ticked, Focus moves on to the first exercise. The list view still opens the stretches sheet as before.
+
 ## 0.89s beta · 2026-11-29 · Refill in Focus mode
 - Focus mode: when sport water is on, a small row above the card shows your refills and litres, with **Refilled** (same logging as the list's Sport water box) or the countdown to the next refill.
 

@@ -826,6 +826,15 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 
 .swmini{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.85rem;padding:.25rem .2rem .5rem}
 .swmini button{min-height:36px}
+
+/* Stretches inside the Focus card (0.89t) */
+.fstrhead{display:flex;align-items:center;gap:.7rem}
+.fstr .fstrico{width:44px;height:44px;margin:0;font-size:1.1rem;flex:none}
+.fstr .fstrico .i{width:24px;height:24px}
+.fstr{align-items:stretch}
+.strbody{margin-top:.2rem}
+.strbody .strtools{display:flex;justify-content:flex-end;margin-bottom:-.2rem}
+.strbody .box{box-shadow:none}
 </style>
 </head>
 <body>
@@ -4693,8 +4702,9 @@ function focusCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=live
 function fSeq(a){const seq=[];if(strCur(a.day,"pre").length)seq.push({t:"pre"});focusGroups(a).forEach((g,j)=>seq.push({t:"ex",j}));if(strCur(a.day,"post").length)seq.push({t:"post"});return seq}
 function fPos(a){const seq=fSeq(a);if(a.fs==="pre"&&seq[0]&&seq[0].t==="pre")return 0;if(a.fs==="post"&&seq.length&&seq[seq.length-1].t==="post")return seq.length-1;a.fs=null;const f=focusIdx(a);return Math.max(0,seq.findIndex(x=>x.t==="ex"&&x.j===f))}
 function fStrCard(a,ph){const L=strCur(a.day,ph);const n=strDone(ph);const all=n>=L.length;const G=focusGroups(a);const exDone=G.every(g=>grpDone(a,g));
- return`<div class="box fcard fstr"><div class="fstrico ${all?"ok":""}" aria-hidden="true">${all?"✓":ic("stretch")}</div><b class="fname" style="text-align:center">${ph==="pre"?LL("Pre-workout stretches","Étirements d'avant séance"):LL("Post-workout stretches","Étirements d'après séance")}</b><div class="muted" style="text-align:center">${all?LL("Done","Fait"):`${n}/${L.length} · ${Math.round(L.reduce((s,x)=>s+(+x.s||30),0)/60)} min`}</div>
- <button class="fdone ${all?"ghost":""}" onclick="strOpen('${ph}','${a.day||""}',1)">${LL("Start stretching","Commencer")}</button>${ph==="pre"?`<button class="fnext ghost" onclick="focusGo(1)">${LL("Next exercise","Exercice suivant")} ›</button>`:exDone?`<button class="fnext" onclick="finishSheet()">${LL("Finish workout","Terminer la séance")}</button>`:""}</div>`}
+ return`<div class="box fcard fstr"><div class="fstrhead"><span class="fstrico ${all?"ok":""}" aria-hidden="true">${all?"✓":ic("stretch")}</span><span style="flex:1;min-width:0"><b class="fname">${ph==="pre"?LL("Pre-workout stretches","Étirements d'avant séance"):LL("Post-workout stretches","Étirements d'après séance")}</b><br><span class="muted" style="font-size:.85rem">${all?LL("Done","Fait"):`${n}/${L.length} · ${Math.round(L.reduce((s,x)=>s+(+x.s||30),0)/60)} min`}</span></span></div>
+ <div class="strbody" data-ph="${ph}"></div>
+ ${ph==="pre"?`<button class="fnext ${all?"":"ghost"}" onclick="focusGo(1)">${LL("Next exercise","Exercice suivant")} ›</button>`:exDone?`<button class="fnext" onclick="finishSheet()">${LL("Finish workout","Terminer la séance")}</button>`:""}</div>`}
 function focusHTML(a){const G=focusGroups(a);if(a.fsInit==null){a.fsInit=1;if(strCur(a.day,"pre").length&&!strDone("pre")&&!a.ex.some(e=>e.sets.some(x=>x.done)))a.fs="pre"}
  const seq=fSeq(a);const p=fPos(a);const it=seq[p]||{t:"ex",j:focusIdx(a)};const f=it.t==="ex"?it.j:-1;
  const title=it.t==="pre"?LL("Pre-workout stretches","Étirements d'avant séance"):it.t==="post"?LL("Post-workout stretches","Étirements d'après séance"):`${LL("Exercise","Exercice")} ${f+1} / ${G.length}`;
@@ -5125,7 +5135,7 @@ function strRowHTML(ph,day,live){const L=strCur(day,ph);if(!L.length)return"";co
  return`<button class="strrow ${all?"ok":""}" onclick="strOpen('${ph}','${day||""}',${live?1:0})"><span class="strico">${all?"✓":"🧘🏾‍♀️"}</span><span style="flex:1;text-align:left"><b>${ph==="pre"?LL("Pre-workout stretches","Étirements d'avant séance"):LL("Post-workout stretches","Étirements d'après séance")}</b><br><span class="muted" style="font-size:.78rem">${all?LL("Done","Fait"):`${live?n+"/":""}${L.length} · ${Math.round(L.reduce((a,x)=>a+(+x.s||30),0)/60)} min`}</span></span><span class="muted">›</span></button>`}
 let STR=null,_strTick=null;
 function strOpen(ph,day,live){STR={ph,day:day||null,live:!!live,edit:false,run:null};strPaint()}
-function strClose(){clearInterval(_strTick);_strTick=null;strWake(false);STR=null;closeSheet();render()}
+function strClose(){const card=STR&&STR.card;clearInterval(_strTick);_strTick=null;strWake(false);STR=null;if(!card)closeSheet();render()}
 function strPaint(){if(!STR)return;const {ph,day,live,edit}=STR;const t=strType(day);const key=strKey(t,ph);const L=strList(t,key);const d=live&&A()?((A().str=A().str||{})[ph]=A().str[ph]||{}):{};
  const ver=ph==="pre"&&strList(t,"pre2",true);const libs=new Set(libNames());const fmt=s=>s>=60?(s%60?Math.floor(s/60)+" min "+s%60:s/60+" min"):s+" s";
  const rows=L.map((x,i)=>{const run=STR.run&&STR.run.i===i;const left=run?Math.max(0,Math.ceil((STR.run.end-Date.now())/1000)):0;const lib=x.l&&libs.has(x.l)?x.l:libs.has(x.n)?x.n:null;
@@ -5137,13 +5147,14 @@ function strPaint(){if(!STR)return;const {ph,day,live,edit}=STR;const t=strType(
  ${strPlayHTML()}<div class="box" style="padding:.15rem .9rem">${rows||`<p class="muted">${LL("No stretches.","Aucun étirement.")}</p>`}</div>
  ${edit?`<div class="oneline" style="margin-top:.6rem"><input id="stradd" list="strlib" placeholder="${LL("Add a stretch…","Ajouter un étirement…")}" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter')strAdd()"><button class="addb" onclick="strAdd()">＋</button></div><datalist id="strlib">${libNames().filter(n=>tgGroup(n)==="mobility").map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${(S.core.stretch||{})[t]&&(S.core.stretch[t][key])?`<button class="ghost" style="width:100%;margin-top:.5rem" onclick="delete S.core.stretch['${t}']['${key}'];save('core');strPaint()">${LL("Reset to default","Revenir à la liste de base")}</button>`:""}`
   :(strPrepHTML()+(live?`<button class="ghost" style="width:100%;margin-top:.8rem;border-radius:999px" onclick="strClose()">${LL("Done stretching","Étirements terminés")}</button>`:""))}`;
+ if(STR.card){const b=document.querySelector('.fview .fslide .strbody[data-ph="'+ph+'"]');if(!b)return;b.innerHTML=html.replace(/<div class="wkbar">[\s\S]*?<\/div>\n/,`<div class="strtools"><button class="circbtn" aria-label="${LL("Edit the stretches","Modifier les étirements")}" onclick="STR.edit=!STR.edit;strPaint()">${edit?"✓":"✎"}</button></div>`);strPaintRun();return}
  const sh=document.querySelector("#sheetmodal .sheet");if(sh&&sh.dataset.str)sh.innerHTML=html;else{openSheet(html);const s2=document.querySelector("#sheetmodal .sheet");if(s2)s2.dataset.str="1"}strPaintRun()}
 function strEdit(fn){const {ph,day}=STR;const t=strType(day);const key=strKey(t,ph);const L=strList(t,key).map(x=>({...x}));fn(L);strSave(t,key,L);strPaint()}
 function strRm(i){strEdit(L=>L.splice(i,1))}
 function strSec(i,v){strEdit(L=>{L[i].s=v})}
 function strAdd(){const el=document.getElementById("stradd");const v=(el&&el.value||"").trim();if(!v)return;strEdit(L=>L.push(SI(v,STR.ph==="pre"?30:45,libNames().includes(v)?v:null)))}
 function strTick(i,on){const a=A();if(!a||!STR)return;a.str=a.str||{};a.str[STR.ph]=a.str[STR.ph]||{};a.str[STR.ph][i]=on;liveSave();const n=strCur(STR.day,STR.ph).length;
- if(on&&strDone(STR.ph)>=n){flash(LL("Stretched ✓","Étirée ✓"));setTimeout(strClose,350)}else strPaint()}
+ if(on&&strDone(STR.ph)>=n){flash(LL("Stretched ✓","Étirée ✓"));if(STR.card){const ph=STR.ph;STR=null;clearInterval(_strTick);_strTick=null;render();if(ph==="pre")setTimeout(()=>{const a=A();if(a&&a.fs==="pre")focusGo(1)},700)}else setTimeout(strClose,350)}else strPaint()}
 const STR_SEGS={none:[],arm:[["Left arm","Bras gauche"],["Right arm","Bras droit"]],leg:[["Left leg","Jambe gauche"],["Right leg","Jambe droite"]],side:[["Left side","Côté gauche"],["Right side","Côté droit"]],dir:[["Forward","Vers l’avant"],["Backward","Vers l’arrière"]]};
 const STR_SEGN={none:["Both sides together","Les deux côtés ensemble"],arm:["One arm at a time","Un bras à la fois"],leg:["One leg at a time","Une jambe à la fois"],side:["One side at a time","Un côté à la fois"],dir:["Forward, then backward","Avant, puis arrière"]};
 function strSegType(x){if(x.seg&&STR_SEGS[x.seg])return x.seg;const n=x.n||"";
@@ -5984,7 +5995,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89s beta";
+const APP_VERSION="0.89t beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6350,6 +6361,12 @@ function hTileAttr(k,L,T){let p=0,c="var(--plum)";
 /* Sport-water refill in Focus mode (0.89s, HQ To do 0g): one small row, same logging as the list's box */
 function swMiniHTML(){const sw=prefs().sw||{};if(!sw.on||!A())return"";const w=A().water||{n:0};const left=w.last?(w.last+(sw.wait||30)*60000-Date.now())/1000:0;
  return`<div class="swmini"><span>💧 ${w.n} ${LL(w.n===1?"refill":"refills",w.n===1?"remplissage":"remplissages")} · ${r1(w.n*(sw.ml||500)/1000)} L</span>${left>0?`<span class="muted">${LL("next in","prochain dans")} <b id="swleft">${fmtClock(left)}</b></span>`:`<button class="small" onclick="swRefill()">${LL("Refilled","Rempli")}</button>`}</div>`}
+
+/* Stretches live inside the Focus stretch card (0.89t, HQ To do 0h): the card shows the list (tick, timer, version
+   switch, edit), painted by strPaint() into .strbody instead of a sheet. */
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const b=document.querySelector(".fview .fslide .strbody");
+ if(b&&A()){const ph=b.dataset.ph;if(!STR||!STR.card||STR.ph!==ph){clearInterval(_strTick);_strTick=null;STR={ph,day:A().day,live:true,edit:false,run:null,card:true}}strPaint()}
+ else if(STR&&STR.card){clearInterval(_strTick);_strTick=null;STR=null}}catch(e){}return r}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
