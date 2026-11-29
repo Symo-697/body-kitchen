@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90l beta · 2026-11-29 · Shorter target line
+- Live workout / Focus, "Rep range, set by set" target: shorter, e.g. "30 kg, beat 15 reps. Over 12: +2.5 kg, under 8: lighter." (was "Start at 30 kg and beat 15 reps. Over 12 → +2.5 kg next set; under 8 → back down."). Same for left / right sets. EN + FR. (Serena)
+
 ## 0.90k beta · 2026-11-29 · Live workout list redesigned
 - Live workout (list view): each exercise card starts with a letter label (**A1 / A2** for a superset, **B**, **C**… for single exercises; turns green when all its sets are done) next to the exercise name as the title; under it "2/4 sets" (· "with …" for a superset), tap to fold / unfold. Set table columns **SET · PREVIOUS · KG · REPS · RIR · ✓**: RIR now has its own column (was a small badge on the reps box), timed sets keep **SEC + ▶**; rows and buttons are 44 px taps. Rest timer and kg / lb are pill buttons with line icons, the target line and the exercise note get line icons, "Add set" then Notes at the bottom. Supersets get a thin coloured rail instead of the thick border. Header ⌄ / ⏱ / 📝 are line icons. Focus view shows the same A1 label for supersets. Rest pill, ☰ / Focus switch, ⋯ menus, set types, drag to reorder, PREVIOUS from `prevSetAt`, side targets, positions, drop-set and superset flow all unchanged. EN + FR. (HQ To do 3, part 4: last detail screen)
 
