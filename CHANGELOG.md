@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90p beta · 2026-11-30 · RIR back on the reps box
+- Live workout list: the RIR button is back as a small badge at the top right of the reps box (as before 0.90k); no separate RIR column, so KG and REPS are wider again. Rows get a little more space between them so the badge doesn't touch the row above. (Serena)
+
 ## 0.90o beta · 2026-11-30 · Rep range tag next to the name
 - Live workout (list + Focus): the rep range ("8–12 reps") is now a small coloured tag (soft peach, rounded rectangle, light / dark) right after the exercise name instead of a line of its own; visible even when the card is folded. The "Switch to …" suggestion, when there is one, keeps its own line. (Serena)
 
