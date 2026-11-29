@@ -835,6 +835,15 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .strbody{margin-top:.2rem}
 .strbody .strtools{display:flex;justify-content:flex-end;margin-bottom:-.2rem}
 .strbody .box{box-shadow:none}
+
+/* Celebration sheet fits one screen (0.89u): cards sized to the space left for them, Share always visible */
+.sumcar .sumcard{height:clamp(250px,calc(100dvh - 360px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),440px);min-height:0;overflow:hidden;padding:1rem}
+.sumflame{font-size:clamp(3rem,11vh,5.5rem)}
+.sumflame .i,.sumflame svg{width:clamp(3rem,11vh,5.5rem);height:clamp(3rem,11vh,5.5rem)}
+.sumnum{font-size:clamp(2.2rem,8vh,3.4rem)}
+.sumobj{font-size:clamp(3rem,13vh,6rem)}
+.sumcar .sumbig{font-size:clamp(1.6rem,5.5vh,2.3rem)}
+.sumcar .sumbrand{padding-top:.5rem;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -5255,9 +5264,9 @@ function sumObj(v){let o=SUM_OBJ[0];SUM_OBJ.forEach(x=>{if(v>=x[0])o=x});const k
 function sumHTML(key){const x=findSess(key)[0];if(!x)return"";const s=sessSum(x);const M=sessMus(x);const n=(S.core.sessions||[]).filter(q=>q.day!=="CARDIO").length;const st=streak();const wk=weekDone(mondayOf(today()));const o=sumObj(s.vol);const kq=esc(JSON.stringify(key));
  const brand=`<div class="sumbrand">BODY &amp; KITCHEN</div>`;
  const cards=[
-  `<div class="sumcard"><div style="font-size:9rem;line-height:1">🔥</div><div style="font-size:4.5rem;font-weight:900;margin-top:-.4rem">${st||wk}</div><div class="sumbig" style="color:#F08C1A">${st?LL("Week streak!","Semaines d'affilée !"):LL("This week","Cette semaine")}</div><div>${st?LL(`You've hit your plan ${st} week${st>1?"s":""} in a row!`,`Tu as suivi ton plan ${st} semaine${st>1?"s":""} d'affilée !`):LL(`${wk} workout${wk>1?"s":""} done this week.`,`${wk} séance${wk>1?"s":""} faite${wk>1?"s":""} cette semaine.`)}</div>${brand}</div>`,
-  `<div class="sumcard"><div class="muted">${LL("Weight lifted","Poids soulevé")}</div><div class="sumbig">${r0(s.vol).toLocaleString(LOC())} kg</div><div class="muted" style="margin-top:.5rem">${LL("Duration","Durée")}</div><div class="sumbig">${x.dur?fmtMin(x.dur):"—"}</div><div class="muted" style="margin-top:.5rem">${LL("Total sets","Séries")}</div><div class="sumbig">${r0(s.sets)}</div>${M.P.length?bodyMapHTML(M.P,M.S,250):""}${brand}</div>`,
-  s.vol>=4?`<div class="sumcard"><div>${LL("I just lifted","Je viens de soulever")}</div><div class="sumbig">${r0(s.vol).toLocaleString(LOC())} kg</div><div style="font-size:10rem;line-height:1.15;margin:.6rem 0">${o.e}</div><div style="font-weight:800;font-size:1.25rem">${LL(`That's like lifting ${o.txt}!`,`C'est comme soulever ${o.txt} !`)}</div>${brand}</div>`:"",
+  `<div class="sumcard"><div class="sumflame" style="line-height:1">🔥</div><div class="sumnum" style="font-weight:900;margin-top:-.2rem">${st||wk}</div><div class="sumbig" style="color:#F08C1A">${st?LL("Week streak!","Semaines d'affilée !"):LL("This week","Cette semaine")}</div><div>${st?LL(`You've hit your plan ${st} week${st>1?"s":""} in a row!`,`Tu as suivi ton plan ${st} semaine${st>1?"s":""} d'affilée !`):LL(`${wk} workout${wk>1?"s":""} done this week.`,`${wk} séance${wk>1?"s":""} faite${wk>1?"s":""} cette semaine.`)}</div>${brand}</div>`,
+  `<div class="sumcard"><div class="muted">${LL("Weight lifted","Poids soulevé")}</div><div class="sumbig">${r0(s.vol).toLocaleString(LOC())} kg</div><div class="muted" style="margin-top:.5rem">${LL("Duration","Durée")}</div><div class="sumbig">${x.dur?fmtMin(x.dur):"—"}</div><div class="muted" style="margin-top:.5rem">${LL("Total sets","Séries")}</div><div class="sumbig">${r0(s.sets)}</div>${M.P.length?bodyMapHTML(M.P,M.S,170):""}${brand}</div>`,
+  s.vol>=4?`<div class="sumcard"><div>${LL("I just lifted","Je viens de soulever")}</div><div class="sumbig">${r0(s.vol).toLocaleString(LOC())} kg</div><div class="sumobj" style="line-height:1.15;margin:.4rem 0">${o.e}</div><div style="font-weight:800;font-size:1.25rem">${LL(`That's like lifting ${o.txt}!`,`C'est comme soulever ${o.txt} !`)}</div>${brand}</div>`:"",
   `<div class="sumcard" style="text-align:left;align-items:stretch"><div class="muted">${new Date(x.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"})}</div><div class="sumbig" style="font-size:1.5rem;margin-top:.4rem">${esc(sessTitle(x))}</div><div class="muted">${r0(s.vol).toLocaleString(LOC())} kg${x.dur?" | "+fmtMin(x.dur):""}</div><div style="margin-top:.7rem">${s.L.slice(0,9).map(({name,entry})=>`<div style="margin:.2rem 0">${(entry.sets||[]).length} × ${esc(name)}</div>`).join("")}${s.L.length>9?`<div class="muted">+${s.L.length-9}</div>`:""}</div>${brand}</div>`].filter(Boolean);
  return`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="circbtn" aria-label="Close" onclick="sumClose()">✕</button><button class="circbtn" aria-label="All stats" onclick="sumStats(${kq})">＋</button></div>
  <div style="text-align:center;margin:.3rem 0 .8rem"><div style="font-size:1.5rem;font-weight:800;color:var(--plum)">${LL("Keep it up!","Continue comme ça !")}</div><div>${LL("Your workout number","Ta séance numéro")} ${n}</div></div>
@@ -5995,7 +6004,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89t beta";
+const APP_VERSION="0.89u beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},

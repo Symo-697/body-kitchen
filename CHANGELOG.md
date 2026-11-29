@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89u beta · 2026-11-29 · Workout summary fits one screen
+- After a workout: the summary cards (week streak, weight lifted, comparison, workout list) are sized to the space between the title and the **Share** button, with a smaller flame, number and picture, so the whole sheet fits one screen and Share is always visible without scrolling.
+
 ## 0.89t beta · 2026-11-29 · Stretches inside the Focus stretch cards
 - Focus mode: the pre / post stretch cards now show the stretches themselves instead of opening a sheet: tick each one, start its timer (▶), switch the stretching **version** when there are two, and edit the list (✎). When all pre-workout stretches are ticked, Focus moves on to the first exercise. The list view still opens the stretches sheet as before.
 
