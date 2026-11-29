@@ -1044,6 +1044,18 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .sdot{transition:background var(--t-micro,.18s) var(--e-out,ease-out),transform var(--t-micro,.18s) var(--e-out,ease-out)}
 .sdot.on{transform:scale(1.15)}
 @media (prefers-reduced-motion:reduce){.sdot{transition:none}.statscroll{scroll-behavior:auto}}
+/* 0.90s · Live workout stats fit one screen; live stats numbers centred */
+.statscroll.fit .statcard{height:var(--sch);display:flex;flex-direction:column;overflow:hidden;padding:.8rem .7rem}
+.statscroll.fit .statcard>*{flex:none}
+.statscroll.fit .stgrow{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.statscroll.fit .stgrow>svg{flex:1 1 0;min-height:0;width:100%;height:100%}
+.statscroll.fit .stgrow>div{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%;max-width:none!important;box-sizing:border-box}
+.statscroll.fit .stgrow>div>svg{flex:1 1 0;min-height:0;width:100%;height:100%}
+.statscroll.fit .statcard svg[viewBox="0 0 120 110"]{width:84px!important}
+.livebm{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:.6rem}
+.livebm::before{content:""}
+.livebm>.grid3{grid-column:2}
+.livebm>.bmap{grid-column:3;width:52px}
 .lvtag{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.82rem}
 .lvtag .lvlab{margin-top:0}
 .lvwnote{display:flex;gap:.5rem;align-items:flex-start}.lvwnote .i{flex:none;margin-top:.15rem;color:var(--plum)}
@@ -4845,8 +4857,8 @@ function ring(val,max,icon){const R=46,C=2*Math.PI*R*.75,f=max?Math.min(1,val/ma
  return`<svg viewBox="0 0 120 110" style="width:110px;display:block;margin:0 auto"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C} ${2*Math.PI*R}" transform="rotate(135 60 60)"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--plum)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${2*Math.PI*R}" transform="rotate(135 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="26">${icon}</text></svg>`}
 function liveStatsSheet(){const L=livePlan();
  const card1=`<div class="statcard"><div class="grid2" style="text-align:center"><div>${ring(L.dvol,L.pvol,"📊")}<b>${r0(L.dvol).toLocaleString()} / ${r0(L.pvol).toLocaleString()}</b><div class="muted">Volume (kg)</div><div class="muted" style="font-size:.7rem">target from last session</div></div><div>${ring(L.dsets,L.psets,"🏋️")}<b>${L.dsets} / ${L.psets}</b><div class="muted">Sets</div></div></div>
-  <div style="margin-top:.7rem">${bodySVG(null,{p:L.P,s:L.S})}</div><div class="row" style="justify-content:center;gap:1.2rem;margin-top:.4rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_P};width:10px;height:10px"></span>Primary</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_S};width:10px;height:10px"></span>Secondary</span></div></div>`;
- const card2=`<div class="statcard"><div style="text-align:center"><div class="muted">Sets performed</div><b style="font-size:1.3rem">${L.dsets} of ${L.psets}</b></div>${radarSVG(L.tp,L.td)}
+  <div class="stgrow" style="margin-top:.6rem">${bodySVG(null,{p:L.P,s:L.S})}</div><div class="row" style="justify-content:center;gap:1.2rem;margin-top:.4rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_P};width:10px;height:10px"></span>Primary</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_S};width:10px;height:10px"></span>Secondary</span></div></div>`;
+ const card2=`<div class="statcard"><div style="text-align:center"><div class="muted">Sets performed</div><b style="font-size:1.3rem">${L.dsets} of ${L.psets}</b></div><div class="stgrow">${radarSVG(L.tp,L.td)}</div>
   <div class="row" style="justify-content:center;gap:1.2rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:var(--plum);width:10px;height:10px"></span>Completed</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:#9A949C;width:10px;height:10px"></span>Planned</span></div></div>`;
  openSheet(`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Live workout stats</h3><button class="x" style="font-size:1.5rem" aria-label="Close" onclick="closeSheet()">×</button></div>
  <div class="statscroll" onscroll="const c=this.firstElementChild;const i=c?Math.round(this.scrollLeft/(c.offsetWidth+parseFloat(getComputedStyle(this).columnGap||0))):0;document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on',i===j))">${card1}${card2}</div>
@@ -6191,7 +6203,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90r beta";
+const APP_VERSION="0.90s beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6841,6 +6853,14 @@ function lvHdSheet(k,i){const a=A();const e=a&&a.ex[i];if(!e)return;const n=e.na
  else{const rg=lvRangeOf(a,e);const ed=a.day&&S.core.workout&&S.core.workout[a.day];
   h=`<h3>${LL("Reps","Reps")}</h3>${rg?`<p>${LL("Aim for","Vise")} ${lvRangeHTML(rg).replace('class="lvrange"','class="lvrange" style="margin-left:0"')}</p>`:""}<p>${ed?LL("To change it, open Edit workout and type the range in the reps field (e.g. 8-12).","Pour la changer, ouvre Modifier la séance et tape la fourchette dans le champ reps (ex. 8-12)."):LL("Rep ranges (e.g. 8–12) are set when you edit a routine.","Les fourchettes (ex. 8–12) se règlent en modifiant une routine.")}</p><p class="muted">${LL("RIR = reps in reserve, how many more you could do. Tap the small RIR badge on a set.","RIR = reps en réserve, combien tu pourrais encore en faire. Touche le petit badge RIR d'une série.")}</p>${ed?`<button type="button" class="ghost lvgo" onclick="closeSheet();wkEdit(${esc(JSON.stringify(a.day))})">${LL("Edit workout","Modifier la séance")}</button>`:""}`}
  openSheet(`<div class="lvsh">${h}<button type="button" class="lvgo" onclick="closeSheet()">${LL("Got it","Compris")}</button></div>`)}
+/* 0.90s · Live workout stats: both slides the same height, sized so the whole sheet fits the screen */
+function lsFit(){const sh=document.querySelector("#sheetmodal .sheet");const sc=sh&&sh.querySelector(".statscroll");if(!sc)return;
+ sc.classList.remove("fit");sc.style.removeProperty("--sch");const cards=[...sc.children];
+ const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;const mx=parseFloat(getComputedStyle(sh).maxHeight);const lim=Math.min(isFinite(mx)?mx:vh,vh*.9);
+ const cardH=Math.max(...cards.map(c=>c.offsetHeight));const other=sh.scrollHeight-cardH;
+ const H=Math.max(300,Math.floor(lim-other-2));sc.style.setProperty("--sch",H+"px");sc.classList.add("fit")}
+{const _ls=liveStatsSheet;liveStatsSheet=function(){const r=_ls.apply(this,arguments);try{lsFit();requestAnimationFrame(lsFit)}catch(e){console.warn("lsFit",e)}return r}}
+window.addEventListener("resize",()=>{if(document.querySelector("#sheetmodal .statscroll"))lsFit()},{passive:true});
 function lvRangeOf(a,e){if(!a||!e||e.plan||exMode(e.name)==="c")return null;try{const t=nextTarget(liveDef(e),a.day);return t&&t.range?t:null}catch(_){return null}}
 function lvRangeHTML(t){const[lo,hi]=t.range;return`<span class="lvrange" aria-label="${LL("Rep range","Fourchette de reps")} ${lo}–${hi}">${lo===hi?lo:lo+"–"+hi} reps</span>`}
 function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const hasR=f.some(x=>x[0]==="r");const si=ssInfo(a.ex,i);
@@ -6857,7 +6877,7 @@ function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFie
   if(pd&&pd.note)h+=`<div class="lvnote">${ic("pen")}<span>${esc(pd.note)}</span></div>`;
   if(e.plan)h+=`<div class="lvtgt">${ic("target")}<span>${LL("Hit the reps on a set → that set goes up next time.","Atteins les reps d'une série → elle monte la prochaine fois.")}</span></div>`;
   else{try{const t=nextTarget(pd,a.day);if(t.range){if(t.sugg)h+=`<div class="lvtgt">${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</div>`}else if(t.text)h+=`<div class="lvtgt ${t.status||""}">${ic("target")}<span>${esc(t.text)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</span></div>`}catch(_){}}
-  h+=`<div class="lvtools"><button class="lvchip" onclick="restSheet(${i})">${ic("clock")}${LL("Rest","Repos")} ${fmtRest(rs)}</button>${md==="w"?`<button class="lvchip" aria-label="${LL("Switch kg / lb","Passer kg / lb")}" onclick="toggleLb(${i})">${ic("scale")}${isLb(e.name)?"lb":"kg"} ⇄</button>`:""}</div>`;
+  h+=`<div class="lvtools"><button class="lvchip" onclick="restSheet(${i})">${ic("clock")}${LL("Rest","Repos")} ${fmtRest(rs)}</button></div>`;
   h+=`<div class="setgrid sgp head" style="grid-template-columns:${cols}"><span>SET</span>${lvHdBtn("prev",i,"PREVIOUS")}${f.map(x=>x[0]==="w"||x[0]==="r"?lvHdBtn(x[0],i,x[1]):`<span>${x[1]}</span>`).join("")}<span aria-hidden="true">✓</span></div>`;
   h+=e.sets.map((s,k)=>{const ty=SET_TYPES.find(t=>t[0]===s.t);let n=0;if(isSideSet(s)){for(let j=0;j<=k;j++)if(e.sets[j].t===s.t)n++}else for(let j=0;j<=k;j++){const x=e.sets[j];if(setCls(x)==="W"||isSideSet(x))continue;n++}const p=prevSetAt(e.name,e,k);const po=kindOf(s)==="PO";
    return`<div class="setgrid sgp ${s.done?"done":""}" style="grid-template-columns:${cols}"><button class="setlab" style="${ty?`color:${ty[2]}`:""}" onclick="setTypeSheet(${i},${k})" aria-label="${LL("Set type","Type de série")}">${isSideSet(s)?n+s.t+(s.sub?`<small style="font-size:.62rem">·${s.sub}</small>`:""):ty?ty[0]:n}</button>

@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90s beta · 2026-11-30 · Live workout stats fit one screen, no kg pill
+- Live workout stats sheet: both slides (rings + body map, Sets performed radar) are the same height, sized to the screen (visible height minus the sheet title, dots and Share workout), so everything shows without scrolling; the body map and radar shrink to fit, no empty space under the radar. Resizes with the phone.
+- Live workout list: the "kg ⇄" pill next to Rest is gone; switch kg / lb by tapping KG (0.90q) as before.
+- Live workout stats box: Duration / Volume / Sets are centred again (the small body map on the right had pushed them left; there's now an equal space on the left).
+(Serena)
+
 ## 0.90r beta · 2026-11-30 · Live workout stats: cards in a strip
 - Live workout stats sheet: the two cards are slightly narrower than the sheet with a small gap, so the edge of the next card peeks at the side and both slide together when you swipe, then the card settles in the middle (one card per swipe), like Lyfta. No edge fade on this strip; the dots follow the card. (Serena)
 
