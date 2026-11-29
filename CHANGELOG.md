@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90z beta · 2026-11-30 · Fix: small body map stayed hidden after the grow animation
+- Live workout: after tapping the stats box (0.90v), the small body map next to Duration / Volume / Sets could stay invisible. Cause: **0.90v** hid the map's shared, reused picture while it flew; if the page redrew during the flight, a hidden copy was kept. Now only the box around it is hidden during the flight, and a reused map picture is always shown when it's put back. (Serena's screenshot, 30 Nov)
+
 ## 0.90y beta · 2026-11-30 · Live stats numbers a bit to the left
 - Live workout stats box: Duration / Volume / Sets sit a little further left (left spacer 52 → 20 px), giving the body map on the right more room. (Serena)
 

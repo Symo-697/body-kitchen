@@ -1942,7 +1942,7 @@ const BM_NODE=new Map();
 function bmHTML(id,names,live){const L=bmGroups(live);const {key}=bmSVG(L,bmOutline(names));return`<div class="bmap" data-bm="${id}" data-k="${esc(key)}" role="img" aria-label="${LL("Body map: muscles trained recently in plum, today's workout outlined","Carte du corps : muscles entraînés récemment en prune, séance du jour entourée")}"></div>`}
 function bmNode(key){let n=BM_NODE.get(key);if(n&&!n.isConnected)return n;if(n)return n.cloneNode(true);const svg=BM_CACHE.get(key)||bmFromKey(key);if(!svg)return null;const t=document.createElement("template");t.innerHTML=svg;n=t.content.firstElementChild;BM_NODE.set(key,n);while(BM_NODE.size>12)BM_NODE.delete(BM_NODE.keys().next().value);return n}
 /* After a render: a muscle whose level changed fades from its old colour to the new one (one step up when a set is logged). */
-function bmAfter(){document.querySelectorAll("#app .bmap[data-bm]").forEach(m=>{if(!m.firstChild){const n=bmNode(m.dataset.k);if(n)m.appendChild(n)}const id=m.dataset.bm;const prev=_bmPrev[id]||{};const now={};
+function bmAfter(){document.querySelectorAll("#app .bmap[data-bm]").forEach(m=>{if(!m.firstChild){const n=bmNode(m.dataset.k);if(n){n.style.removeProperty("visibility");m.appendChild(n)}}const id=m.dataset.bm;const prev=_bmPrev[id]||{};const now={};
  const up=[];m.querySelectorAll(":scope>svg path[data-j]").forEach(p=>{const j=p.dataset.j;const f=p.getAttribute("fill");now[j]=f;if(prev[j]&&prev[j]!==f&&!RM()&&!m.classList.contains("bmhold")){up.push(p);p.animate([{fill:prev[j]},{fill:`color-mix(in oklch,${f},white 38%)`,offset:.38},{fill:f}],{duration:650,easing:EZ.out})}});if(up.length)bmGlow(m,new Set(up.map(p=>p.dataset.j)),{peak:1,inMs:250,outMs:400});_bmPrev[id]=now})}
 /* Body map light-up (0.89i, Serena: "really light up"). A blurred copy of the lit muscles sits behind the map as a
    soft plum light: it swells and settles. Opacity / filter / fill only; nothing at all with reduced motion. */
@@ -6212,7 +6212,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90y beta";
+const APP_VERSION="0.90z beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6880,12 +6880,12 @@ function bmFitRect(svg){const r=svg.getBoundingClientRect();const vb=svg.viewBox
   const fly=document.createElement("div");fly.className="bmfly";fly.setAttribute("aria-hidden","true");
   Object.assign(fly.style,{left:t0.left+"px",top:t0.top+"px",width:t0.width+"px",height:t0.height+"px"});
   const a=src.cloneNode(true),b=tg.cloneNode(true);[a,b].forEach(x=>{x.removeAttribute("id");x.setAttribute("preserveAspectRatio","xMidYMid meet")});b.style.opacity="0";fly.append(a,b);document.body.appendChild(fly);
-  tg.style.visibility="hidden";src.style.visibility="hidden";
+  const sbox=src.parentElement;tg.style.visibility="hidden";if(sbox)sbox.style.visibility="hidden";
   const k=s0.width/t0.width,dx=s0.left-t0.left,dy=s0.top-t0.top,D=MT.large||420;
   sh.animate([{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:Math.round(D*.75),easing:EZ.out});
   const an=fly.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:"none"}],{duration:D,easing:EZ.out});
   a.animate([{opacity:1},{opacity:0}],{duration:D,easing:"linear",fill:"forwards"});b.animate([{opacity:0},{opacity:1}],{duration:Math.round(D*.8),delay:Math.round(D*.2),easing:"linear",fill:"forwards"});
-  const done=()=>{tg.style.visibility="";src.style.visibility="";fly.remove()};an.onfinish=done;an.oncancel=done;setTimeout(()=>{if(fly.isConnected)done()},D+400)}catch(e){console.warn("bmfly",e)}
+  const done=()=>{tg.style.visibility="";if(sbox)sbox.style.visibility="";src.style.removeProperty("visibility");fly.remove()};an.onfinish=done;an.oncancel=done;setTimeout(()=>{if(fly.isConnected)done()},D+400)}catch(e){console.warn("bmfly",e)}
  return r}}
 function lvRangeOf(a,e){if(!a||!e||e.plan||exMode(e.name)==="c")return null;try{const t=nextTarget(liveDef(e),a.day);return t&&t.range?t:null}catch(_){return null}}
 function lvRangeHTML(t){const[lo,hi]=t.range;return`<span class="lvrange" aria-label="${LL("Rep range","Fourchette de reps")} ${lo}–${hi}">${lo===hi?lo:lo+"–"+hi} reps</span>`}
