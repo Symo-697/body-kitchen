@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90i beta · 2026-11-29 · Female body map: left serratus fixed
+- The female body drawing had one muscle wrongly tagged: the left serratus (side of the ribs) lit up as **biceps** instead of core. Biceps pictures no longer show a red patch on the ribs (and are centred again), the core / Waist picture is red on both sides, and body maps everywhere (Today, Train, Stats, celebration) count it correctly. (Serena, 29 Nov)
+
 ## 0.90h beta · 2026-11-29 · Muscle pictures: lighter zoom
 - The 0.90g muscle focus is zoomed out to Lyfta's level: more of the body around the muscle (whole upper body for chest / arms, whole hips and legs below), muscles still in the middle of the tile. (Serena: "not that zoomed in")
 
