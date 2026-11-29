@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89x beta · 2026-11-29 · No low-stock chips or pop-up
+- Kitchen: no more "… low · ＋" chips under the week budget, and the "Running low" pop-up no longer opens by itself on Plan & groceries. Items only reach the grocery list when a planned recipe needs them or you add them. (HQ To do 4)
+
 ## 0.89w beta · 2026-11-29 · Edit My gym
 - Library › My gym: "＋ Add to my gym" (search the library or create a new exercise) and "✎ Edit" (✕ = not at my gym). Hidden items keep their history, lose the 🏋️ badge and search boost, and sit in a "Not at my gym" list with Restore. Undo on every change. Stored in S.core.gymOff / gymAdd; GYM_EX untouched. EN + FR. (HQ To do 0k)
 

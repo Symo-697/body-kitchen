@@ -2009,7 +2009,7 @@ const TAB_ALIAS={today:"today",home:"today",kitchen:"kitchen",recipes:"kitchen",
 function tabFromUrl(){try{if(window._tabUrl)return;window._tabUrl=1;const q=new URLSearchParams(location.search);const t=(q.get("tab")||((location.hash||"").match(/tab=(\w+)/)||[])[1]||"").toLowerCase();const k=TAB_ALIAS[t];if(!k)return;
  if(k==="progress")tab=prefs().pSub==="me"?"me":"cal";else tab=k;try{q.delete("tab");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+(location.hash||"").replace(/[#&]?tab=\w+/,""))}catch(_){}}catch(_){}}
 function whatsNew83b(){stDlg(`<p style="margin:0 0 .9rem;font-weight:600">${LL("New: Groceries → Kitchen · Calendar & Me → Progress","Nouveau : Courses → Cuisine · Calendrier & Moi → Progrès")}</p><button style="width:100%" onclick="closeStDlg()">${LL("Got it","Compris")}</button>`)}
-function go(t){if(t==="progress"){goNav("progress");return}if(!tabOk(t))t=MODE()==="train"?"train":"today";if(t==="kitchen"||t==="shop")prefs().kSub=t;if(t==="cal"||t==="me")prefs().pSub=t;if(t==="shop"&&tab!=="shop")setTimeout(lowAsk,250);settingsOpen=false;statsOpen=false;if(t==="me"&&tab==="me")meView=null;tab=t;render();window.scrollTo(0,0)}
+function go(t){if(t==="progress"){goNav("progress");return}if(!tabOk(t))t=MODE()==="train"?"train":"today";if(t==="kitchen"||t==="shop")prefs().kSub=t;if(t==="cal"||t==="me")prefs().pSub=t;settingsOpen=false;statsOpen=false;if(t==="me"&&tab==="me")meView=null;tab=t;render();window.scrollTo(0,0)}
 
 const DRINK=[null,{n:["1–2 drinks","1–2 verres"],a:["Train as planned. Drink a big glass of water first.","Séance normale. Bois un grand verre d’eau avant."],v:"ok"},
  {n:["3–4 drinks","3–4 verres"],a:["You can train, but lighter: same weights, stop 2 reps short, no record attempts. Hydrate well.","Tu peux t’entraîner, mais plus léger : mêmes charges, garde 2 reps en réserve, pas de record. Hydrate-toi bien."],v:"light"},
@@ -3116,7 +3116,6 @@ function vShop(){migrateShops();
  const pct=budget?Math.min(100,total/budget*100):0;
  h+=`<h2>${LL("Grocery list","Liste de courses")}</h2><div class="box"><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:nowrap"><div><div class="left-num" style="font-size:2.4rem;${budget&&total>budget?"color:var(--over)":""}">${total.toFixed(2)} €</div><div class="muted" style="font-size:.82rem">${budget?(total>budget?LL(`${(total-budget).toFixed(2)} € over`,`${(total-budget).toFixed(2)} € de trop`):LL(`${(budget-total).toFixed(2)} € left`,`${(budget-total).toFixed(2)} € restants`)):""}</div></div><button class="ghost small" onclick="(async()=>{const v=await askText(LL('Budget this week (€)','Budget de la semaine (€)'),String(S.core.budget||''));if(v===null||v===false)return;S.core.budget=+String(v).replace(',','.')||0;save('core');render()})()">🎯 ${budget?budget+" €":LL("Budget","Budget")}</button></div>
  ${budget?`<div class="insbar" style="margin-top:.6rem;height:8px"><i style="width:${pct}%;background:${total>budget?"var(--over)":"var(--sage)"}"></i></div>`:""}
- ${(()=>{const lo=lowIds.filter(id=>!(S.core.forceBuy||{})[id]&&!(need[id]>stockQty(id)));return lo.length?`<div class="hscroll" style="margin-top:.7rem">${lo.map(id=>`<button class="qpick" onclick="setForce('${id}',true)"><span>⚠</span>${esc(food(id).name.split(" (")[0])} ${LL("low","bas")} · ＋</button>`).join("")}</div>`:""})()}
  <div class="row" style="margin-top:.8rem;gap:.5rem;flex-wrap:nowrap"><button style="flex:1" onclick="if(groceryRows.length)openSheet(shopModeHTML());else toast(LL('Your list is empty this week.','Ta liste est vide cette semaine.'))">🛒 ${LL("Shopping mode","Mode courses")}</button><label class="circbtn" style="cursor:pointer;border:1px solid var(--line)" aria-label="Add a receipt">${rcBusy?"…":"🧾"}<input type="file" accept="image/*,application/pdf,.pdf" onchange="receiptFile(this)" style="display:none"></label><button class="circbtn" style="border:1px solid var(--line)" aria-label="Share list" onclick="shareGroceries()">↗</button></div></div>`;
  if(budget&&total>budget){const top=toBuy.slice().sort((a,b)=>b.cost-a.cost).slice(0,3);h+=`<div class="note warn">Biggest costs: ${top.map(t=>`${esc(t.f.name.split(" (")[0])} (${t.cost.toFixed(2)} €)`).join(", ")}. Cheaper: turkey/eggs, frozen cod/tuna, skyr.</div>`}
  const shopsUsed=[...new Set(toBuy.map(r=>shopOf(r.f.id)))];shopsUsed.forEach(sh=>{if(shopsUsed.length>1){const stt=toBuy.filter(r=>shopOf(r.f.id)===sh).reduce((a,r)=>a+r.cost,0);h+=`<h3 style="margin:1.1rem 0 .5rem">🏪 ${esc(sh)} <span class="muted" style="font-weight:500">· ${stt.toFixed(2)} €</span></h3>`}
@@ -6011,7 +6010,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89w beta";
+const APP_VERSION="0.89x beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
