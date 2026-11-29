@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90f beta · 2026-11-29 · Library redesign
+- Train › Exercise library: search on top, then a **My gym** row (icon, how many items, tap to see / edit your gym as before), then Areas / Equipment / Movements. In Areas, a sideways row of body-area chips (All + each area, edge fades) opens an area right there: the area's name as the title with its count under it, the equipment filter, then **At your gym** first and **Other exercises** after (used exercises first in each). "All" keeps the picture tiles. Select circles are now 44 px taps; rows slide in when you change area. Search, ＋ New exercise, select → add to a day / new routine, Equipment and Movements tiles, My gym edit all unchanged. EN + FR. (HQ To do 3, part 2)
+
 ## 0.90e beta · 2026-11-29 · "Recipe added" moment
 - Adding a recipe (New recipe form, or ＋ on a Discover recipe) shows a small card above the tab bar: the pencil tick draws in a green circle next to the recipe's name and "Added to My recipes"; it leaves after ~1.7 s (tap to close sooner), then the new recipe's card gives one soft pulse if it's on screen. Editing an existing recipe doesn't show it. Reduced motion: the card just appears and goes, no tick drawing or pulse. EN + FR. (Serena, 29 Nov)
 
