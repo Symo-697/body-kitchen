@@ -882,6 +882,11 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .stkb:disabled{opacity:.4}
 .stkused{font-size:.85rem}
 .stkrow .stkadj>summary{min-height:32px}
+
+/* Cooking takes stock off (0.90c) */
+.ckcookbtn{margin-top:1.2rem;min-height:48px;border-radius:var(--r-btn);padding:.6rem 1rem;font-weight:700}
+.ckcooked{margin-top:1.2rem;color:var(--sage);font-weight:700}
+.ckdone{min-height:44px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -2308,7 +2313,7 @@ function addEntry(sp,meal){let e;
  if(sp.type==="food"){const f=food(sp.ref);if(!f)return false;e={label:`${f.name.split(" (")[0]} · ${sp.qty} g`,...macrosFood(f,sp.qty)}}
  else{const r=S.core.recipes.find(x=>x.id===sp.ref);if(!r)return false;const m=portionWith(r,sp.sides&&hasSides(r));e={label:`${r.name} · ${sp.qty} portion${sp.qty>1?"s":""}${sp.sides&&hasSides(r)?" + sides":""}`};for(const k in m)e[k]=m[k]*sp.qty}
  e.veg=vegOf(sp);e.spec=sp;e.meal=meal||mealNow();
- if(sp.type==="food")e.used={[sp.ref]:sp.qty};else{const rr=S.core.recipes.find(x=>x.id===sp.ref);if(rr)e.used=recipeUse(rr,sp.qty,sp.sides&&hasSides(rr))}stockUse(e.used,1);e.at=mealAt||(logDate===today()?nowHM():"");if(logGrp){e.grp=logGrp.id;if(logGrp.n)e.gn=logGrp.n}dayLog(logDate).food.push(e);
+ if(sp.type==="food")e.used={[sp.ref]:sp.qty};else{const rr=S.core.recipes.find(x=>x.id===sp.ref);if(rr)e.used=recipeUse(rr,sp.qty,sp.sides&&hasSides(rr));if(rr)ckPoolTake(e,rr,sp.qty)}stockUse(e.used,1);e.at=mealAt||(logDate===today()?nowHM():"");if(logGrp){e.grp=logGrp.id;if(logGrp.n)e.gn=logGrp.n}dayLog(logDate).food.push(e);
  const k=specKey(sp);S.core.recent=[sp].concat((S.core.recent||[]).filter(x=>specKey(x)!==k)).slice(0,8);return true}
 function commitLog(){save(monthKey(logDate));save("core");render()}
 let recQ="";function recentAll(){recQ="";openSheet(`${(S.core.meals||[]).length?`<h3>${LL("Saved meals","Repas enregistrés")}</h3>${S.core.meals.map((m,i)=>`<div class="row" style="flex-wrap:nowrap"><button class="sheetbtn" style="flex:1" onclick="closeSheet();addSavedMeal(${i})"><span class="sheeticon">🍽</span>${esc(m.name)} <span class="muted">(${m.items.length})</span></button><button class="x" aria-label="Delete saved meal" onclick="delSavedMeal(${i});recentAll()">×</button></div>`).join("")}`:""}<h3>${LL("Recent","Récents")}</h3><input type="search" placeholder="Search…" oninput="recQ=this.value;document.getElementById('reclist').innerHTML=recentList()" style="position:sticky;top:0;margin-bottom:.5rem"><div id="reclist">${recentList()}</div>`)}
@@ -2399,7 +2404,7 @@ function lfPaint(){const el=document.getElementById("lfbody");if(!el){lfOn=false
 const _renderLF=render;render=function(){_renderLF.apply(this,arguments);if(lfOn){if(tab!=="today"||!document.getElementById("lfbody"))lfOn=false;else lfPaint()}};
 function addSavedMeal(i){const m=(S.core.meals||[])[i];if(!m)return;logGrp=m.items.length>1?newGrp(m.name):null;m.items.forEach(sp=>addEntry(sp));logGrp=null;commitLog()}
 async function delSavedMeal(i){const m=S.core.meals[i];if(!await ask(`Delete the saved meal “${m.name}”?`))return;S.core.meals.splice(i,1);save("core");render()}
-function rmLog(i){const x=dayLog(logDate).food[i];if(x&&x.used)stockUse(x.used,-1);if(x&&x.slot){const L=dayLog(logDate);if(L.slotsDone)delete L.slotsDone[x.slot]}dayLog(logDate).food.splice(i,1);save(monthKey(logDate));render()}
+function rmLog(i){const x=dayLog(logDate).food[i];if(x&&x.used)stockUse(x.used,-1);if(x)ckPoolBack(x);if(x&&x.slot){const L=dayLog(logDate);if(L.slotsDone)delete L.slotsDone[x.slot]}dayLog(logDate).food.splice(i,1);save(monthKey(logDate));render()}
 function addWater(v){const L=dayLog(logDate);L.water=Math.max(0,(L.water||0)+v);save(monthKey(logDate));render()}
 let _ci=false;
 function maybeCheckin(force){if(force){try{prefs().ciOff=false;ciOpen()}catch(_){}}return;const P=prefs();if(!force&&(_ci||P.checkin===false||P.checkinDay===today()||typeof setupOn!=="undefined"&&setupOn||!S.core.profile.age))return;const h=new Date().getHours();if(!force&&(h<4||h>=14))return;_ci=true;
@@ -2782,7 +2787,7 @@ function edAddItem(){edSync();const f=foodByName((document.getElementById("ed-ad
 function edSave(){edSync();const L=dayLog(logDate);const e=L.food[ed.i];if(!e)return;const oldUsed=e.used;
  if(ed.sw){e.meal=ed.meal;e.at=ed.at||"";swSet(logDate,ed.swn,null,e);ed=null;closeSheet();commitLog();return}
  if(ed.ingOpen&&ed.items){const t=edTotals();Object.assign(e,t);e.ing=ed.items.filter(x=>x.food&&x.g>0);const u={};e.ing.forEach(x=>u[x.food]=(u[x.food]||0)+ +x.g);e.used=u;e.veg=e.ing.reduce((a,x)=>a+(isProduce(food(x.food))?+x.g:0),0);delete e.spec}
- else if(e.spec&&ed.type){const sp={...e.spec,qty:+ed.qty||e.spec.qty};if(sp.type==="recipe")sp.sides=ed.sides;const tmpLen=L.food.length;const ok=addEntry(sp,ed.meal);if(ok){const ne=L.food.pop();stockUse(ne.used,-1);["kcal","p","c","f","fib","veg","used","spec"].forEach(k=>e[k]=ne[k]);if((ed.name||"").trim()===e.label)ed.name=ne.label}}
+ else if(e.spec&&ed.type){const sp={...e.spec,qty:+ed.qty||e.spec.qty};if(sp.type==="recipe")sp.sides=ed.sides;const tmpLen=L.food.length;ckPoolBack(e);const ok=addEntry(sp,ed.meal);if(ok){const ne=L.food.pop();stockUse(ne.used,-1);["kcal","p","c","f","fib","veg","used","spec","pool","pref"].forEach(k=>e[k]=ne[k]);if((ed.name||"").trim()===e.label)ed.name=ne.label}}
  else if(!ed.items){const v=k=>+String((document.getElementById("ed-"+k)||{}).value||0).replace(",",".")||0;e.kcal=v("kcal");e.p=v("p");e.c=v("c");e.f=v("f");e.fib=v("fib")}
  if(oldUsed!==e.used){stockUse(oldUsed,-1);stockUse(e.used,1)}
  e.label=(ed.name||"").trim()||e.label;e.meal=ed.meal;e.at=ed.at||"";ed=null;closeSheet();commitLog()}
@@ -2954,7 +2959,7 @@ function ckRender(){const ov=document.getElementById("cook"),r=ckRecipe();if(!ov
   ${hasSides(r)?`<p class="muted" style="margin:.8rem 0 .3rem;font-size:.85rem"><b>For the side</b> · ${CK.serv} portion${CK.serv>1?"s":""}</p><div class="cklist">${r.sides.map(it=>{const f=food(it.food);return`<div class="ckitem"><span>${esc(ckName(f,it.food))}</span><b>${esc(ckAmt(it,CK.serv))}</b></div>`}).join("")}</div>`:""}
   ${r.note?`<p class="muted" style="margin:.8rem 0 0">${esc(r.note)}</p>`:""}
   ${N?"":`<p class="muted" style="margin-top:1rem">No instructions yet. Add them in Edit.</p>`}`}
- else if(CK.i>=N){body=`<div style="text-align:center;padding-top:2rem"><div style="font-size:3rem">🍽️</div><h2 class="cktitle">All done</h2><p class="muted">${esc(r.name)} · ${CK.serv} portion${CK.serv>1?"s":""}</p>${r.note?`<p class="muted" style="margin-top:1rem;text-align:left">${esc(r.note)}</p>`:""}</div>`}
+ else if(CK.i>=N){body=`<div style="text-align:center;padding-top:2rem"><div style="font-size:3rem">🍽️</div><h2 class="cktitle">All done</h2><p class="muted">${esc(r.name)} · ${CK.serv} portion${CK.serv>1?"s":""}</p>${CK.cooked?`<p class="ckcooked">✓ ${LL("Ingredients taken off Home stock","Ingrédients retirés du stock maison")}</p>`:`<button class="ckcookbtn" onclick="ckCooked()">✓ ${LL("I cooked it: take the ingredients off Home stock","Je l'ai cuisiné : retirer les ingrédients du stock")}</button>`}${r.note?`<p class="muted" style="margin-top:1rem;text-align:left">${esc(r.note)}</p>`:""}</div>`}
  else{const s=st[CK.i];const used=ckUsed(r,s.text);const tms=ckTimers(s.text);
   body=`<div class="ckstepno">Step ${CK.i+1}</div><h2 class="cktitle">${esc(s.title)}</h2><p class="cktext">${esc(s.text)}</p>${CK.serv!==+r.portions&&used.length?`<p class="muted" style="font-size:.8rem;margin:.2rem 0 .4rem">Amounts written in the step are for ${r.portions} portions: use the ones below for ${CK.serv}.</p>`:""}
   ${tms.map(t=>{const run=CK.timers.find(x=>x.step===CK.i&&x.sec===t.sec&&!x.done);return run?`<div class="cktimer run">⏱ Running · see the bar above</div>`:`<button class="cktimer" onclick="ckStart(${CK.i},${t.sec})"><span>${fmtTmr(t.sec)}</span><span class="muted">${/[-–]|to|à|or|ou/.test(t.label)?esc(t.label):"Start timer"}</span><b>▶</b></button>`}).join("")}
@@ -3120,7 +3125,7 @@ function vShop(){migrateShops();
  const slotC={};Object.values(pl.slots).forEach(id=>{if(id)slotC[id]=(slotC[id]||0)+1});
  const used=R.filter(r=>slotC[r.id]||+pl.extras[r.id]>0);const unused=R.filter(r=>!used.includes(r));
  h+=`<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${LL("Portions to cook","Portions à cuisiner")}</h3><button class="x" aria-label="Info" onclick="stDlg('<p>'+LL('Planned portions + extra − already cooked = what you cook, and what the grocery list buys for.','Portions prévues + extra − déjà cuisinées = ce que tu cuisines, et ce que la liste de courses achète.')+'</p>')">ⓘ</button></div>${used.length?``+used.map(r=>{const hv=+(pl.have||{})[r.id]||0;const tot=Math.max(0,(counts[r.id]||0)-(eaten[r.id]||0));const ex=+pl.extras[r.id]||0;const b=BANK.find(x=>x.id===r.id);const cui=r.cui||(b&&b.cui)||"";const st=(lab,v,fn)=>`<div class="stp"><span>${lab}</span><button onclick="${fn}('${r.id}',${Math.max(0,v-1)})">−</button><b>${v}</b><button onclick="${fn}('${r.id}',${v+1})">+</button></div>`;
-     return`<div class="librow" style="cursor:default;border-bottom:1px solid var(--line);align-items:center"><div class="mt mtsq" style="background:${CUI_BG[cui]||CUI_BG[""]};font-size:1.5rem"><span style="${emoSz(recEmo({...r,cui}))}">${recEmo({...r,cui})}</span></div><div style="flex:1;min-width:0"><div class="wkn" style="font-size:.92rem">${esc(r.name)}</div><div class="row" style="gap:.4rem;margin-top:.3rem">${st(LL("extra","extra"),ex,"setExtra")}${st(LL("cooked","faites"),hv,"setHave")}</div></div><div style="text-align:center"><b style="font-size:1.4rem">${Math.max(0,tot-hv)}</b><div class="muted" style="font-size:.7rem">${LL("to cook","à faire")}</div></div></div>`}).join(""):""}
+     return`<div class="librow" style="cursor:default;border-bottom:1px solid var(--line);align-items:center"><div class="mt mtsq" style="background:${CUI_BG[cui]||CUI_BG[""]};font-size:1.5rem"><span style="${emoSz(recEmo({...r,cui}))}">${recEmo({...r,cui})}</span></div><div style="flex:1;min-width:0"><div class="wkn" style="font-size:.92rem">${esc(r.name)}</div><div class="row" style="gap:.4rem;margin-top:.3rem">${st(LL("extra","extra"),ex,"setExtra")}${st(LL("cooked","faites"),hv,"setHave")}${tot-hv>0?`<button class="chip ckdone" onclick="setHave('${r.id}',${tot})">✓ ${LL("Cooked","Cuisiné")}</button>`:""}</div></div><div style="text-align:center"><b style="font-size:1.4rem">${Math.max(0,tot-hv)}</b><div class="muted" style="font-size:.7rem">${LL("to cook","à faire")}</div></div></div>`}).join(""):""}
  ${unused.length?`<div class="row" style="margin-top:.6rem"><select id="xr" class="grow"><option value="">Extra portions of another recipe…</option><option value="__add">＋ Add recipes…</option>${unused.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select><button class="ghost small" onclick="const v=$('#xr').value;if(v==='__add'){tab='kitchen';kView='discover';render();return}if(v)setExtra(v,1)">Add</button></div>`:""}</div>`;
  // meal prep
  const pm=(S.core.prefs||{}).prepMode||"sunthu";
@@ -6040,7 +6045,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90b beta";
+const APP_VERSION="0.90c beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6416,8 +6421,8 @@ function swMiniHTML(){const sw=prefs().sw||{};if(!sw.on||!A())return"";const w=A
 /* Un-log a planned meal from Today (0.89v, HQ To do 0j): tapping its ✓ removes that meal's entries (stock given back
    as when deleting from the food log) and the meal goes back to ＋; Undo for 5 s puts everything back. */
 function unlogSlot(k){const d=logDate;const L=dayLog(d);const keep=[],gone=[];(L.food||[]).forEach((e,i)=>(e.slot===k?gone:keep).push(e));
- const wasDone=!!(L.slotsDone||{})[k];if(!gone.length&&!wasDone)return;gone.forEach(e=>{if(e.used)stockUse(e.used,-1)});L.food=keep;if(L.slotsDone)delete L.slotsDone[k];save(monthKey(d));render();
- snackUndo(LL("Meal removed from today","Repas retiré d'aujourd'hui"),()=>{const L2=dayLog(d);gone.forEach(e=>{if(e.used)stockUse(e.used,1);L2.food.push(e)});if(wasDone)L2.slotsDone=Object.assign(L2.slotsDone||{},{[k]:true});save(monthKey(d));render()})}
+ const wasDone=!!(L.slotsDone||{})[k];if(!gone.length&&!wasDone)return;gone.forEach(e=>{if(e.used)stockUse(e.used,-1);ckPoolBack(e,true)});L.food=keep;if(L.slotsDone)delete L.slotsDone[k];save(monthKey(d));render();
+ snackUndo(LL("Meal removed from today","Repas retiré d'aujourd'hui"),()=>{const L2=dayLog(d);gone.forEach(e=>{if(e.used)stockUse(e.used,1);if(e._pool)ckPoolRetake(e);L2.food.push(e)});if(wasDone)L2.slotsDone=Object.assign(L2.slotsDone||{},{[k]:true});save(monthKey(d));render()})}
 
 /* Edit My gym (0.89w, HQ To do 0k). Stored in S.core.gymOff (built-in items not at Serena's gym: hidden from My gym, lose the
    🏋️ badge and the "at my gym" search boost, history kept) and S.core.gymAdd (items she adds). GYM_EX itself is never edited. */
@@ -6526,6 +6531,25 @@ function stkUsedUp(id){const q=stockQty(id);if(!q)return;const nm=food(id).name.
  const bp=st[id].byProd&&Object.keys(st[id].byProd).length?`<div class="muted" style="font-size:.75rem">${Object.entries(st[id].byProd).filter(([v,g])=>food(v)&&g>0).map(([v,g])=>`${esc(food(v).name.split(" (")[0])} ${amtB(id,g)}`).join(", ")}</div>`:"";
  return`<div class="stkrow"><div class="stktop"><b class="stkn">${esc(nm)}</b><span class="stkq ${q>0?"":"none"}">${amtB(id,q)}</span></div>${bars}
  <div class="stkbot"><span class="stksub">${sub}</span><span class="stkbtns"><button class="stkb" aria-label="${esc(LL(`${nm}: one ${amtB(id,stp)} less`,`${nm} : ${amtB(id,stp)} de moins`))}" onclick="stkBump('${id}',-1)" ${q>0?"":"disabled"}>−</button><button class="stkb" aria-label="${esc(LL(`${nm}: one ${amtB(id,stp)} more`,`${nm} : ${amtB(id,stp)} de plus`))}" onclick="stkBump('${id}',1)">+</button><button class="stkb stkused" onclick="stkUsedUp('${id}')" ${q>0?"":"disabled"}>${LL("Used up","Terminé")}</button></span></div>${bp}${adj}</div>`}}
+
+/* Cooking updates Home stock (0.90c, Serena 29 Nov). Marking portions cooked ("cooked" stepper, ✓ Cooked in Portions to cook,
+   or "I cooked it" at the end of cook mode) takes that many portions' ingredients (not the sides, cooked fresh) off Home
+   stock right away and keeps them in S.core.ckPool[recipe]. Logging that recipe later uses the pool first, so its
+   ingredients aren't taken off twice (e.pool = portions from the pool; removing the log puts them back in the pool).
+   remainingNeed() leaves out pooled portions so the end-of-week bars stay right. Undo on every cook. */
+const ckPool=()=>(S.core.ckPool=S.core.ckPool||{});
+function ckPoolTake(e,rr,qty){const P=ckPool();const have=+P[rr.id]||0;if(have<=0||!e.used)return;const p=Math.min(have,+qty||0);if(p<=0)return;const sub=recipeUse(rr,p,false);
+ Object.keys(sub).forEach(f=>{e.used[f]=Math.max(0,(e.used[f]||0)-sub[f]);if(!e.used[f])delete e.used[f]});e.pool=p;e.pref=rr.id;P[rr.id]=r1(have-p)}
+function ckPoolBack(e,keep){if(!e||!e.pool||!e.pref)return;const P=ckPool();P[e.pref]=r1((+P[e.pref]||0)+e.pool);if(keep)e._pool=e.pool;else delete e.pool}
+function ckPoolRetake(e){const P=ckPool();P[e.pref]=Math.max(0,r1((+P[e.pref]||0)-e._pool));delete e._pool}
+{const _sh=setHave;setHave=function(id,v){const r=S.core.recipes.find(x=>x.id===id);const pl=S.core.plan;const was=+((pl.have||{})[id])||0;v=Math.max(0,+v||0);const d=v-was;
+ if(r&&d>0){stockUse(recipeUse(r,d,false),1);const P=ckPool();P[id]=r1((+P[id]||0)+d)}
+ else if(r&&d<0){const P=ckPool();const back=Math.min(+P[id]||0,-d);if(back>0){stockUse(recipeUse(r,back,false),-1);P[id]=r1((+P[id]||0)-back)}}
+ _sh(id,v);if(r&&d>0)snackUndo(LL(`Cooked ${d} portion${d>1?"s":""}: ingredients taken off Home stock`,`${d} portion${d>1?"s":""} cuisinée${d>1?"s":""} : ingrédients retirés du stock`),()=>setHave(id,was))}}
+function ckCooked(){const r=ckRecipe();if(!r||!CK||CK.cooked)return;const was=+((S.core.plan.have||{})[r.id])||0;CK.cooked=true;setHave(r.id,was+CK.serv);ckRender()}
+{const _rn=remainingNeed;remainingNeed=function(){const out=_rn();const P=S.core.ckPool||{};Object.keys(P).forEach(id=>{const n=+P[id]||0;if(n<=0)return;const r=S.core.recipes.find(x=>x.id===id);if(!r)return;
+ Object.entries(recipeUse(r,n,false)).forEach(([f,g])=>{const b=stockBase(f);if(out[b]==null)return;out[b]=Math.max(0,out[b]-g);if(!out[b])delete out[b]})});return out}}
+{const _rp=rollPlan;rollPlan=function(){const r=_rp.apply(this,arguments);try{const P=S.core.ckPool||{},H=(S.core.plan||{}).have||{};Object.keys(P).forEach(id=>{P[id]=Math.min(+P[id]||0,+H[id]||0);if(!P[id])delete P[id]})}catch(e){}return r}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

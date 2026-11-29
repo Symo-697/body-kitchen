@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90c beta · 2026-11-29 · Cooking updates Home stock
+- Cooking updates Home stock: "✓ Cooked" in Portions to cook, the "cooked" stepper, or "I cooked it" at the end of cook mode takes that many portions' ingredients off Home stock right away (sides still come off when you log them). Logging that meal later doesn't take them off twice; removing the log or lowering "cooked" gives them back. Undo on each cook. EN + FR.
+
 ## 0.90b beta · 2026-11-29 · Home stock: clear amounts, one-tap updates
 - Home stock rows: one plain amount in the way you buy it ("2 packs", "4 pieces", "½ bottle", "None"), a line under the bars ("1 pack left by Sunday" / "Short ½ pack for this week"), and − / + (one pack or piece per tap) and "Used up" (Undo) on every row. ⚙︎ settings kept. EN + FR.
 
