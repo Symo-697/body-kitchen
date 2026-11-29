@@ -844,6 +844,13 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .sumobj{font-size:clamp(3rem,13vh,6rem)}
 .sumcar .sumbig{font-size:clamp(1.6rem,5.5vh,2.3rem)}
 .sumcar .sumbrand{padding-top:.5rem;font-size:.8rem}
+
+/* My gym editing (0.89w) */
+.gymtools{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0 .2rem}.gymtools .chip,.gymoff .chip,#gymres .chip{min-height:44px}
+.gymx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgb(0 0 0 / 12%);background:transparent;color:var(--over);font-size:1rem;cursor:pointer}
+[data-theme="dark"] .gymx{border-color:rgb(255 255 255 / 14%)}
+.gymoff{margin-top:1.1rem}.gymoff summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.gymaddrow{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -5499,7 +5506,7 @@ const AREA_TILE={quadriceps:"quads",hamstrings:"hamstrings",hips:"glutes",waist:
 function libTileImg(k,list){return libBy==="equip"?eqTile(k):musTile(libBy==="muscle"?(AREA_TILE[k]||k):famGroup(list))}
 function libBody(){const q=norm(libQ).trim();const words=q.split(/\s+/).filter(Boolean);const fr=LANG()==="fr";
  if(words.length){const all=exSearch(libQ,libNames().filter(libFilt));const hits=all.slice(0,80);return`${all.length>80?`<p class="muted" style="font-size:.8rem;margin:.2rem 0">${fr?"80 premiers sur":"Showing 80 of"} ${all.length}</p>`:""}<div class="liblist">${hits.map(libRow).join("")||`<p class="muted">${fr?"Aucun exercice trouvé.":"No exercise found."}</p>`}</div>`}
- if(libBy==="gym"){gymInit();return[...TGOPTS(),["other","Other"]].map(([k,l])=>{const L=GYM_EX.filter(x=>exArea(x[0])===k);return L.length?`<h3 style="margin:.9rem 0 .3rem">${LL(l,AREA_FR[k]||l)}</h3><div class="liblist">${L.map(x=>libRow(x[0])).join("")}</div>`:""}).join("")}
+ if(libBy==="gym"){gymInit();const mine=gymMine();return gymToolsHTML()+[...TGOPTS(),["other","Other"]].map(([k,l])=>{const L=mine.filter(n=>exArea(n)===k);return L.length?`<h3 style="margin:.9rem 0 .3rem">${LL(l,AREA_FR[k]||l)}</h3><div class="liblist">${L.map(gymRow).join("")}</div>`:""}).join("")+gymOffHTML()}
  const G=libGroups();
  if(libOpen!=null){const g=G.find(x=>x[0]===libOpen);if(g){const used=usedExNames();const list=g[2].slice().sort((a,b)=>(used.has(b)-used.has(a))||a.localeCompare(b));
   const other=libBy==="equip"?`<select class="pillsel" aria-label="Muscle" onchange="libTg=this.value;render()"><option value="">${fr?"Tous les muscles":"All muscles"}</option>${TGOPTS().map(([k,l])=>`<option value="${k}" ${libTg===k?"selected":""}>${esc(l)}</option>`).join("")}</select>`:`<select class="pillsel" aria-label="Equipment" onchange="libEq=this.value;render()"><option value="">${fr?"Tout le matériel":"All equipment"}</option>${DB3.E.filter(e=>e!=="Other").map(e=>`<option ${libEq===e?"selected":""}>${esc(e)}</option>`).join("")}</select>`;
@@ -6004,7 +6011,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89v beta";
+const APP_VERSION="0.89w beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6382,6 +6389,33 @@ function swMiniHTML(){const sw=prefs().sw||{};if(!sw.on||!A())return"";const w=A
 function unlogSlot(k){const d=logDate;const L=dayLog(d);const keep=[],gone=[];(L.food||[]).forEach((e,i)=>(e.slot===k?gone:keep).push(e));
  const wasDone=!!(L.slotsDone||{})[k];if(!gone.length&&!wasDone)return;gone.forEach(e=>{if(e.used)stockUse(e.used,-1)});L.food=keep;if(L.slotsDone)delete L.slotsDone[k];save(monthKey(d));render();
  snackUndo(LL("Meal removed from today","Repas retiré d'aujourd'hui"),()=>{const L2=dayLog(d);gone.forEach(e=>{if(e.used)stockUse(e.used,1);L2.food.push(e)});if(wasDone)L2.slotsDone=Object.assign(L2.slotsDone||{},{[k]:true});save(monthKey(d));render()})}
+
+/* Edit My gym (0.89w, HQ To do 0k). Stored in S.core.gymOff (built-in items not at Serena's gym: hidden from My gym, lose the
+   🏋️ badge and the "at my gym" search boost, history kept) and S.core.gymAdd (items she adds). GYM_EX itself is never edited. */
+let gymEdit=false,libNewGym=false;
+const gymOffL=()=>(S.core.gymOff||[]),gymAddL=()=>(S.core.gymAdd||[]);
+function gymMine(){const off=new Set(gymOffL());const out=[];const seen=new Set();[...GYM_EX.map(x=>x[0]),...gymAddL()].forEach(n=>{if(off.has(n)||seen.has(n))return;seen.add(n);out.push(n)});return out}
+{const _ag=atGym;atGym=function(n){const c=S.core||{};if((c.gymOff||[]).includes(n))return false;if((c.gymAdd||[]).includes(n))return true;return _ag(n)}}
+function gymSet(off,add,msg){const o0=gymOffL().slice(),a0=gymAddL().slice();S.core.gymOff=off;S.core.gymAdd=add;save("core");render();
+ if(msg)snackUndo(msg,()=>{S.core.gymOff=o0;S.core.gymAdd=a0;save("core");render()})}
+function gymOffName(n){const add=gymAddL().filter(x=>x!==n);const builtIn=GYM_SET.has(n);gymSet(builtIn?[...new Set([...gymOffL(),n])]:gymOffL(),add,LL(`${n} · not at my gym`,`${n} · pas dans ma salle`))}
+function gymRestore(n){gymSet(gymOffL().filter(x=>x!==n),gymAddL(),LL(`${n} back in my gym`,`${n} de retour dans ma salle`))}
+function gymAddName(n){n=canonEx(n);const off=gymOffL().filter(x=>x!==n);const add=GYM_SET.has(n)||gymAddL().includes(n)?gymAddL():[...gymAddL(),n];gymSet(off,add,LL(`${n} added to my gym`,`${n} ajouté à ma salle`))}
+function gymToolsHTML(){return`<div class="gymtools"><button class="chip" onclick="gymAddSheet()">＋ ${LL("Add to my gym","Ajouter à ma salle")}</button><button class="chip ${gymEdit?"on":""}" aria-pressed="${gymEdit}" onclick="gymEdit=!gymEdit;render()">${gymEdit?LL("Done","Terminé"):"✎ "+LL("Edit","Modifier")}</button></div>${gymEdit?`<p class="muted" style="font-size:.82rem;margin:.2rem 0 0">${LL("Tap ✕ on anything your gym doesn't have. Its history stays.","Touche ✕ sur ce que ta salle n'a pas. L'historique reste.")}</p>`:""}`}
+function gymRow(n){const r=libRow(n);if(!gymEdit)return r;const nn=esc(JSON.stringify(n));return r.replace(/<button class="selc[\s\S]*?<\/button><\/div>$/,`<button class="gymx" aria-label="${esc(LL("Not at my gym: ","Pas dans ma salle : ")+n)}" onclick="event.stopPropagation();gymOffName(${nn})">✕</button></div>`)}
+function gymOffHTML(){const L=gymOffL();if(!L.length)return"";return`<details class="gymoff"><summary>${LL("Not at my gym","Pas dans ma salle")} · ${L.length}</summary><div class="liblist">${L.map(n=>{const nn=esc(JSON.stringify(n));return`<div class="librow" onclick="showEx(${nn},true)">${exThumb(n)}<div style="flex:1;min-width:0"><div class="wkn">${esc(n)}</div></div><button class="chip" onclick="event.stopPropagation();gymRestore(${nn})">${LL("Restore","Remettre")}</button></div>`}).join("")}</div></details>`}
+function gymAddSheet(){libNewGym=false;openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">✕</button><b>${LL("Add to my gym","Ajouter à ma salle")}</b><span style="width:2.6rem"></span></div>
+ <input id="gymq" type="search" autocomplete="off" placeholder="${LL("Search the library or type a new name","Cherche dans la bibliothèque ou tape un nouveau nom")}" oninput="gymAddPaint()" style="width:100%;margin:.4rem 0"><div id="gymres"></div>`);gymAddPaint();setTimeout(()=>{const i=document.getElementById("gymq");if(i)i.focus()},50)}
+function gymAddPaint(){const el=document.getElementById("gymres");if(!el)return;const q=((document.getElementById("gymq")||{}).value||"").trim();const mine=new Set(gymMine());
+ if(!q){el.innerHTML=`<p class="muted" style="font-size:.85rem">${LL("Start typing a machine or exercise.","Commence à taper une machine ou un exercice.")}</p>`;return}
+ let r=[];try{r=exSearch0(q,allExerciseNames())}catch(e){r=allExerciseNames().filter(n=>norm(n).includes(norm(q)))}r=r.filter(n=>!mine.has(n)).slice(0,12);
+ const exact=allExerciseNames().some(n=>norm(n)===norm(q));
+ el.innerHTML=`<div class="liblist">${r.map(n=>{const nn=esc(JSON.stringify(n));return`<button class="librow gymaddrow" onclick="closeSheet();gymAddName(${nn})">${exThumb(n)}<span style="flex:1;min-width:0;text-align:start"><span class="wkn">${esc(n)}</span><small class="muted" style="display:block">${esc(eqLabel(n)||"")}</small></span><span aria-hidden="true">＋</span></button>`}).join("")}</div>
+ ${r.length?"":`<p class="muted" style="font-size:.85rem">${LL("Nothing new matches in the library.","Rien de nouveau dans la bibliothèque.")}</p>`}
+ ${exact?"":`<button class="chip" style="margin-top:.5rem" onclick="gymNewEx()">＋ ${LL("Create","Créer")} “${esc(q)}”</button>`}`}
+{const _ln=libNew;libNew=function(){libNewGym=false;return _ln.apply(this,arguments)}}
+function gymNewEx(){const q=((document.getElementById("gymq")||{}).value||"").trim();libNew();libNewGym=true;exQuery=q;const i=document.getElementById("libnewname");if(i)i.value=q}
+{const _sne=saveNewEx;saveNewEx=function(){const nm=newEx&&newEx.name;const g=libNewGym;_sne();if(g&&nm&&(S.core.customEx||{})[nm]){libNewGym=false;gymAddName(nm)}}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

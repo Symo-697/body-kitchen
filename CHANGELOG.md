@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89w beta · 2026-11-29 · Edit My gym
+- Library › My gym: "＋ Add to my gym" (search the library or create a new exercise) and "✎ Edit" (✕ = not at my gym). Hidden items keep their history, lose the 🏋️ badge and search boost, and sit in a "Not at my gym" list with Restore. Undo on every change. Stored in S.core.gymOff / gymAdd; GYM_EX untouched. EN + FR. (HQ To do 0k)
+
 ## 0.89v beta · 2026-11-29 · Un-log a planned meal
 - Today: tap the ✓ on a planned meal to remove it from today (stock given back); Undo for 5 s. EN + FR. (HQ To do 0j)
 
