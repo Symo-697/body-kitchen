@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90d beta · 2026-11-29 · Calendar: selected day redesigned
+- Progress › Calendar, the day you pick: names first, numbers second. A quiet list of the day (nutrition score, fast, supplements with what was missed, water, steps, sleep, each with a line icon), then **Meals** (every food name under Breakfast / Lunch / …, kcal small on the right, one Total line with P / C / F), then **Workout** (workout name as the title with its colour dot, time and length under it, exercise names with sets and best set, tap for details, ⋯ menu kept). No emoji tiles or boxes inside cards; rows slide in when you pick another day (not with reduced motion). Edit mode for a workout unchanged. EN + FR. (HQ To do 3, part 1)
+
 ## 0.90c beta · 2026-11-29 · Cooking updates Home stock
 - Cooking updates Home stock: "✓ Cooked" in Portions to cook, the "cooked" stepper, or "I cooked it" at the end of cook mode takes that many portions' ingredients off Home stock right away (sides still come off when you log them). Logging that meal later doesn't take them off twice; removing the log or lowering "cooked" gives them back. Undo on each cook. EN + FR.
 
