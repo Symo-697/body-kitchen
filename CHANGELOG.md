@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90h beta · 2026-11-29 · Muscle pictures: lighter zoom
+- The 0.90g muscle focus is zoomed out to Lyfta's level: more of the body around the muscle (whole upper body for chest / arms, whole hips and legs below), muscles still in the middle of the tile. (Serena: "not that zoomed in")
+
 ## 0.90g beta · 2026-11-29 · Muscle pictures focus on the muscle
 - Library tiles and exercise thumbnails now zoom on the muscle, like Lyfta: the crop is measured from the highlighted muscles, on the side of the body that shows them best (forearms from the back, neck from the front), sized so both sides fit inside the round tile. Forearms, biceps and triceps are now clearly visible. Male / female drawing still follows the profile. (Serena, 29 Nov)
 
