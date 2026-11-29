@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90w beta · 2026-11-30 · Fix: body maps can't stay blank
+- The small body map in the live stats box (and any body map) could stay empty after a while in a session. Cause (since the cached body map, **0.88c**): the map's picture is kept in a small cache that was emptied all at once past 24 pictures; when a box was filled again after that, its picture was gone and nothing was drawn. Now the oldest pictures are dropped one by one, and a missing picture is rebuilt on the spot, identical to the original. (Serena's screenshot, 30 Nov)
+- Correction to 0.90u: the map was already blank before 0.90s, so 0.90s's grid wasn't the cause; the flex row it brought back looks the same and stays.
+
 ## 0.90v beta · 2026-11-30 · Live stats: body map grows into the stats sheet
 - Live workout: tapping the Duration / Volume / Sets box now makes the small body map on its right grow and fly into the big body map of the Live workout stats sheet (~0.4 s): it scales up from the box, its recovery colours fade into the Primary / Secondary colours, and the sheet fades up around it. Instant with reduced motion; the sheet itself is unchanged. (Serena)
 

@@ -1930,11 +1930,15 @@ function bmSVG(L,out,lit){const sex=S.core.profile.sex==="f"?"f":"m";const sh=BO
  const key=sex+"|"+sh.map((_,j)=>lv(j)).join("")+"|"+[...(out||[])].sort().join(",")+(lit?"|L":"");if(BM_CACHE.has(key))return{key,svg:BM_CACHE.get(key)};
  const isO=j=>out&&sh[j].some(k=>out.has(k));
  const svg=BODY.svg[sex].replace(/fill="\{s:(\d+)\}"/g,(_,j)=>`fill="var(--bm${lv(+j)})" data-j="${j}"${isO(+j)?' class="bmo"':""}`).replace(/<title>\{t:\d+\}<\/title>/g,"").replace(/\{t:(\d+)\}/g,"").replace(/ role="img" aria-label="[^"]*"/,' aria-hidden="true"');
- if(BM_CACHE.size>24)BM_CACHE.clear();BM_CACHE.set(key,svg);return{key,svg}}
+ bmCacheSet(key,svg);return{key,svg}}
+/* 0.90w: drop the oldest pictures one by one (was: clear everything past 24), and rebuild a picture from its key if a page still needs one that was dropped, so a body map can never stay blank */
+function bmCacheSet(key,svg){BM_CACHE.delete(key);BM_CACHE.set(key,svg);while(BM_CACHE.size>24)BM_CACHE.delete(BM_CACHE.keys().next().value)}
+function bmFromKey(key){try{const p=String(key).split("|");const sex=p[0]==="f"?"f":"m";const lvs=p[1]||"";const sh=BODY.shapes[sex];if(!sh||lvs.length!==sh.length)return null;const out=new Set((p[2]||"").split(",").filter(Boolean));const lv=j=>+lvs[j]||0;const isO=j=>out.size&&sh[j].some(k=>out.has(k));
+ const svg=BODY.svg[sex].replace(/fill="\{s:(\d+)\}"/g,(_,j)=>`fill="var(--bm${lv(+j)})" data-j="${j}"${isO(+j)?' class="bmo"':""}`).replace(/<title>\{t:\d+\}<\/title>/g,"").replace(/\{t:(\d+)\}/g,"").replace(/ role="img" aria-label="[^"]*"/,' aria-hidden="true"');bmCacheSet(key,svg);return svg}catch(e){return null}}
 /* The page only gets a placeholder; bmAfter() moves in a parsed SVG kept per key, so re-renders don't re-parse ~100 KB. */
 const BM_NODE=new Map();
 function bmHTML(id,names,live){const L=bmGroups(live);const {key}=bmSVG(L,bmOutline(names));return`<div class="bmap" data-bm="${id}" data-k="${esc(key)}" role="img" aria-label="${LL("Body map: muscles trained recently in plum, today's workout outlined","Carte du corps : muscles entraînés récemment en prune, séance du jour entourée")}"></div>`}
-function bmNode(key){let n=BM_NODE.get(key);if(n&&!n.isConnected)return n;const svg=BM_CACHE.get(key);if(!svg)return null;if(n)return n.cloneNode(true);const t=document.createElement("template");t.innerHTML=svg;n=t.content.firstElementChild;if(BM_NODE.size>12)BM_NODE.clear();BM_NODE.set(key,n);return n}
+function bmNode(key){let n=BM_NODE.get(key);if(n&&!n.isConnected)return n;if(n)return n.cloneNode(true);const svg=BM_CACHE.get(key)||bmFromKey(key);if(!svg)return null;const t=document.createElement("template");t.innerHTML=svg;n=t.content.firstElementChild;BM_NODE.set(key,n);while(BM_NODE.size>12)BM_NODE.delete(BM_NODE.keys().next().value);return n}
 /* After a render: a muscle whose level changed fades from its old colour to the new one (one step up when a set is logged). */
 function bmAfter(){document.querySelectorAll("#app .bmap[data-bm]").forEach(m=>{if(!m.firstChild){const n=bmNode(m.dataset.k);if(n)m.appendChild(n)}const id=m.dataset.bm;const prev=_bmPrev[id]||{};const now={};
  const up=[];m.querySelectorAll(":scope>svg path[data-j]").forEach(p=>{const j=p.dataset.j;const f=p.getAttribute("fill");now[j]=f;if(prev[j]&&prev[j]!==f&&!RM()&&!m.classList.contains("bmhold")){up.push(p);p.animate([{fill:prev[j]},{fill:`color-mix(in oklch,${f},white 38%)`,offset:.38},{fill:f}],{duration:650,easing:EZ.out})}});if(up.length)bmGlow(m,new Set(up.map(p=>p.dataset.j)),{peak:1,inMs:250,outMs:400});_bmPrev[id]=now})}
@@ -6206,7 +6210,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90v beta";
+const APP_VERSION="0.90w beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
