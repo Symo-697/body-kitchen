@@ -800,6 +800,14 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .ingbtn .ingn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ingbtn small{font-weight:400;color:var(--muted);font-size:.75rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iphead{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:.8rem 0 .3rem}
+
+/* Train intro (0.89p) */
+.trintro{position:fixed;inset:0;z-index:9000;pointer-events:auto}
+.trscrim{position:absolute;inset:0;background:color-mix(in oklch,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.trhero{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8vh);bottom:calc(var(--navh,72px) + 4vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:0 1rem}
+.trbig{width:min(76vw,360px);max-height:62vh}
+.trbig>svg{width:100%;height:auto;max-height:62vh;display:block}
+.trname{font-size:1.55rem;font-weight:700;line-height:1.2;text-align:center;color:var(--ink);max-width:22ch}
 </style>
 </head>
 <body>
@@ -5957,7 +5965,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89o beta";
+const APP_VERSION="0.89p beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6259,6 +6267,37 @@ async function ipOffPick(k){const x=ipOff[k];if(!x)return;const it=ipRow();if(!i
  else if(base&&!food(pid).of)food(pid).of=base;
  ipk=keep;const row=ipRow();if(row){row.food=pid;row.raw=pname;if(!row.qty&&!row.g){const g=x.pw&&x.pw<1000?x.pw:100;row.g=g;row.qty=g;row.unit="g"}else if(row.qty)row.g=r1(toGrams(pid,row.qty,row.unit||"g"))}ipk=null;
  save("core");render();flash(base?LL(`Linked to ${food(base).name.split(" (")[0]} in your Home stock`,`Lié à ${food(base).name.split(" (")[0]} dans ton stock maison`):LL("Added as its own ingredient","Ajouté comme ingrédient à part"))}
+
+/* ---------- Train intro (0.89p, HQ To do 0d) ----------
+   First open of Train on a day with today's planned workout not done yet: the day card's body map appears big with
+   the workout's name over a blurred page, lights up, then shrinks into its place on the card. Once a day; any tap /
+   scroll skips to the end; nothing with reduced motion. */
+const TR_HERO_MS=1200,TR_SETTLE_MS=450;
+function trIntroCheck(){try{if(RM()||tab!=="train"||A()||!["plan",undefined,null,""].includes(trainView))return;const P=prefs();if(P._trIntro===today())return;
+ const di=(new Date().getDay()+6)%7;const dk=schedule()[di];if(!dk||dk==="rest"||gymDay!==dk||!S.core.workout[dk])return;if((S.core.sessions||[]).some(x=>x.date===today()&&x.day===dk))return;
+ const m=document.querySelector('#daybox .bmap[data-bm="train"]');const svg=m&&m.querySelector(":scope>svg");if(!svg)return;
+ P._trIntro=today();save("core");trIntro(m,svg,wTitle(S.core.workout[dk].title||dk))}catch(e){}}
+function trIntro(m,svg,title){
+ /* the card map counts as played for play-on-view */
+ if(m.dataset.rvk&&typeof _rv!=="undefined")_rv.armed.set(m.dataset.rvk,false);m.classList.remove("bmhold");delete m.dataset.rvh;m.style.opacity="";m.style.filter="";
+ const ov=document.createElement("div");ov.className="trintro";ov.setAttribute("aria-hidden","true");
+ ov.innerHTML=`<div class="trscrim"></div><div class="trhero"><div class="bmap trbig"></div><div class="trname">${esc(title)}</div></div>`;
+ const big=ov.querySelector(".trbig");const c=svg.cloneNode(true);c.removeAttribute("id");big.appendChild(c);
+ document.body.appendChild(ov);m.style.visibility="hidden";
+ const scrim=ov.querySelector(".trscrim"),name=ov.querySelector(".trname"),hero=ov.querySelector(".trhero");
+ const A1=[scrim.animate([{opacity:0},{opacity:1}],{duration:280,easing:EZ.out,fill:"both"}),big.animate([{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"none"}],{duration:420,easing:EZ.out,fill:"both"}),name.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,delay:180,easing:EZ.out,fill:"both"})];
+ bmLight(big);let ended=false,tm=null;
+ const end=()=>{if(ended)return;ended=true;clearTimeout(tm);ov.remove();m.style.visibility="";["pointerdown","wheel","touchmove","keydown"].forEach(t=>window.removeEventListener(t,skip,true))};
+ const skip=()=>end();
+ ["pointerdown","wheel","touchmove","keydown"].forEach(t=>window.addEventListener(t,skip,{capture:true,passive:true}));
+ tm=setTimeout(()=>{if(ended||!m.isConnected)return end();
+  const r1=big.getBoundingClientRect(),r2=m.getBoundingClientRect();const k=r2.width/(r1.width||1);
+  const dx=r2.left-r1.left,dy=r2.top-r1.top;big.style.transformOrigin="0 0";
+  big.animate([{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:TR_SETTLE_MS,easing:EZ.io,fill:"forwards"});
+  const tt=document.querySelector("#daybox h3");const rn=name.getBoundingClientRect();const rt=tt?tt.getBoundingClientRect():null;
+  name.animate([{opacity:1,transform:"none"},{opacity:0,transform:rt?`translate(${rt.left-rn.left}px,${rt.top-rn.top}px) scale(.6)`:"translateY(-10px)"}],{duration:TR_SETTLE_MS,easing:EZ.io,fill:"forwards"});
+  scrim.animate([{opacity:1},{opacity:0}],{duration:TR_SETTLE_MS,easing:EZ.io,fill:"forwards"}).onfinish=end},TR_HERO_MS)}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);if(tab==="train")requestAnimationFrame(trIntroCheck);return r}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

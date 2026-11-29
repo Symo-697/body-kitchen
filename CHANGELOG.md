@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89p beta · 2026-11-29 · Train intro: big body map first
+- Train: the first time you open Train on a day with today's planned workout not done yet, the day's body map appears big in the middle with the workout's name under it, over a blurred page, lights up (strongest muscles first, soft glow), then shrinks into its place on the day card while the name moves to the card title. About 1.2 s + 0.45 s; once a day; any tap or scroll skips it. Not on rest days, not during a workout. Reduced motion: no intro.
+
 ## 0.89o beta · 2026-11-28 · Today's body map: random little pixels
 - Today's workout card: the body map now appears as little pixels popping in at random (slow at first, faster in the middle) until the whole map is there, then it sharpens from a light blur. About 2.4 s in all, once per visit. Reduced motion: shown directly.
 
