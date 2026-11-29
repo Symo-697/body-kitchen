@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90e beta · 2026-11-29 · "Recipe added" moment
+- Adding a recipe (New recipe form, or ＋ on a Discover recipe) shows a small card above the tab bar: the pencil tick draws in a green circle next to the recipe's name and "Added to My recipes"; it leaves after ~1.7 s (tap to close sooner), then the new recipe's card gives one soft pulse if it's on screen. Editing an existing recipe doesn't show it. Reduced motion: the card just appears and goes, no tick drawing or pulse. EN + FR. (Serena, 29 Nov)
+
 ## 0.90d beta · 2026-11-29 · Calendar: selected day redesigned
 - Progress › Calendar, the day you pick: names first, numbers second. A quiet list of the day (nutrition score, fast, supplements with what was missed, water, steps, sleep, each with a line icon), then **Meals** (every food name under Breakfast / Lunch / …, kcal small on the right, one Total line with P / C / F), then **Workout** (workout name as the title with its colour dot, time and length under it, exercise names with sets and best set, tap for details, ⋯ menu kept). No emoji tiles or boxes inside cards; rows slide in when you pick another day (not with reduced motion). Edit mode for a workout unchanged. EN + FR. (HQ To do 3, part 1)
 

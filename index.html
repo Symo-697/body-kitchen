@@ -924,6 +924,17 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .cdexn{font-size:.95rem}
 .cdsis{width:44px;flex:none;display:grid;place-items:center;color:var(--muted)}
 .cdtap{text-align:center;font-size:.8rem;color:var(--muted);margin-top:.5rem}
+/* 0.90e · Recipe added */
+.raddfx{position:fixed;left:50%;bottom:calc(var(--navh,64px) + env(safe-area-inset-bottom,0px) + 20px);z-index:9000;width:min(340px,calc(100vw - 32px));transform:translate(-50%,0);cursor:pointer}
+.raddcard{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem .8rem .8rem;border-radius:var(--r-xl);background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgb(0 0 0 / 6%),0 10px 28px -8px rgb(0 0 0 / 22%)}
+.raddtick{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklch,var(--sage) 16%,transparent)}
+.raddtick svg{width:30px;height:30px}
+.raddtick path{fill:none;stroke:var(--sage);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.raddtx{min-width:0;display:flex;flex-direction:column;gap:.1rem}
+.raddn{font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.raddl{font-size:.8rem;color:var(--muted)}
+[data-theme="dark"] .raddcard{box-shadow:none;background:var(--surface-2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .raddcard{box-shadow:none;background:var(--surface-2)}}
 </style>
 </head>
 <body>
@@ -6082,7 +6093,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90d beta";
+const APP_VERSION="0.90e beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6630,6 +6641,23 @@ function cdPanelHTML(d){const T=targets();const L=((S.logs[monthKey(d)]||{}).day
  try{const full=vLog();const i=full.indexOf("<h2>");return(i>=0?full.slice(0,i):full)+cdPanelHTML(calSel)}catch(e){console.warn("cdPanel",e);return _vc.apply(this,arguments)}}}
 /* the panel's rows slide in once when another day is picked, not on repaints */
 let _cdLast=null;{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const k=tab==="cal"&&calSel&&!sessEdit?calSel:null;if(k&&k!==_cdLast){const p=document.querySelector("#app .cday");if(p)staggerIn(p.children)}_cdLast=k}catch(e){}return r}}
+/* 0.90e · "Recipe added" moment: the pencil tick draws in a small card with the recipe's name, then its card in the list gives one soft pulse */
+function recAddedFX(r){if(!r||!r.name)return;document.querySelectorAll(".raddfx").forEach(x=>x.remove());
+ const d=document.createElement("div");d.className="raddfx";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+ d.innerHTML=`<div class="raddcard"><span class="raddtick"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8 18.5c2.2 1.6 3.9 3.4 5.3 5.6C16.6 16.7 21 11.6 26.5 8"/></svg></span><span class="raddtx"><b class="raddn">${esc(r.name)}</b><span class="raddl">${LL("Added to My recipes","Ajoutée à Mes recettes")}</span></span></div>`;
+ document.body.appendChild(d);let gone=false;
+ const pulse=()=>{const c=[...document.querySelectorAll("#app .rcard")].find(x=>x.getAttribute("aria-label")===r.name);if(!c||RM())return;const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;
+  c.animate([{transform:"none"},{transform:"scale(1.04)",offset:.4},{transform:"none"}],{duration:MT.large+60,easing:EZ.out})};
+ const out=()=>{if(gone)return;gone=true;if(RM()){d.remove();pulse();return}
+  d.animate([{opacity:1,transform:"translate(-50%,0) scale(1)"},{opacity:0,transform:"translate(-50%,6px) scale(.97)"}],{duration:Math.round(MT.std*.8),easing:EZ.in,fill:"forwards"}).onfinish=()=>{d.remove();pulse()}};
+ d.onclick=out;
+ if(!RM()){d.animate([{opacity:0,transform:"translate(-50%,10px) scale(.97)"},{opacity:1,transform:"translate(-50%,0) scale(1)"}],{duration:MT.std,easing:EZ.out});
+  const p=d.querySelector("path");const L=p.getTotalLength?p.getTotalLength():40;p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:L,offset:.35},{strokeDashoffset:0}],{duration:MT.tick+160,easing:EZ.out,fill:"both"});
+  d.querySelector(".raddtick").animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:MT.std,easing:EZ.out})}
+ setTimeout(out,RM()?1800:1700)}
+{const _sr=saveRecipe;saveRecipe=function(){const before=new Set((S.core.recipes||[]).map(x=>x.id));const res=_sr.apply(this,arguments);
+ const chk=()=>{const nr=(S.core.recipes||[]).find(x=>!before.has(x.id));if(nr)recAddedFX(nr)};if(res&&typeof res.then==="function")res.then(chk);else chk();return res}}
+{const _ab=addBankRecipe;addBankRecipe=function(id,silent){const had=(S.core.recipes||[]).some(x=>x.id===id);const res=_ab.apply(this,arguments);if(!silent&&!had){const nr=(S.core.recipes||[]).find(x=>x.id===id);if(nr)recAddedFX(nr)}return res}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
