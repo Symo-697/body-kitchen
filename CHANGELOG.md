@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90b beta · 2026-11-29 · Home stock: clear amounts, one-tap updates
+- Home stock rows: one plain amount in the way you buy it ("2 packs", "4 pieces", "½ bottle", "None"), a line under the bars ("1 pack left by Sunday" / "Short ½ pack for this week"), and − / + (one pack or piece per tap) and "Used up" (Undo) on every row. ⚙︎ settings kept. EN + FR.
+
 ## 0.90a beta · 2026-11-29 · Home stock: only what matters
 - Home stock shows only what matters: "For this week's meals" on top; everything else folds into a searchable "Everything else (n)". "Stop tracking" (in ⚙︎) hides an item into a "Not tracked" list with Put back; adding or buying it brings it back. EN + FR. (Home stock redesign, Serena 29 Nov)
 

@@ -865,6 +865,23 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .stkfold>summary{min-height:44px;display:flex;align-items:center;gap:.4rem;font-weight:700;cursor:pointer}
 .stkoffrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:48px}
 .stkoffrow button{min-height:44px}
+
+/* Home stock rows (0.90b) */
+.stkrow{padding:.6rem 0;border-bottom:1px solid rgb(0 0 0 / 8%)}
+[data-theme="dark"] .stkrow{border-bottom-color:rgb(255 255 255 / 10%)}
+.stktop{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem}
+.stkn{font-size:.98rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stkq{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stkq.none{color:var(--muted);font-weight:500}
+.stkrow .track{margin:.35rem 0 .3rem!important}
+.stkbot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.stksub{font-size:.8rem;min-width:0}.stkshort{color:var(--warn);font-weight:600}
+.stkbtns{display:flex;gap:.35rem;margin-left:auto}
+.stkb{min-width:44px;min-height:44px;border-radius:999px;border:1px solid rgb(0 0 0 / 12%);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:0 .7rem}
+[data-theme="dark"] .stkb{border-color:rgb(255 255 255 / 14%)}
+.stkb:disabled{opacity:.4}
+.stkused{font-size:.85rem}
+.stkrow .stkadj>summary{min-height:32px}
 </style>
 </head>
 <body>
@@ -6023,7 +6040,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90a beta";
+const APP_VERSION="0.90b beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6492,6 +6509,23 @@ function stkRestRows(){const rem=remainingNeed();const nq=nrm((stkQ||"").trim())
 {const _sr=stkR;stkR=function(){_sr();const b=document.getElementById("stkrest");if(b&&!document.getElementById("sheetmodal"))b.innerHTML=stkRestRows()}}
 /* adding / buying something brings it back */
 {const _ss=setStock;setStock=function(id,patch){const r=(S.core.stock||{})[id];if(r&&r.hide&&patch&&patch.qty!=null&&patch.hide==null&&+patch.qty>(+r.qty||0))patch=Object.assign({},patch,{hide:false});return _ss(id,patch)}}
+
+/* Home stock rows (0.90b): one plain amount in the way she buys it ("2 packs", "4 pieces", "½ bottle"), − / + one pack or
+   piece per tap, "Used up" = 0 (Undo). The ⚙︎ panel (sizes, alert, merge, Stop tracking) is kept from the old row. */
+function stkStep(id){const m=buyMode(id);return m==="pc"||unitKind(id)==="pc"?pwOf(id):m==="kg"?100:packOf(id)}
+function amtB(id,g){const fr=LANG()==="fr";g=+g||0;if(g<=0)return LL("None","Plus rien");const m=buyMode(id),u=unitKind(id);
+ const fq=(n,step)=>{let q=Math.round(n*(n>3?2:4))/(n>3?2:4);if(q===0)return null;const w=Math.floor(q),f={0:"",.25:"¼",.5:"½",.75:"¾"}[+(q-w).toFixed(2)]||"";return{t:(w||(f?"":"0"))+f,q}};
+ if(m==="pc"||u==="pc"){const r=fq(g/pwOf(id));if(!r)return LL("A little","Un peu");const pl=r.q>1;const nn=id==="oeuf"?(fr?"œuf":"egg"):id==="ail"?(fr?"gousse":"clove"):(fr?"pièce":"piece");return`${r.t} ${nn}${pl?"s":""}`}
+ if(m==="kg"){if(g>=1000){const r=fq(g/1000);return`${r.t} kg`}const v=Math.max(50,Math.round(g/50)*50);return u==="ml"?`${r0(g/densOf(id))} ml`:`${v} g`}
+ const r=fq(g/packOf(id));if(!r)return LL("A little","Un peu");const pl=r.q>1;const nn=u==="ml"?(fr?"bouteille":"bottle"):(fr?"paquet":"pack");return`${r.t} ${nn}${pl?"s":""}`}
+function stkBump(id,d){const q=stockQty(id);setStock(id,{qty:Math.max(0,q+d*stkStep(id))});stkR()}
+function stkUsedUp(id){const q=stockQty(id);if(!q)return;const nm=food(id).name.split(" (")[0];setStock(id,{qty:0});stkR();snackUndo(LL(`${nm}: used up`,`${nm} : terminé`),()=>{setStock(id,{qty:q});stkR()})}
+{const _row=stockRowHTML;stockRowHTML=function(id,need,rem){const old=_row(id,need,rem);const adj=(old.match(/<details class="stkadj">[\s\S]*<\/details>/)||[""])[0];const bars=(old.match(/<div class="track"[\s\S]*?<\/div>(?:<div style="position:absolute[\s\S]*?<\/div>)?<\/div>/)||[""])[0];
+ const st=S.core.stock||{};const q=stockQty(id),rn=(rem||{})[id]||0,end=q-rn;const nm=food(id).name.split(" (")[0];const stp=stkStep(id);
+ const sub=rn>0?(end<0?`<span class="stkshort">${LL(`Short ${amtB(id,-end)} for this week`,`Il manque ${amtB(id,-end)} pour la semaine`)}</span>`:`<span class="muted">${LL(`${amtB(id,end)} left by Sunday`,`${amtB(id,end)} restant dimanche`)}</span>`):"";
+ const bp=st[id].byProd&&Object.keys(st[id].byProd).length?`<div class="muted" style="font-size:.75rem">${Object.entries(st[id].byProd).filter(([v,g])=>food(v)&&g>0).map(([v,g])=>`${esc(food(v).name.split(" (")[0])} ${amtB(id,g)}`).join(", ")}</div>`:"";
+ return`<div class="stkrow"><div class="stktop"><b class="stkn">${esc(nm)}</b><span class="stkq ${q>0?"":"none"}">${amtB(id,q)}</span></div>${bars}
+ <div class="stkbot"><span class="stksub">${sub}</span><span class="stkbtns"><button class="stkb" aria-label="${esc(LL(`${nm}: one ${amtB(id,stp)} less`,`${nm} : ${amtB(id,stp)} de moins`))}" onclick="stkBump('${id}',-1)" ${q>0?"":"disabled"}>−</button><button class="stkb" aria-label="${esc(LL(`${nm}: one ${amtB(id,stp)} more`,`${nm} : ${amtB(id,stp)} de plus`))}" onclick="stkBump('${id}',1)">+</button><button class="stkb stkused" onclick="stkUsedUp('${id}')" ${q>0?"":"disabled"}>${LL("Used up","Terminé")}</button></span></div>${bp}${adj}</div>`}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
