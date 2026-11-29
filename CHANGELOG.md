@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89s beta · 2026-11-29 · Refill in Focus mode
+- Focus mode: when sport water is on, a small row above the card shows your refills and litres, with **Refilled** (same logging as the list's Sport water box) or the countdown to the next refill.
+
 ## 0.89r beta · 2026-11-29 · Habit tiles keep a colour
 - Today › Habits: the tiles keep a colour. **Steps** fills with plum once you reach your goal (a faint tint on the way). **Sleep** takes a lighter to stronger violet as hours get closer to 8 h. **Energy** takes a lighter to stronger amber from 1 to 5. Text stays readable on strong colours, light and dark mode; the colour fades in when the value changes (no fade with reduced motion).
 

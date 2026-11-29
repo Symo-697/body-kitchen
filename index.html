@@ -823,6 +823,9 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .htile.hstrong .hdots button.on{background:#fff;color:oklch(25% .03 330)}
 .htile.hen.hstrong,.htile.hen.hstrong .hs,.htile.hen.hstrong .hl,.htile.hen.hstrong .hl .x{color:oklch(24% .04 60)}
 @media (prefers-reduced-motion:reduce){.htile{transition:none}}
+
+.swmini{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.85rem;padding:.25rem .2rem .5rem}
+.swmini button{min-height:36px}
 </style>
 </head>
 <body>
@@ -4697,6 +4700,7 @@ function focusHTML(a){const G=focusGroups(a);if(a.fsInit==null){a.fsInit=1;if(st
  const title=it.t==="pre"?LL("Pre-workout stretches","Étirements d'avant séance"):it.t==="post"?LL("Post-workout stretches","Étirements d'après séance"):`${LL("Exercise","Exercice")} ${f+1} / ${G.length}`;
  let h=`<div class="fstage"><div class="focusnav"><button class="circbtn" aria-label="${LL("Previous exercise","Exercice précédent")}" ${p===0?"disabled":""} onclick="focusGo(-1)">‹</button><div class="fpos"><b>${title}</b><div class="fdots" aria-hidden="true">${seq.map((x,j)=>`<i class="${x.t!=="ex"?"str ":""}${j===p?"on":x.t==="ex"?(grpDone(a,G[x.j])?"done":""):(strDone(x.t)>=strCur(a.day,x.t).length?"done":"")}"></i>`).join("")}</div></div><button class="circbtn" aria-label="${LL("Next exercise","Exercice suivant")}" ${p===seq.length-1?"disabled":""} onclick="focusGo(1)">›</button></div>`;
  h+=restPillHTML().replace('<div id="restpill">','<div id="restpill" class="inflow">');
+ h+=swMiniHTML();
  h+=`<div class="fview"><div class="fslide">`;
  if(it.t!=="ex")h+=fStrCard(a,it.t);
  else{const g=G[f];g.forEach(i=>h+=focusCardHTML(a,i));
@@ -5980,7 +5984,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89r beta";
+const APP_VERSION="0.89s beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6342,6 +6346,10 @@ function hTileAttr(k,L,T){let p=0,c="var(--plum)";
  if(k==="energy"){const e=+L.energy||0;c="var(--hab-en)";p=[0,18,32,50,72,100][e]||0}
  if(k==="sleep"){const h=parseFloat(String(L.sleep||"").replace(",","."))||0;const tg=8;c="var(--hab-sl)";p=!h?0:h>=tg?100:h>=tg-1?72:h>=tg-2?50:h>=tg-3?32:18}
  return`class="htile${p?" hcol":""}${p>=70?" hstrong":""}${k==="energy"?" hen":""}" style="--hc:${c};--hp:${p}%"`}
+
+/* Sport-water refill in Focus mode (0.89s, HQ To do 0g): one small row, same logging as the list's box */
+function swMiniHTML(){const sw=prefs().sw||{};if(!sw.on||!A())return"";const w=A().water||{n:0};const left=w.last?(w.last+(sw.wait||30)*60000-Date.now())/1000:0;
+ return`<div class="swmini"><span>💧 ${w.n} ${LL(w.n===1?"refill":"refills",w.n===1?"remplissage":"remplissages")} · ${r1(w.n*(sw.ml||500)/1000)} L</span>${left>0?`<span class="muted">${LL("next in","prochain dans")} <b id="swleft">${fmtClock(left)}</b></span>`:`<button class="small" onclick="swRefill()">${LL("Refilled","Rempli")}</button>`}</div>`}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
