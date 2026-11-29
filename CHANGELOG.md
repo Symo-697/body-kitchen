@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90n beta · 2026-11-29 · Rep range in a frame
+- Live workout (list + Focus), "Rep range, set by set": the target sentence is replaced by the range alone in a small frame ("8–12 reps"); the weight and reps to beat are already the grey placeholders in the set rows. The first-time hint (no history yet) and other progression methods keep their sentence; the "Switch to …" suggestion button stays. (Serena)
+
 ## 0.90m beta · 2026-11-29 · Fix: Calendar header covers the month again
 - Train › History › Calendar (and every sheet with the ‹ / title header): while scrolling, the month's circles showed through a thin strip above the "Calendar" header. Cause: since **0.65** the sticky header stopped 1 rem from the top but the sheet has 1.1 rem of padding, leaving a gap. The header now sticks flush with the sheet's top edge and paints a little upward; header and weekday row use the sheet's own colour (were a shade darker in dark mode). (Serena's screenshot, 29 Nov)
 - Restored `sw.js` (offline support), which 0.90l uploaded empty; cache `body-kitchen-v90m`.

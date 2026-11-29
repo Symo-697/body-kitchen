@@ -1018,6 +1018,7 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .lvadd{width:100%;margin-top:.65rem;display:flex;align-items:center;justify-content:center;gap:.4rem}
 .lvadd .i{width:16px;height:16px}
 .lvc .lvnotes{margin-top:.6rem}
+.lvrange{display:inline-flex;align-items:center;min-height:32px;padding:0 .75rem;border-radius:var(--r-pill);border:1px solid var(--line-strong,rgb(0 0 0 / 18%));font-size:.85rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .lvtag{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.82rem}
 .lvtag .lvlab{margin-top:0}
 .lvwnote{display:flex;gap:.5rem;align-items:flex-start}.lvwnote .i{flex:none;margin-top:.15rem;color:var(--plum)}
@@ -3932,9 +3933,9 @@ function _nextTarget(ex,day){const name=ex.name;const hist0=(S.core.lifts||{})[n
    const sd=["R","L"].filter(t=>all.some(x=>x.t===t));
    if(sd.length){const side={};sd.forEach(t=>{const q=rb(all.filter(x=>x.t===t));side[t]={w:q.W,r:q.tgt,br:q.br}});const mid=all.filter(x=>!isSideSet(x));const m=mid.length?rb(mid):null;const SL={R:LL("Right","Droite"),L:LL("Left","Gauche")};
     const Wt=m?m.W:Math.max(...sd.map(t=>side[t].w));
-    out={sets:baseSets,w:Wt,r:m?m.tgt:side[sd[0]].r,side,status:sd.some(t=>side[t].br>hi)||(m&&m.br>hi)?"up":"reps",text:sd.map(t=>LL(`${SL[t]}: ${side[t].w} kg, beat ${side[t].br} reps`,`${SL[t]} : ${side[t].w} kg, bats ${side[t].br} reps`)).join(" · ")+(m?" · "+LL(`Both: ${m.W} kg, beat ${m.br}`,`Les deux : ${m.W} kg, bats ${m.br}`):"")+LL(`. Over ${hi}: +${incFor(name,Wt)} kg, under ${lo}: lighter.`,`. Plus de ${hi} : +${incFor(name,Wt)} kg, moins de ${lo} : plus léger.`)}}
+    out={sets:baseSets,w:Wt,r:m?m.tgt:side[sd[0]].r,side,status:sd.some(t=>side[t].br>hi)||(m&&m.br>hi)?"up":"reps",range:[lo,hi],text:sd.map(t=>LL(`${SL[t]}: ${side[t].w} kg, beat ${side[t].br} reps`,`${SL[t]} : ${side[t].w} kg, bats ${side[t].br} reps`)).join(" · ")+(m?" · "+LL(`Both: ${m.W} kg, beat ${m.br}`,`Les deux : ${m.W} kg, bats ${m.br}`):"")+LL(`. Over ${hi}: +${incFor(name,Wt)} kg, under ${lo}: lighter.`,`. Plus de ${hi} : +${incFor(name,Wt)} kg, moins de ${lo} : plus léger.`)}}
    else{const {W,br,tgt}=rb(all);
-   out={sets:baseSets,w:W,r:tgt,status:br>hi?"up":"reps",text:LL(`${W} kg, beat ${br} reps${all.some(x=>kindOf(x)==="PO")?" per position":""}${PO?" (aim "+lo+"–"+hi+" in each)":""}. Over ${hi}: +${incFor(name,W)} kg, under ${lo}: lighter.`,`${W} kg, bats ${br} reps${all.some(x=>kindOf(x)==="PO")?" par position":""}${PO?" (vise "+lo+"–"+hi+" dans chacune)":""}. Plus de ${hi} : +${incFor(name,W)} kg, moins de ${lo} : plus léger.`)}}}}
+   out={sets:baseSets,w:W,r:tgt,status:br>hi?"up":"reps",range:[lo,hi],text:LL(`${W} kg, beat ${br} reps${all.some(x=>kindOf(x)==="PO")?" per position":""}${PO?" (aim "+lo+"–"+hi+" in each)":""}. Over ${hi}: +${incFor(name,W)} kg, under ${lo}: lighter.`,`${W} kg, bats ${br} reps${all.some(x=>kindOf(x)==="PO")?" par position":""}${PO?" (vise "+lo+"–"+hi+" dans chacune)":""}. Plus de ${hi} : +${incFor(name,W)} kg, moins de ${lo} : plus léger.`)}}}}
  else if(!ws.length){out={sets:method==="linear"?baseSets:baseSets,r:lo,text:method==="linear"?`First time: ${baseSets} × ${lo}, 2 reps to spare.`:`First time: ${baseSets} × ${lo===hi?lo:lo+"–"+hi}${lo===hi&&/\+/.test(String(ex&&ex.reps||""))?" ("+ex.reps+")":""}.`}}
  else if(method==="hold"){const r=Math.round(ws.reduce((a,x)=>a+(+x.r),0)/ws.length);out={sets:ws.length,w:top,r,status:"",text:`Maintain: keep ${top} kg for ${ws.length} × ${r}.`}}
  else if(method==="linear"){const atTop=ws.filter(x=>+x.w===top);if(atTop.every(x=>+x.r>=lo)&&atTop.length>=Math.min(baseSets,ws.length)&&!R.low)out={sets:baseSets,r:lo,w:rnd(top+inc),status:"up",text:`All sets done at ${top} kg: next ${rnd(top+inc)} kg, ${baseSets} × ${lo}.`};
@@ -4859,9 +4860,9 @@ function focusCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=live
  <div class="fsets" role="group" aria-label="${LL("Sets","Séries")}">${e.sets.map((x,q)=>`<button class="${x.done?"done":""} ${q===k?"cur":""}" aria-label="${LL("Set","Série")} ${focusSetLab(e,q)}${x.done?" ✓":""}" aria-label="${LL("Set","Série")} ${q+1}: ${LL("set type","type de série")}" onclick="focusTap(${i},${q})">${x.done?"✓":focusSetLab(e,q)}</button>`).join("")}<button class="add" aria-label="${LL("Add set","Ajouter une série")}" onclick="addLiveSet(${i})">＋</button></div>`;
  if(md==="c"){const el=cdElapsed(e);h+=`<div class="row" style="align-items:center;gap:.6rem;margin:.2rem 0 .6rem"><span class="bignum cdtime" data-i="${i}">${fmtClock(el/1000)}</span><span class="grow"></span>${e.cStart?`<button class="ghost small" onclick="cdPause(${i})">❚❚</button>`:`<button class="small" onclick="cdStart(${i})">▶ ${el?LL("Resume","Reprendre"):LL("Start","Démarrer")}</button>`}${el?`<button class="ghost small" onclick="cdStop(${i})">■</button>`:""}</div>`}
  if(!s){h+=`<div class="fset fall"><b>✓ ${LL("All sets done","Toutes les séries faites")}</b><button class="ghost small" style="margin-top:.5rem" onclick="addLiveSet(${i})">＋ ${LL("Add set","Ajouter une série")}</button></div></div>`;return h}
- const p=prevSetAt(e.name,e,k);let tg="";if(!e.plan&&md!=="c"){try{const t=nextTarget(liveDef(e),a.day);if(t.text)tg=t.text}catch(_){}}
+ const p=prevSetAt(e.name,e,k);let tg="";if(!e.plan&&md!=="c"){try{const t=nextTarget(liveDef(e),a.day);if(t.range)tg={range:t};else if(t.text)tg=t.text}catch(_){}}
  h+=`<div class="fset ${s.done?"isdone":""}"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${LL("Set","Série")} ${focusSetLab(e,k)}</b><span class="muted" style="font-size:.82rem">${LL("Last time","La dernière fois")}: ${p?esc(fmtSet(e.name,p)):"—"}</span></div>
-  ${tg?`<div class="muted" style="font-size:.8rem;margin:.25rem 0 0">🎯 ${esc(tg)}</div>`:""}
+  ${tg&&tg.range?`<div style="margin:.4rem 0 0">${lvRangeHTML(tg.range)}</div>`:tg?`<div class="muted" style="font-size:.8rem;margin:.25rem 0 0">🎯 ${esc(tg)}</div>`:""}
   ${e.sets.some(x=>x.t==="PO")?`<div class="row fposrow"><b>PO</b>${posLabels(e.name).map(l=>`<button class="chip ${posSel(e.name).includes(l)?"on":""}" aria-pressed="${posSel(e.name).includes(l)}" onclick="posTog(${esc(JSON.stringify(e.name))},'${l}')">${esc(posLab(l))}</button>`).join("")}</div>`:""}
   <div class="fflds lab" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${f.map(x=>`<span>${x[1]}</span>`).join("")}</div>
   <div class="fflds" style="grid-template-columns:repeat(${f.length},minmax(0,1fr))">${liveInputsHTML(i,k,e,s,f)}</div>
@@ -6165,7 +6166,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90m beta";
+const APP_VERSION="0.90n beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6797,6 +6798,7 @@ function exBestHTML(name){const md=exMode(name);if(md==="c")return"";const h=(S.
 function lvLab(a,i){const G=focusGroups(a);const gi=G.findIndex(g=>g.includes(i));if(gi<0)return"";const L=(gi>=26?String.fromCharCode(65+Math.floor(gi/26)-1):"")+String.fromCharCode(65+gi%26);const g=G[gi];return g.length>1?L+(g.indexOf(i)+1):L}
 function lvWith(a,i){const si=ssInfo(a.ex,i);return si?si.mem.filter(j=>j!==i).map(j=>a.ex[j].name):[]}
 function lvTagHTML(a,i){const si=ssInfo(a.ex,i);if(!si)return"";return`<div class="lvtag ss" style="--ssc:${si.col}"><span class="lvlab">${lvLab(a,i)}</span><span class="muted">${LL("Superset with","Superset avec")} ${esc(lvWith(a,i).join(", "))}</span></div>`}
+function lvRangeHTML(t){const[lo,hi]=t.range;return`<span class="lvrange" aria-label="${LL("Rep range","Fourchette de reps")} ${lo}–${hi}">${lo===hi?lo:lo+"–"+hi} reps</span>`}
 function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFields(e.name);const hasR=f.some(x=>x[0]==="r");const si=ssInfo(a.ex,i);
  const done=e.sets.filter(s=>s.done).length,all=e.sets.length>0&&done===e.sets.length;const lab=lvLab(a,i);const nm=esc(JSON.stringify(e.name));
  const cols=["2.25rem","minmax(0,1.25fr)",...f.map(()=>"minmax(0,1fr)"),...(hasR?["2.5rem"]:[]),"2.75rem"].join(" ");
@@ -6810,7 +6812,7 @@ function lvCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=liveFie
  if(e.open){const rs=restFor(e,"");const pd=liveDef(e);
   if(pd&&pd.note)h+=`<div class="lvnote">${ic("pen")}<span>${esc(pd.note)}</span></div>`;
   if(e.plan)h+=`<div class="lvtgt">${ic("target")}<span>${LL("Hit the reps on a set → that set goes up next time.","Atteins les reps d'une série → elle monte la prochaine fois.")}</span></div>`;
-  else{try{const t=nextTarget(pd,a.day);if(t.text)h+=`<div class="lvtgt ${t.status||""}">${ic("target")}<span>${esc(t.text)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</span></div>`}catch(_){}}
+  else{try{const t=nextTarget(pd,a.day);if(t.range)h+=`<div class="lvtgt">${lvRangeHTML(t)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</div>`;else if(t.text)h+=`<div class="lvtgt ${t.status||""}">${ic("target")}<span>${esc(t.text)}${suggBtn(t,`liveSetProg(${i},'${t.sugg}')`)}</span></div>`}catch(_){}}
   h+=`<div class="lvtools"><button class="lvchip" onclick="restSheet(${i})">${ic("clock")}${LL("Rest","Repos")} ${fmtRest(rs)}</button>${md==="w"?`<button class="lvchip" aria-label="${LL("Switch kg / lb","Passer kg / lb")}" onclick="toggleLb(${i})">${ic("scale")}${isLb(e.name)?"lb":"kg"} ⇄</button>`:""}</div>`;
   h+=`<div class="setgrid sgp head" style="grid-template-columns:${cols}"><span>SET</span><span>PREVIOUS</span>${f.map(x=>`<span>${x[1]}</span>`).join("")}${hasR?"<span>RIR</span>":""}<span aria-hidden="true">✓</span></div>`;
   h+=e.sets.map((s,k)=>{const ty=SET_TYPES.find(t=>t[0]===s.t);let n=0;if(isSideSet(s)){for(let j=0;j<=k;j++)if(e.sets[j].t===s.t)n++}else for(let j=0;j<=k;j++){const x=e.sets[j];if(setCls(x)==="W"||isSideSet(x))continue;n++}const p=prevSetAt(e.name,e,k);const po=kindOf(s)==="PO";
