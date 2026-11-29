@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.90j beta · 2026-11-29 · Exercise page: Male / Female switch, Your best
+- Exercise page (About): the exercise name stays the title; a **Your best** row shows your best set and its date (tap → Records); the body drawing gets a **Female / Male** switch (starts on your profile's, the icon swap fades with a light blur, instant with reduced motion; your profile doesn't change) and a Primary / Secondary colour legend above it. Demo / YouTube / weight buttons, muscles lists, How to, alternatives, Edit, the History / Progress / Records tabs and "Add to day" all unchanged. EN + FR. (HQ To do 3, part 3)
+
 ## 0.90i beta · 2026-11-29 · Female body map: left serratus fixed
 - The female body drawing had one muscle wrongly tagged: the left serratus (side of the ribs) lit up as **biceps** instead of core. Biceps pictures no longer show a red patch on the ribs (and are centred again), the core / Waist picture is red on both sides, and body maps everywhere (Today, Train, Stats, celebration) count it correctly. (Serena, 29 Nov)
 

@@ -959,6 +959,25 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .librow .selc.on{background:transparent}
 .librow .selc.on::before{background:var(--plum);border-color:var(--plum)}
 .librow .selc:focus-visible{outline:2px solid var(--plum);outline-offset:-4px;border-radius:50%}
+/* 0.90j · Exercise page */
+.exsheet h2{font-size:1.4rem;line-height:1.2;font-weight:700}
+.exbest{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.7rem;width:100%;min-height:52px;padding:.5rem .9rem;margin:.2rem 0 .8rem;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);transition:transform var(--dur-1) var(--ease)}
+.exbest:active{transform:scale(.98)}
+.exbest:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.exbl{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;font-weight:600}
+.exbl .i{color:var(--plum)}
+.exbv{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.exbv b{font-weight:650}
+.exbv small{font-size:.75rem;color:var(--muted)}
+.exbc{color:var(--muted)}
+.exmap{margin:.2rem 0 .2rem}
+.exmaphd{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem}
+.exleg{display:flex;gap:.9rem;font-size:.8rem;color:var(--muted)}
+.exleg span{display:inline-flex;align-items:center;gap:.35rem}
+.exleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.seg.exsex{margin:0;padding:3px;gap:3px;border-radius:var(--r-pill);background:var(--surface-2,var(--card));border:1px solid var(--line)}
+.seg.exsex button{flex:none;min-height:44px;min-width:64px;padding:0 .8rem;font-size:.85rem;border-radius:var(--r-pill);font-weight:500}
+.seg.exsex button.on{font-weight:650;box-shadow:0 1px 2px rgb(0 0 0 / 10%)}
 </style>
 </head>
 <body>
@@ -6117,7 +6136,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.90i beta";
+const APP_VERSION="0.90j beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6728,6 +6747,23 @@ function musFocusVB(g){const sex=S.core.profile&&S.core.profile.sex==="f"?"f":"m
   return _musVB[k]=[cx-w/2,cy-h/2,w,h].map(v=>Math.round(v)).join(" ")}catch(e){return null}}
 {const _ms=musSVG;musSVG=function(g){const s=_ms.apply(this,arguments);const vb=musFocusVB(g);return vb?s.replace(/viewBox="[^"]*" width="640" height="880"/,`viewBox="${vb}" width="880" height="880"`):s};
  try{Object.keys(_musURL).forEach(k=>{try{URL.revokeObjectURL(_musURL[k])}catch(e){}delete _musURL[k]});const sp=document.getElementById("musprite");if(sp)sp.innerHTML=""}catch(e){}}
+/* 0.90j · Exercise page (spec): Male / Female switch on the real body drawing (defaults to the profile), primary / secondary legend, "Your best" */
+let _exSex=null;
+function exSexNow(){return _exSex||(S.core.profile.sex==="f"?"f":"m")}
+function exMapHTML(name){const [P,Sx]=musclesD(name);const sex=exSexNow();const o=S.core.profile.sex;let svg="";try{S.core.profile.sex=sex;svg=bodySVG(null,{p:P,s:Sx})}finally{S.core.profile.sex=o}
+ const b=(k,l)=>`<button type="button" class="${sex===k?"on":""}" aria-pressed="${sex===k}" onclick="exSexSet('${k}')">${l}</button>`;
+ return`<div class="exmap"><div class="exmaphd"><span class="exleg"><span><i style="background:${TGT_P}"></i>${LL("Primary","Principaux")}</span>${Sx.length?`<span><i style="background:${TGT_S}"></i>${LL("Secondary","Secondaires")}</span>`:""}</span><div class="seg exsex" role="group" aria-label="${LL("Body","Corps")}">${b("f",LL("Female","Femme"))}${b("m",LL("Male","Homme"))}</div></div><div class="exmapbody">${svg}</div></div>`}
+function exSexSet(k){_exSex=k;const m=document.querySelector("#exmodal .exmap");if(!m||!exCur)return;const body=m.querySelector(".exmapbody");
+ const swap=()=>{const t=document.createElement("div");t.innerHTML=exMapHTML(exCur);m.replaceWith(t.firstChild);const n=document.querySelector("#exmodal .exmapbody");if(n&&!RM())n.animate([{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"none"}],{duration:MT.std,easing:EZ.out})};
+ if(RM()||!body){swap();return}body.animate([{opacity:1,filter:"none"},{opacity:0,filter:"blur(4px)"}],{duration:Math.round(MT.micro*.8),easing:EZ.in,fill:"forwards"}).onfinish=swap}
+function exBestHTML(name){const md=exMode(name);if(md==="c")return"";const h=(S.core.lifts||{})[name]||[];let b=null;
+ h.forEach(en=>{try{workSets(en).forEach(q=>{const e=(+q.w||0)*(1+(+q.r||0)/30)+(+q.r||0)*.001+(+q.sec||0)*.001;if(e>0&&(!b||e>b.e))b={e,q,d:en.date}})}catch(e){}});
+ if(!b)return"";return`<button type="button" class="exbest" onclick="exTab('rec')"><span class="exbl">${ic("star")}${LL("Your best","Ton meilleur")}</span><span class="exbv"><b>${esc(fmtSet(name,b.q))}</b>${b.d?`<small>${esc(new Date(b.d+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"short",year:b.d.slice(0,4)===today().slice(0,4)?undefined:"numeric"}))}</small>`:""}</span><span class="exbc" aria-hidden="true">›</span></button>`}
+{const _se=showEx;showEx=function(name){const r=_se.apply(this,arguments);try{const ab=document.querySelector("#exmodal #exabout");if(!ab)return r;const nm=exCur||name;
+  const old=[...ab.children].find(el=>/FAF8FB/i.test(el.getAttribute("style")||"")&&el.querySelector("svg"));
+  const t=document.createElement("div");t.innerHTML=exBestHTML(nm)+exMapHTML(nm);
+  if(old){old.replaceWith(...t.childNodes)}else ab.append(...t.childNodes);
+  const sh=document.querySelector("#exmodal .sheet");if(sh)sh.classList.add("exsheet")}catch(e){console.warn("exPage",e)}return r}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
