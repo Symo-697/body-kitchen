@@ -810,6 +810,19 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .trname{font-size:1.55rem;font-weight:700;line-height:1.2;text-align:center;color:var(--ink);max-width:22ch}
 
 .pwseg{flex:1;max-width:20rem}
+
+/* Habit tile colours (0.89r) */
+:root{--hab-en:oklch(74% .15 65);--hab-sl:oklch(50% .13 285)}
+[data-theme="dark"]{--hab-en:oklch(76% .14 65);--hab-sl:oklch(60% .13 285)}
+.htile{transition:background-color .45s var(--e-out,ease-out),color .45s var(--e-out,ease-out)}
+.htile.hcol{background:color-mix(in oklch,var(--hc) var(--hp),var(--card))}
+.htile.hstrong{color:#fff;border-color:transparent}
+.htile.hstrong .hs,.htile.hstrong .hl,.htile.hstrong .hl .x,.htile.hstrong input{color:#fff}
+.htile.hstrong input{background:transparent}
+.htile.hstrong .hdots button{background:rgb(255 255 255 / 22%);color:inherit;border-color:rgb(255 255 255 / 35%)}
+.htile.hstrong .hdots button.on{background:#fff;color:oklch(25% .03 330)}
+.htile.hen.hstrong,.htile.hen.hstrong .hs,.htile.hen.hstrong .hl,.htile.hen.hstrong .hl .x{color:oklch(24% .04 60)}
+@media (prefers-reduced-motion:reduce){.htile{transition:none}}
 </style>
 </head>
 <body>
@@ -2285,9 +2298,9 @@ function mealEditSave(){const a=document.getElementById("me2at");if(a)me2.at=a.v
  me2=null;closeSheet();commitLog()}
 function habitsHTML(L,T){const en=String(L.energy||"");
  return`<h2>${LL("Habits","Habitudes")}</h2><div class="htiles">
- <div class="htile"><div class="hl"><span>${ic("steps")} ${LL("Steps","Pas")}</span><button class="x" aria-label="${LL("Sync steps from iPhone","Synchroniser les pas depuis l'iPhone")}" onclick="stepsSync()">${ic("phone")}</button></div><input type="number" inputmode="numeric" placeholder="—" aria-label="${LL("Steps","Pas")}" value="${esc(L.steps)}" onchange="setDay('steps',this.value)"><div class="hs">${T&&T.steps?`${LL("goal","objectif")} ${T.steps.toLocaleString()}`:"&nbsp;"}</div></div>
- <div class="htile"><div class="hl"><span>${ic("moon")} ${LL("Sleep","Sommeil")}</span><button class="x" aria-label="Morning check-in" onclick="prefs().ciOff=false;ciOpen()">${ic("sun")}</button></div><input type="text" inputmode="decimal" placeholder="—" aria-label="${LL("Sleep (hours)","Sommeil (heures)")}" value="${esc(L.sleep)}" onchange="setDay('sleep',this.value)"><div class="hs">${LL("hours","heures")}</div></div>
- <div class="htile"><div class="hl"><span>${ic("zap")} ${LL("Energy","Énergie")}</span><button class="x" aria-label="Info" onclick="stDlg('<p>'+LL('Energy at 1–2 or sleep under 6 h for a week? Your deficit may be too big.','Énergie à 1–2 ou moins de 6 h de sommeil pendant une semaine ? Ton déficit est peut-être trop grand.')+'</p>')">ⓘ</button></div><div class="hdots" role="group" aria-label="${LL("Energy (1–5)","Énergie (1–5)")}">${[1,2,3,4,5].map(v=>`<button class="${en===String(v)?"on":""}" aria-pressed="${en===String(v)}" onclick="setDay('energy',${en===String(v)?"''":`'${v}'`});render()">${v}</button>`).join("")}</div><div class="hs">1–5</div></div>
+ <div ${hTileAttr("steps",L,T)}><div class="hl"><span>${ic("steps")} ${LL("Steps","Pas")}</span><button class="x" aria-label="${LL("Sync steps from iPhone","Synchroniser les pas depuis l'iPhone")}" onclick="stepsSync()">${ic("phone")}</button></div><input type="number" inputmode="numeric" placeholder="—" aria-label="${LL("Steps","Pas")}" value="${esc(L.steps)}" onchange="setDay('steps',this.value)"><div class="hs">${T&&T.steps?`${LL("goal","objectif")} ${T.steps.toLocaleString()}`:"&nbsp;"}</div></div>
+ <div ${hTileAttr("sleep",L,T)}><div class="hl"><span>${ic("moon")} ${LL("Sleep","Sommeil")}</span><button class="x" aria-label="Morning check-in" onclick="prefs().ciOff=false;ciOpen()">${ic("sun")}</button></div><input type="text" inputmode="decimal" placeholder="—" aria-label="${LL("Sleep (hours)","Sommeil (heures)")}" value="${esc(L.sleep)}" onchange="setDay('sleep',this.value)"><div class="hs">${LL("hours","heures")}</div></div>
+ <div ${hTileAttr("energy",L,T)}><div class="hl"><span>${ic("zap")} ${LL("Energy","Énergie")}</span><button class="x" aria-label="Info" onclick="stDlg('<p>'+LL('Energy at 1–2 or sleep under 6 h for a week? Your deficit may be too big.','Énergie à 1–2 ou moins de 6 h de sommeil pendant une semaine ? Ton déficit est peut-être trop grand.')+'</p>')">ⓘ</button></div><div class="hdots" role="group" aria-label="${LL("Energy (1–5)","Énergie (1–5)")}">${[1,2,3,4,5].map(v=>`<button class="${en===String(v)?"on":""}" aria-pressed="${en===String(v)}" onclick="setDay('energy',${en===String(v)?"''":`'${v}'`});render()">${v}</button>`).join("")}</div><div class="hs">1–5</div></div>
  <div class="htile"><div class="hl"><span>${ic("cup")} ${LL("Coffee","Café")}</span></div><div class="hstep"><button class="ghost" aria-label="${LL("One less","Un de moins")}" onclick="addCoffee(-1)">−</button><b>${L.coffee||0}</b><button class="ghost" aria-label="${LL("One more","Un de plus")}" onclick="addCoffee(1)">+</button></div><div class="hs">${LL("coffee & energy drinks","café & boissons énergisantes")}</div></div>
  </div>`}
 let lfOn=false,lfTab="search";
@@ -5967,7 +5980,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.89q beta";
+const APP_VERSION="0.89r beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6321,6 +6334,14 @@ function planHas(p){return!!p&&(Object.values(p.slots||{}).some(Boolean)||Object
   const o=nx.lists||{};PL_LISTS.forEach(k=>c[k]=o[k]||{});delete nx.lists;nx.have=Object.assign({},left,nx.have||{});nx.haveAt=Object.assign({},la,nx.haveAt||{});c.plan=nx;delete c.planNext;save("core");
   setTimeout(()=>flash(LL("🗓 New week: the week you planned is ready","🗓 Nouvelle semaine : la semaine que tu as planifiée est prête")),400);return}
  if(nx&&nx.week<=m&&!c._pswap&&p&&p.week>=m)delete c.planNext}catch(e){}return _roll()}}
+
+/* Habit tiles keep a colour (0.89r, HQ To do 0f): Steps fills once the goal is reached; Sleep and Energy take a
+   lighter or stronger shade by value. The colour stays (not just an animation); it fades when the value changes. */
+function hTileAttr(k,L,T){let p=0,c="var(--plum)";
+ if(k==="steps"){const st=+L.steps||0,g=T&&T.steps?+T.steps:0;if(g&&st>=g)p=100;else if(g&&st>0)p=Math.round(Math.min(.9,st/g)*22)}
+ if(k==="energy"){const e=+L.energy||0;c="var(--hab-en)";p=[0,18,32,50,72,100][e]||0}
+ if(k==="sleep"){const h=parseFloat(String(L.sleep||"").replace(",","."))||0;const tg=8;c="var(--hab-sl)";p=!h?0:h>=tg?100:h>=tg-1?72:h>=tg-2?50:h>=tg-3?32:18}
+ return`class="htile${p?" hcol":""}${p>=70?" hstrong":""}${k==="energy"?" hen":""}" style="--hc:${c};--hp:${p}%"`}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

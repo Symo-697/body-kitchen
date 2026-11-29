@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.89r beta · 2026-11-29 · Habit tiles keep a colour
+- Today › Habits: the tiles keep a colour. **Steps** fills with plum once you reach your goal (a faint tint on the way). **Sleep** takes a lighter to stronger violet as hours get closer to 8 h. **Energy** takes a lighter to stronger amber from 1 to 5. Text stays readable on strong colours, light and dark mode; the colour fades in when the value changes (no fade with reduced motion).
+
 ## 0.89q beta · 2026-11-29 · Plan next week ahead
 - Plan & groceries: a **This week / Next week** switch above the planner (with the dates). Next week can be planned the same way (same days, four meals, recipes, portions) so you can plan at the weekend and shop on Saturday or Sunday.
 - The grocery list follows the week you're looking at. For Next week it counts what next week needs minus Home stock, after keeping back what this week's remaining days still need: only what's missing. A short line says the list is for next week. Ticks on each week's list are kept separately.
