@@ -2,6 +2,14 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91e beta · 2026-12-01 · Rear Delt Fly and Pec Fly (same machine)
+- Exercise review part 2 §7 (Serena's OK + HQ, 1 Dec), with an automatic backup first (catalog v2, `EXCAT_V` 2):
+  - **Lever Seated Reverse Fly** + **Reverse pec deck** → **Rear Delt Fly** (the 2-in-1 pec fly / rear delt machine), history combined. Muscles: posterior deltoid primary; rhomboids, trapezius, infraspinatus secondary. The scan's "rounded shoulders" suggestions and help line now point to it.
+  - **Lever Seated Fly** (was Pec Deck Fly) → **Pec Fly**, same machine the other way; muscles unchanged.
+  - The dumbbell **Rear delt fly** → **Dumbbell Rear Delt Fly** (programs, cues and the rear-delt suggestions follow), so the plain name is the machine's.
+- Old names stay as aliases (search, old backups). "Rear delt fly" in lower case no longer turns "Rear Delt Fly" into the dumbbell exercise (an alias whose lower case equals a kept name is exact-case only).
+- Imported Lyfta history is never moved on its own: imported sets named "Rear delt fly" or "Rear Delt Fly" are kept aside and the app asks once whether they were the machine or the dumbbells (or later). Nothing is shown if there are none.
+
 ## 0.91d beta · 2026-12-01 · Fix: assisted exercises' records make sense
 - Assisted exercises (e.g. Assisted Triceps Dip): the records' big numbers are the **real load** (body weight minus assistance), now with the body weight **of that day** (last weigh-in on or before the session, `bwAt()`), so records no longer move with every new weigh-in. The lines under them say what was typed: "50 kg assistance × 5" (FR "d'assistance"), and Estimated performance explains the real load. Same date-based weight in the History 1RM column, charts and volume. Before: big numbers used today's weight and the sub-lines showed the assistance as if it were the load (Max weight 63.5 kg above "50 kg × 5"). (Serena, 1 Dec)
 
