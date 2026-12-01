@@ -2,6 +2,11 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91g beta · 2026-12-01 · Fix: Train body maps (intro and small map)
+- **Installed app, Train intro:** the big body map didn't show, only the small one at the end. Likely cause (since the intro, **0.89p**): the big map is a copy of the card's map, which is hidden during the intro; the copy kept the same clip-path / gradient ids and its `url(#…)` pointed at the hidden original, which Safari doesn't draw. Copies now get their own ids (`svgUniq`, also for the glow copy, 0.89i).
+- **Claude preview, Train:** after visiting another tab and coming back, the small body map stayed empty until you scrolled. Cause (play-on-view, **0.89h**): the map waits on its first frame until the page reports it's in view, and the preview on iPhone only reported after a scroll. Now anything already well on screen plays after ~0.5–1.3 s even if that report never comes. Same for numbers, rings and charts that wait the same way.
+(Serena, 1 Dec; tested in Chrome with the report switched off: before, the map stayed on hold; after, it shows. Safari itself can't be tested here.)
+
 ## 0.91f beta · 2026-12-01 · Backup before the 0.91e renames
 - Before the Rear Delt Fly / Pec Fly renames run on a phone, the app now saves a full automatic backup on that phone (`backup-pre-0.91e`, like the one before 0.85a). 0.91e was live for a few minutes without it.
 

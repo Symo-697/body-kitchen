@@ -1906,7 +1906,9 @@ function rvAfter(){const app=document.getElementById("app");if(!app||!("Intersec
 }
  _rv.io.disconnect();const n={};
  app.querySelectorAll(RV_SEL).forEach(el=>{if((el.parentElement&&el.parentElement.closest(".bmap"))||el.closest(".fghost"))return;const t=rvType(el);n[t]=(n[t]||0)+1;const k=pg+t+n[t];el.dataset.rvk=k;
-  if(_rv.armed.get(k)===false)return;if(!RM())rvHold(el);_rv.io.observe(el)})}
+  if(_rv.armed.get(k)===false)return;if(!RM())rvHold(el);_rv.io.observe(el)});
+ /* 0.91g: if the observer stays silent (Claude preview on iPhone only reported after a scroll), play what is already well on screen */
+ clearTimeout(_rv.fb);const chk=n=>{_rv.fb=setTimeout(()=>{if(rvPage()!==pg)return;const H=innerHeight-bot;app.querySelectorAll("[data-rvk][data-rvh]").forEach(el=>{const k=el.dataset.rvk;if(_rv.armed.get(k)===false||!el.isConnected)return;const r=el.getBoundingClientRect();const vis=Math.min(r.bottom,H)-Math.max(r.top,0);if(r.height&&vis>=Math.min(r.height*.85,H*.6)){_rv.armed.set(k,false);rvGo(el)}});if(n)chk(n-1)},n?450:1300)};chk(1)}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{rvAfter()}catch(e){}return r}}
 /* Recipe names: never cut mid-word; drop whole words until the name fits its two lines, then "…" (0.89g) */
 function recFit(root){(root||document).querySelectorAll(".rcard .rname").forEach(b=>{const full=b.getAttribute("title")||b.textContent;b.textContent=full;b.style.webkitLineClamp="unset";b.style.display="block";const lh=parseFloat(getComputedStyle(b).lineHeight)||20;const max=lh*2+2;
@@ -1957,7 +1959,7 @@ function bmAfter(){document.querySelectorAll("#app .bmap[data-bm]").forEach(m=>{
    soft plum light: it swells and settles. Opacity / filter / fill only; nothing at all with reduced motion. */
 function bmLevelOf(p){const m=/--bm(\d)/.exec(p.getAttribute("fill")||"");return m?+m[1]:0}
 function bmGlow(m,js,o){if(RM()||!m)return;const svg=m.querySelector(":scope>svg");if(!svg)return;o=o||{};m.querySelectorAll(":scope>.bmglow").forEach(x=>x.remove());
- const g=document.createElement("div");g.className="bmglow";g.setAttribute("aria-hidden","true");const c=svg.cloneNode(true);c.removeAttribute("id");
+ const g=document.createElement("div");g.className="bmglow";g.setAttribute("aria-hidden","true");const c=svgUniq(svg.cloneNode(true));c.removeAttribute("id");
  c.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line").forEach(e=>{const j=e.dataset&&e.dataset.j;const lv=j!=null?bmLevelOf(e):0;const on=j!=null&&(js?js.has(j):lv>=2);
   if(on){e.setAttribute("fill","var(--bmglow)");e.setAttribute("opacity",js?1:lv>=3?1:.55);e.removeAttribute("class")}else{e.setAttribute("fill","none")}e.setAttribute("stroke","none")});
  g.appendChild(c);const w=m.getBoundingClientRect().width||80;g.style.filter=`blur(${Math.max(3,Math.round(w*.05))}px)`;m.prepend(g);
@@ -6240,7 +6242,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91f beta";
+const APP_VERSION="0.91g beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6552,12 +6554,16 @@ function trIntroCheck(){try{if(RM()||tab!=="train"||A()||!["plan",undefined,null
  const di=(new Date().getDay()+6)%7;const dk=schedule()[di];if(!dk||dk==="rest"||gymDay!==dk||!S.core.workout[dk])return;if((S.core.sessions||[]).some(x=>x.date===today()&&x.day===dk))return;
  const m=document.querySelector('#daybox .bmap[data-bm="train"]');const svg=m&&m.querySelector(":scope>svg");if(!svg)return;
  P._trIntro=today();save("core");trIntro(m,svg,wTitle(S.core.workout[dk].title||dk))}catch(e){}}
+/* 0.91g: a copied body map gets its own ids (clip paths, gradients) and points its url(#…) / href at them; Safari can't draw a copy whose url(#id) lands in the hidden original (Train intro showed no big map in the installed app) */
+function svgUniq(c){const suf="-"+Math.random().toString(36).slice(2,7);const map={};c.querySelectorAll("[id]").forEach(e=>{map[e.id]=e.id+suf;e.id=e.id+suf});if(!Object.keys(map).length)return c;
+ const fix=v=>v.replace(/url\(#([^)]+)\)/g,(m0,id)=>map[id]?`url(#${map[id]})`:m0).replace(/^#(.+)$/,(m0,id)=>map[id]?"#"+map[id]:m0);
+ [c,...c.querySelectorAll("*")].forEach(e=>{for(const a of [...e.attributes]){if(a.value.includes("url(#")||((a.name==="href"||a.name==="xlink:href")&&a.value[0]==="#"))e.setAttribute(a.name,fix(a.value))}});return c}
 function trIntro(m,svg,title){
  /* the card map counts as played for play-on-view */
  if(m.dataset.rvk&&typeof _rv!=="undefined")_rv.armed.set(m.dataset.rvk,false);m.classList.remove("bmhold");delete m.dataset.rvh;m.style.opacity="";m.style.filter="";
  const ov=document.createElement("div");ov.className="trintro";ov.setAttribute("aria-hidden","true");
  ov.innerHTML=`<div class="trscrim"></div><div class="trhero"><div class="bmap trbig"></div><div class="trname">${esc(title)}</div></div>`;
- const big=ov.querySelector(".trbig");const c=svg.cloneNode(true);c.removeAttribute("id");big.appendChild(c);
+ const big=ov.querySelector(".trbig");const c=svgUniq(svg.cloneNode(true));c.removeAttribute("id");big.appendChild(c);
  document.body.appendChild(ov);m.style.visibility="hidden";
  const scrim=ov.querySelector(".trscrim"),name=ov.querySelector(".trname"),hero=ov.querySelector(".trhero");
  const A1=[scrim.animate([{opacity:0},{opacity:1}],{duration:280,easing:EZ.out,fill:"both"}),big.animate([{opacity:0,transform:"scale(.92)"},{opacity:1,transform:"none"}],{duration:420,easing:EZ.out,fill:"both"}),name.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,delay:180,easing:EZ.out,fill:"both"})];
