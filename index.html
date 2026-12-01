@@ -6240,7 +6240,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91e beta";
+const APP_VERSION="0.91f beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6918,6 +6918,7 @@ function bmFitRect(svg){const r=svg.getBoundingClientRect();const vb=svg.viewBox
 /* 0.91e · rear delt fly / pec fly (review part 2 §7, Serena + HQ 1 Dec). Imported Lyfta sets named "Rear delt fly" / "Rear Delt Fly"
    are never moved on their own (Serena's rule): they're held aside before the rename and she says whether they were the machine or the dumbbells. */
 function rdfHoldImported(){const C=S.core;if(!C||C._exCat==null||C._exCat>=2||C._rdfHeld)return;const L=C.lifts||{};
+ try{if(!C._exPreBk2){const snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),note:"Automatic backup made before 0.91e (Rear Delt Fly / Pec Fly)",core:C,body:S.body,logs:S.logs});idbPut("backup-pre-0.91e",snap).catch(()=>{});C._exPreBk2=today()}}catch(e){console.warn(e)}
  const imp=new Set((C.sessions||[]).filter(x=>x&&x.imported).map(x=>x.id));const isImp=en=>en&&(en.imported||(en.sid&&(imp.has(en.sid)||/^imp/.test(en.sid))));
  const held=[];["Rear delt fly","Rear Delt Fly"].forEach(k=>{if(!L[k])return;const keep=[];L[k].forEach(en=>isImp(en)?held.push(Object.assign({_from:k},en)):keep.push(en));if(keep.length)L[k]=keep;else delete L[k]});
  C._rdfHeld=true;if(held.length)C._rdfHold=held}

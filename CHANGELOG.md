@@ -2,8 +2,11 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91f beta · 2026-12-01 · Backup before the 0.91e renames
+- Before the Rear Delt Fly / Pec Fly renames run on a phone, the app now saves a full automatic backup on that phone (`backup-pre-0.91e`, like the one before 0.85a). 0.91e was live for a few minutes without it.
+
 ## 0.91e beta · 2026-12-01 · Rear Delt Fly and Pec Fly (same machine)
-- Exercise review part 2 §7 (Serena's OK + HQ, 1 Dec), with an automatic backup first (catalog v2, `EXCAT_V` 2):
+- Exercise review part 2 §7 (Serena's OK + HQ, 1 Dec), catalog v2 (`EXCAT_V` 2):
   - **Lever Seated Reverse Fly** + **Reverse pec deck** → **Rear Delt Fly** (the 2-in-1 pec fly / rear delt machine), history combined. Muscles: posterior deltoid primary; rhomboids, trapezius, infraspinatus secondary. The scan's "rounded shoulders" suggestions and help line now point to it.
   - **Lever Seated Fly** (was Pec Deck Fly) → **Pec Fly**, same machine the other way; muscles unchanged.
   - The dumbbell **Rear delt fly** → **Dumbbell Rear Delt Fly** (programs, cues and the rear-delt suggestions follow), so the plain name is the machine's.
