@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91b beta · 2026-12-01 · Fix: two wrong entries in the history
+- One-time correction of two sets Serena checked (1 Dec), nothing else changes:
+  - **Bulgarian split squat, 12 Oct 2026:** left set typed **777 kg** × 10 → **8 kg** (her best was showing 777 kg).
+  - **2 Oct 2026, 68 / 75 / 82 kg × 10:** logged under "Back extension (hyperextension)" but done on the **Lever Back Extension** → moved there. The hyperextension's best is back to 15 kg.
+- Records, max estimates and charts follow automatically (they're computed from the history). Imported history is never touched; the Lever Seated Row 90 kg × 8 (both arms together) and walking lunges stay as logged. Runs once (`dataFix1`, flag `_dataFix1`).
+
 ## 0.91a beta · 2026-12-01 · Fix: end-of-workout cards show everything
 - "Keep it up!" sheet after a workout: on card 2 (Weight lifted / Duration / Total sets + body map) the top ("Weight lifted" and half the number) and the bottom (Front / Back, brand) were cut off. Cause: **0.89u** gave the cards a fixed height sized to the screen and centred the content, cutting what didn't fit. Each card now shrinks its numbers, titles and body map just enough to fit its frame (on any phone, and again if the screen size changes); cards that already fit are unchanged. (Serena's screenshots, 30 Nov and 1 Dec)
 
