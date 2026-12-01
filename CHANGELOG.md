@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91h beta · 2026-12-01 · "Pec deck rear delt fly" merged into Rear Delt Fly
+- "Pec deck rear delt fly" (a big-library duplicate of the same machine, added to her workout by the 14 Nov scan for rounded shoulders) → **Rear Delt Fly**: the workout shows Rear Delt Fly with its scan note, any history under the old name joins the machine's. Catalog v3 (`EXCAT_V` 3); the app saves a full backup on the phone before any catalog change from now on (`backup-pre-catalog-<v>`). (Serena)
+
 ## 0.91g beta · 2026-12-01 · Fix: Train body maps (intro and small map)
 - **Installed app, Train intro:** the big body map didn't show, only the small one at the end. Likely cause (since the intro, **0.89p**): the big map is a copy of the card's map, which is hidden during the intro; the copy kept the same clip-path / gradient ids and its `url(#…)` pointed at the hidden original, which Safari doesn't draw. Copies now get their own ids (`svgUniq`, also for the glow copy, 0.89i).
 - **Claude preview, Train:** after visiting another tab and coming back, the small body map stayed empty until you scrolled. Cause (play-on-view, **0.89h**): the map waits on its first frame until the page reports it's in view, and the preview on iPhone only reported after a scroll. Now anything already well on screen plays after ~0.5–1.3 s even if that report never comes. Same for numbers, rings and charts that wait the same way.
