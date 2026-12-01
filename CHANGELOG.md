@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91c beta · 2026-12-01 · Fix: records use the weight you type; "Photo saved" goes away
+- **Records, max estimates, charts and volume** no longer add the machine weight set in Settings (e.g. Leg Press sled 53 kg, Hip Thrust 20.4 kg): the big number now matches the set shown under it (Leg Press: estimated 1RM 420 → 344 kg for 240 kg × 13, max weight 293 → 240 kg, best set volume 4,095 → 3,300 kg for 220 kg × 15). Session and weekly volumes go down by the same amount on those machines (30 Nov session 20,327 → 17,624 kg). Assisted exercises unchanged (body weight − assistance). Serena's choice: "only the weight I type". Cause: `effW()` added the machine weight on top since the machine-weight setting was added, while the record lines show the typed weight.
+- **"Photo saved"** (and "Photo couldn't be saved", "Backup shared / restored / downloaded / cancelled") stayed under the page title until something else replaced it; they now disappear after ~2 s like the other messages. (Serena's screenshots, 30 Nov and 1 Dec)
+
 ## 0.91b beta · 2026-12-01 · Fix: two wrong entries in the history
 - One-time correction of two sets Serena checked (1 Dec), nothing else changes:
   - **Bulgarian split squat, 12 Oct 2026:** left set typed **777 kg** × 10 → **8 kg** (her best was showing 777 kg).

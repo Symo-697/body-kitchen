@@ -4651,7 +4651,8 @@ const sideTag=x=>isSideSet(x)?x.t+(x.sub?"·"+x.sub:""):(x&&x.t)||"";
 /* assisted machines: the weight entered is the ASSISTANCE; the real load is body weight − assistance */
 const isAssisted=n=>/assist|gravitron/i.test(n)&&!/band/i.test(n)&&exMode(n)==="w";
 function bwNow(){const a=avgWeight(10,0);if(a)return a;const e=(S.body.entries||[]).filter(x=>x.weight).sort((x,y)=>x.date.localeCompare(y.date)).pop();return e?+e.weight:(+S.core.profile.weight||70)}
-const effW=(n,w)=>isAssisted(n)?Math.max(0,bwNow()-(+w||0)):(+w||0)+((+w||0)>0||baseW(n)?baseW(n):0);
+/* 0.91c (Serena, 1 Dec): records, max estimates, charts and volume use the weight she types, without the machine weight from Settings (was added on top, while the record lines showed the typed weight). Assisted exercises still = body weight − assistance. */
+const effW=(n,w)=>isAssisted(n)?Math.max(0,bwNow()-(+w||0)):(+w||0);
 const isMachine=n=>{try{if(isAssisted(n))return false;if(GYM_SET.has(n)&&!/cable|pull-up|chin-up|dips|hanging|ring row|captain|knee raise|treadmill|bike|stair|back extension/i.test(n))return true;const e=eqLabel(n);if(["Leverage machine","Smith machine","Sled machine","T-bar"].includes(e))return true}catch(x){}return/\b(lever|machine|smith|leg press|hack squat|sled|pendulum|belt squat)\b/i.test(n)};
 const baseW=n=>+((S.core.baseW||{})[n])||0;
 function baseSheet(n,after){const cur=(S.core.baseW||{})[n];const nq=esc(JSON.stringify(n));const plates=cur!=null&&+cur>0;
@@ -5106,7 +5107,7 @@ async function livePhoto(inp){const file=inp.files[0];if(!file)return;closeSheet
   if(typeof idbPut==="function"){const data=c.toDataURL("image/jpeg",.8);const pid="w"+uidGen();await idbPut(pid,data);photoCache[pid]=data;A().photo={src:"idb",id:pid}}
   else if(typeof assets!=="undefined"&&assets){const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));const up=await assets.upload(new File([blob],"workout.jpg",{type:"image/jpeg"}));A().photo={src:"blob",id:up.id}}
   else{toast("Photos can't be saved in this view.");return}
-  liveSave();status="Photo saved";render()}catch(e){status="Photo couldn't be saved";paintStatus()}}
+  liveSave();render();flash("Photo saved")}catch(e){flash("Photo couldn't be saved")}}
 function livePhotoSrc(p){if(!p)return null;if(p.src==="idb"){const pc=typeof photoCache!=="undefined"?photoCache:{};return pc[p.id]||null}return"/_blob/"+p.id}
 function workoutText(a,date,dur){const lines=[`🏋️ Workout ${a.day} · ${(S.core.workout[a.day]||{}).title||""}`,`${date?new Date(date+"T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"}):""}${dur?` · ${fmtMin(dur)}`:""}`];
  const st=liveStats();lines.push(`${st.sets} sets · ${r0(st.vol).toLocaleString()} kg volume`,"");
@@ -6162,15 +6163,15 @@ async function exportData(){status="Preparing backup…";paintStatus();
  for(let i=0;i<12;i++){const d=new Date(today()+"T12:00");d.setMonth(d.getMonth()-i);await ensureMonth(monthKey(d.toLocaleDateString("sv-SE")))}
  const data=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),core:S.core,body:S.body,logs:S.logs,photos:photoCache});
  const blob=new Blob([data],{type:"application/json"});const name=`body-kitchen-backup-${today()}.json`;
- try{const f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});status="Backup shared";paintStatus();return}}catch(e){if(e&&e.name==="AbortError"){status="Backup cancelled";paintStatus();return}}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);status="Backup downloaded";paintStatus()}
+ try{const f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});flash("Backup shared");return}}catch(e){if(e&&e.name==="AbortError"){flash("Backup cancelled");return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);flash("Backup downloaded")}
 function importData(inp){const file=inp.files[0];if(!file)return;const rd=new FileReader();
  rd.onload=async ()=>{try{const o=JSON.parse(rd.result);if(o.app!=="serena-body-kitchen"||!o.core)throw 0;
   if(!await ask(`Replace everything with the backup from ${o.exported}?`))return;
   S.core=Object.assign(defaultCore(),o.core);S.body=o.body||{entries:[],photos:[]};S.logs=o.logs||{};try{exIdMigrate("import")}catch(e){console.warn(e)}
   if(o.photos)Object.entries(o.photos).forEach(([id,d])=>{photoCache[id]=d;idbPut(id,d).catch(()=>{})});
   S.body.photos=(S.body.photos||[]).filter(ph=>o.photos&&o.photos[ph.id]);seedRecipes();
-  save("core");save("body");Object.keys(S.logs).forEach(k=>save(k));status="Backup restored";render()}catch(e){toast("That file isn't a backup from this app.")}};
+  save("core");save("body");Object.keys(S.logs).forEach(k=>save(k));render();flash("Backup restored")}catch(e){toast("That file isn't a backup from this app.")}};
  rd.readAsText(file)}
 
 /* ---------- measurements ---------- */
@@ -6234,7 +6235,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91b beta";
+const APP_VERSION="0.91c beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6373,7 +6374,7 @@ function phCompare(a,b){const G=phGroups();if(G.length<2)return;a=a||G[G.length-
  ${Array.from({length:rows},(_,i)=>`<div class="phcmp${hid?" phhide":""}">${[ga[i],gb[i]].map(ph=>ph?`<figure class="phf big"><img src="${esc(phSrc(ph))}" alt=""></figure>`:`<div></div>`).join("")}</div>`).join("")}`)}
 async function uploadPhotos(inp){const fs=[...inp.files];if(!fs.length)return;for(const f of fs){await uploadPhoto({files:[f]})}inp.value=""}
 async function uploadPhoto(inp){const file=inp.files[0];if(!file)return;status="Saving photo…";paintStatus();
- try{const data=await shrink(file);const id="p"+uidGen();await idbPut(id,data);photoCache[id]=data;S.body.photos.push({id,date:today()});save("body");status="Photo saved";render()}catch(e){status="Photo couldn't be saved";paintStatus()}}
+ try{const data=await shrink(file);const id="p"+uidGen();await idbPut(id,data);photoCache[id]=data;S.body.photos.push({id,date:today()});save("body");render();flash("Photo saved")}catch(e){flash("Photo couldn't be saved")}}
 async function delPhoto(id){if(!await ask("Delete this photo?"))return;await idbDel(id);delete photoCache[id];S.body.photos=S.body.photos.filter(p=>p.id!==id);save("body");render()}
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&window._phShow){window._phShow=false;try{render()}catch(_){}}});
