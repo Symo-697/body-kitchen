@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91a beta · 2026-12-01 · Fix: end-of-workout cards show everything
+- "Keep it up!" sheet after a workout: on card 2 (Weight lifted / Duration / Total sets + body map) the top ("Weight lifted" and half the number) and the bottom (Front / Back, brand) were cut off. Cause: **0.89u** gave the cards a fixed height sized to the screen and centred the content, cutting what didn't fit. Each card now shrinks its numbers, titles and body map just enough to fit its frame (on any phone, and again if the screen size changes); cards that already fit are unchanged. (Serena's screenshots, 30 Nov and 1 Dec)
+
 ## 0.90z beta · 2026-11-30 · Fix: small body map stayed hidden after the grow animation
 - Live workout: after tapping the stats box (0.90v), the small body map next to Duration / Volume / Sets could stay invisible. Cause: **0.90v** hid the map's shared, reused picture while it flew; if the page redrew during the flight, a hidden copy was kept. Now only the box around it is hidden during the flight, and a reused map picture is always shown when it's put back. (Serena's screenshot, 30 Nov)
 
