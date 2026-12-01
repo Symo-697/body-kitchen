@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91i beta · 2026-12-02 · Live workout intro; live stats map copies fixed
+- **Live workout intro** (To do 12): when you start a workout, the day's big body map appears in the centre with the workout's name over a blurred page, lights up, then shrinks and lands in the small body map of the Duration / Volume / Sets box (~1.5 s). Once per workout, only right after Start (a workout already running doesn't replay it), a tap skips it, nothing with reduced motion. The stretch welcome waits until it's done. Fits the screen between the notch and the home bar (`dvh`, safe areas). (Serena)
+- **Live stats box → stats sheet (0.90v):** the flying copies of the body map now get their own ids (`svgUniq`, like the Train intro fix in 0.91g). They shared ids with the hidden original, which Safari may not draw: possibly the "something wrong with the live stats body map" Serena saw. Tested in Chrome only.
+
 ## 0.91h beta · 2026-12-01 · "Pec deck rear delt fly" merged into Rear Delt Fly
 - "Pec deck rear delt fly" (a big-library duplicate of the same machine, added to her workout by the 14 Nov scan for rounded shoulders) → **Rear Delt Fly**: the workout shows Rear Delt Fly with its scan note, any history under the old name joins the machine's. Catalog v3 (`EXCAT_V` 3); the app saves a full backup on the phone before any catalog change from now on (`backup-pre-catalog-<v>`). (Serena)
 
