@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91d beta · 2026-12-01 · Fix: assisted exercises' records make sense
+- Assisted exercises (e.g. Assisted Triceps Dip): the records' big numbers are the **real load** (body weight minus assistance), now with the body weight **of that day** (last weigh-in on or before the session, `bwAt()`), so records no longer move with every new weigh-in. The lines under them say what was typed: "50 kg assistance × 5" (FR "d'assistance"), and Estimated performance explains the real load. Same date-based weight in the History 1RM column, charts and volume. Before: big numbers used today's weight and the sub-lines showed the assistance as if it were the load (Max weight 63.5 kg above "50 kg × 5"). (Serena, 1 Dec)
+
 ## 0.91c beta · 2026-12-01 · Fix: records use the weight you type; "Photo saved" goes away
 - **Records, max estimates, charts and volume** no longer add the machine weight set in Settings (e.g. Leg Press sled 53 kg, Hip Thrust 20.4 kg): the big number now matches the set shown under it (Leg Press: estimated 1RM 420 → 344 kg for 240 kg × 13, max weight 293 → 240 kg, best set volume 4,095 → 3,300 kg for 220 kg × 15). Session and weekly volumes go down by the same amount on those machines (30 Nov session 20,327 → 17,624 kg). Assisted exercises unchanged (body weight − assistance). Serena's choice: "only the weight I type". Cause: `effW()` added the machine weight on top since the machine-weight setting was added, while the record lines show the typed weight.
 - **"Photo saved"** (and "Photo couldn't be saved", "Backup shared / restored / downloaded / cancelled") stayed under the page title until something else replaced it; they now disappear after ~2 s like the other messages. (Serena's screenshots, 30 Nov and 1 Dec)
