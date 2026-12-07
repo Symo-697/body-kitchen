@@ -1077,6 +1077,11 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 /* Live workout intro (0.91i): same overlay as the Train intro; the hero never runs under the notch or the home bar */
 .lvintro .trhero{top:calc(env(safe-area-inset-top,0px) + 6vh);top:calc(env(safe-area-inset-top,0px) + 6dvh);bottom:calc(env(safe-area-inset-bottom,0px) + 6vh);bottom:calc(env(safe-area-inset-bottom,0px) + 6dvh)}
 .lvintro .trbig{max-height:58vh;max-height:58dvh}.lvintro .trbig>svg{max-height:58vh;max-height:58dvh}
+/* Train card map = today's workout (0.91k): red main, blue secondary (TGT_P / TGT_S), neutral rest, light and dark */
+:root{--tgtP:oklch(63% .2 24);--tgtS:oklch(66% .15 268);--tgt0:oklch(88% .012 318)}
+[data-theme="dark"]{--tgtP:oklch(66% .19 24);--tgtS:oklch(70% .14 268);--tgt0:oklch(40% .015 318)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tgtP:oklch(66% .19 24);--tgtS:oklch(70% .14 268);--tgt0:oklch(40% .015 318)}}
+.bmtgt.bmhold>svg path[data-j]{fill:var(--tgt0)}
 </style>
 </head>
 <body>
@@ -1949,8 +1954,8 @@ function bmSVG(L,out,lit){const sex=S.core.profile.sex==="f"?"f":"m";const sh=BO
  bmCacheSet(key,svg);return{key,svg}}
 /* 0.90w: drop the oldest pictures one by one (was: clear everything past 24), and rebuild a picture from its key if a page still needs one that was dropped, so a body map can never stay blank */
 function bmCacheSet(key,svg){BM_CACHE.delete(key);BM_CACHE.set(key,svg);while(BM_CACHE.size>24)BM_CACHE.delete(BM_CACHE.keys().next().value)}
-function bmFromKey(key){try{const p=String(key).split("|");const sex=p[0]==="f"?"f":"m";const lvs=p[1]||"";const sh=BODY.shapes[sex];if(!sh||lvs.length!==sh.length)return null;const out=new Set((p[2]||"").split(",").filter(Boolean));const lv=j=>+lvs[j]||0;const isO=j=>out.size&&sh[j].some(k=>out.has(k));
- const svg=BODY.svg[sex].replace(/fill="\{s:(\d+)\}"/g,(_,j)=>`fill="var(--bm${lv(+j)})" data-j="${j}"${isO(+j)?' class="bmo"':""}`).replace(/<title>\{t:\d+\}<\/title>/g,"").replace(/\{t:(\d+)\}/g,"").replace(/ role="img" aria-label="[^"]*"/,' aria-hidden="true"');bmCacheSet(key,svg);return svg}catch(e){return null}}
+function bmFromKey(key){try{const p=String(key).split("|");const sex=p[0]==="f"?"f":"m";const lvs=p[1]||"";const sh=BODY.shapes[sex];if(!sh||lvs.length!==sh.length)return null;const out=new Set((p[2]||"").split(",").filter(Boolean));const lv=j=>+lvs[j]||0;const isO=j=>out.size&&sh[j].some(k=>out.has(k));const T=p[3]==="T";
+ const svg=BODY.svg[sex].replace(/fill="\{s:(\d+)\}"/g,(_,j)=>`fill="${T?BM_TGT[lv(+j)]||BM_TGT[0]:`var(--bm${lv(+j)})`}" data-j="${j}"${isO(+j)?' class="bmo"':""}`).replace(/<title>\{t:\d+\}<\/title>/g,"").replace(/\{t:(\d+)\}/g,"").replace(/ role="img" aria-label="[^"]*"/,' aria-hidden="true"');bmCacheSet(key,svg);return svg}catch(e){return null}}
 /* The page only gets a placeholder; bmAfter() moves in a parsed SVG kept per key, so re-renders don't re-parse ~100 KB. */
 const BM_NODE=new Map();
 function bmHTML(id,names,live){const L=bmGroups(live);const {key}=bmSVG(L,bmOutline(names));return`<div class="bmap" data-bm="${id}" data-k="${esc(key)}" role="img" aria-label="${LL("Body map: muscles trained recently in plum, today's workout outlined","Carte du corps : muscles entraînés récemment en prune, séance du jour entourée")}"></div>`}
@@ -1960,11 +1965,11 @@ function bmAfter(){document.querySelectorAll("#app .bmap[data-bm]").forEach(m=>{
  const up=[];m.querySelectorAll(":scope>svg path[data-j]").forEach(p=>{const j=p.dataset.j;const f=p.getAttribute("fill");now[j]=f;if(prev[j]&&prev[j]!==f&&!RM()&&!m.classList.contains("bmhold")){up.push(p);p.animate([{fill:prev[j]},{fill:`color-mix(in oklch,${f},white 38%)`,offset:.38},{fill:f}],{duration:650,easing:EZ.out})}});if(up.length)bmGlow(m,new Set(up.map(p=>p.dataset.j)),{peak:1,inMs:250,outMs:400});_bmPrev[id]=now})}
 /* Body map light-up (0.89i, Serena: "really light up"). A blurred copy of the lit muscles sits behind the map as a
    soft plum light: it swells and settles. Opacity / filter / fill only; nothing at all with reduced motion. */
-function bmLevelOf(p){const m=/--bm(\d)/.exec(p.getAttribute("fill")||"");return m?+m[1]:0}
+function bmLevelOf(p){const f=p.getAttribute("fill")||"";if(f.includes("--tgtP"))return 4;if(f.includes("--tgtS"))return 2;const m=/--bm(\d)/.exec(f);return m?+m[1]:0}
 function bmGlow(m,js,o){if(RM()||!m)return;const svg=m.querySelector(":scope>svg");if(!svg)return;o=o||{};m.querySelectorAll(":scope>.bmglow").forEach(x=>x.remove());
  const g=document.createElement("div");g.className="bmglow";g.setAttribute("aria-hidden","true");const c=svgUniq(svg.cloneNode(true));c.removeAttribute("id");
  c.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line").forEach(e=>{const j=e.dataset&&e.dataset.j;const lv=j!=null?bmLevelOf(e):0;const on=j!=null&&(js?js.has(j):lv>=2);
-  if(on){e.setAttribute("fill","var(--bmglow)");e.setAttribute("opacity",js?1:lv>=3?1:.55);e.removeAttribute("class")}else{e.setAttribute("fill","none")}e.setAttribute("stroke","none")});
+  if(on){const tf=(e.getAttribute("fill")||"").includes("--tgt")?e.getAttribute("fill"):null;e.setAttribute("fill",tf||"var(--bmglow)");e.setAttribute("opacity",js?1:lv>=3?1:.55);e.removeAttribute("class")}else{e.setAttribute("fill","none")}e.setAttribute("stroke","none")});
  g.appendChild(c);const w=m.getBoundingClientRect().width||80;g.style.filter=`blur(${Math.max(3,Math.round(w*.05))}px)`;m.prepend(g);
  const pk=o.peak!=null?o.peak:.95,rest=o.rest||0,a=o.inMs||380,b=o.outMs||900,d=o.delay||0;
  const an=g.animate([{opacity:0},{opacity:pk,offset:a/(a+b)},{opacity:rest}],{duration:a+b,delay:d,easing:"ease-out",fill:"both"});an.onfinish=()=>{if(!rest)g.remove()}}
@@ -4065,7 +4070,7 @@ function vTrain(){
  const lastS=(S.core.sessions||[]).filter(x=>x.day===gymDay).map(x=>x.date).sort().pop();const lastTxt=lastS?wkAgo(gymDay):"";
  const nSets=day.ex.reduce((a,e)=>a+setsFor(e),0);
  h+=`<div class="box" id="daybox"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><h3 style="margin:0"><span class="dd" style="background:${DAYCOL[gymDay]||"var(--plum)"}">${gymDay}</span> ${esc(day.title)}</h3>${lastTxt?`<div class="muted" style="font-size:.8rem;margin-top:.2rem">${LANG()==="fr"?"Dernière fois":"Last performed"} : ${lastTxt}</div>`:""}</div><button class="iconbtn" aria-label="Workout options" onclick="workoutMenu('${gymDay}')">•••</button></div>
- ${day.ex.length?`<div class="daybm">${bmHTML("train",day.ex.map(e=>e.name),!!A())}<div class="wksum"><div><span>${LANG()==="fr"?"Séries":"Sets"}</span><b>${nSets}</b></div><div><span>${LANG()==="fr"?"Durée":"Duration"}</span><b>${wkTimeTxt(day)}</b></div><div><span>${LANG()==="fr"?"Exercices":"Exercises"}</span><b>${day.ex.length}</b></div></div></div>`:""}
+ ${day.ex.length?`<div class="daybm">${bmTgtHTML("train",day.ex.map(e=>e.name),!!A())}<div class="wksum"><div><span>${LANG()==="fr"?"Séries":"Sets"}</span><b>${nSets}</b></div><div><span>${LANG()==="fr"?"Durée":"Duration"}</span><b>${wkTimeTxt(day)}</b></div><div><span>${LANG()==="fr"?"Exercices":"Exercises"}</span><b>${day.ex.length}</b></div></div></div>`:""}
  ${day.ex.map((ex,i)=>{const n=setsFor(ex);const si=ssInfo(day.ex,i);const m=exMode(ex.name);const reps=isCardio(ex)?esc(ex.reps)+" min":isTimed(m)?esc(ex.reps)+" s":esc(String(ex.reps).replace("-","–"))+" reps";return`<div class="wkro" onclick="showEx(${esc(JSON.stringify(ex.name))},false,${i})" style="${si?`border-left:3px solid ${si.col};padding-left:.6rem`:""}"><span class="exnum">${i+1}</span>${exThumb(ex.name)}<div style="min-width:0"><div class="wkn">${esc(ex.name)}${ex.note?` ${ic("pin")}`:""}</div><div class="muted" style="font-size:.85rem">${n} ${LANG()==="fr"?"séries":"sets"} • ${reps}</div></div></div>`}).join("")}
  ${day.ex.length?"":`<p class="muted" style="text-align:center">${LANG()==="fr"?"Aucun exercice. ••• → Modifier la séance.":"No exercises yet. ••• → Edit workout."}</p>`}
  <div class="row" style="gap:.5rem;flex-wrap:nowrap;margin-top:.6rem"><button class="qpick" style="flex:1;justify-content:center;max-width:none" onclick="strOpen('pre','${gymDay}',0)"><span>🧘🏾‍♀️</span>${LL("Pre","Avant")} · ${strCur(gymDay,"pre").length}</button><button class="qpick" style="flex:1;justify-content:center;max-width:none" onclick="strOpen('post','${gymDay}',0)"><span>🧘🏾‍♀️</span>${LL("Post","Après")} · ${strCur(gymDay,"post").length}</button></div>
@@ -6245,7 +6250,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91j beta";
+const APP_VERSION="0.91k beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7007,6 +7012,17 @@ function lvIntro(m,svg,title){_lvOn=true;
 {const _r=render;render=function(){const r=_r.apply(this,arguments);if(tab==="train"&&trainView==="live")requestAnimationFrame(()=>lvIntroCheck());return r}}
 /* the stretch welcome waits for the intro to finish */
 {const _sw=strWelcome;strWelcome=function(day){if(_lvOn){_lvAfter=()=>_sw(day);return}return _sw.apply(this,arguments)}}
+
+/* ---------- Train card body map = today's workout (0.91k, Serena 7 Dec) ----------
+   Like the end-of-workout summary: main muscles red, secondary blue, the rest neutral (instead of recent fatigue in plum
+   + outline). Same cached-node system as bmHTML (key "sex|digits||T", digit 2 = main, 1 = secondary), so bmNode /
+   bmFromKey / the Train intro / svgUniq copies all work unchanged. Cardio-only days fall back to the recovery map. */
+const BM_TGT=["var(--tgt0)","var(--tgtS)","var(--tgtP)"];
+function bmTgtHTML(id,names,live){const P=new Set(),Sx=new Set();(names||[]).forEach(n=>{if(exMode(n)==="c")return;try{const [mp,ms]=musclesD(n);mp.forEach(k=>P.add(k));ms.forEach(k=>Sx.add(k))}catch(e){}});
+ if(!P.size&&!Sx.size)return bmHTML(id,names,live);
+ const sex=S.core.profile.sex==="f"?"f":"m";const sh=BODY.shapes[sex];const key=sex+"|"+sh.map(ks=>ks.some(k=>P.has(k))?2:ks.some(k=>Sx.has(k))?1:0).join("")+"||T";
+ if(!BM_CACHE.has(key))bmFromKey(key);
+ return`<div class="bmap bmtgt" data-bm="${id}" data-k="${esc(key)}" role="img" aria-label="${LL("Body map of today's workout: main muscles in red, secondary in blue","Carte du corps de la séance du jour : muscles principaux en rouge, secondaires en bleu")}"></div>`}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

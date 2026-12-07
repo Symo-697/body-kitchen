@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91k beta · 2026-12-07 · Train card body map shows today's workout
+- Train, the day card's body map: now shows **the muscles of the day's workout**, like the end-of-workout summary: main muscles red, secondary blue, the rest neutral (light and dark). Before: muscles tired recently in plum with today's muscles outlined. Cardio-only days keep the old recovery map. The Train intro (0.89p) plays the same red / blue map big, lights it up and lands it in the small one (copy through `svgUniq`). The map keeps its size in the card (92 px), nothing cut off. (Serena)
+
 ## 0.91j beta · 2026-12-07 · Fix: rep range tag on program exercises
 - Live workout (list + Focus): exercises that come from her program (e.g. Leg Press 10–12, Lever Hack Squat 6–8, "Rep range, set by set") never showed their peach "… reps" tag; only exercises added outside the program did. Cause: **0.90o** skipped program exercises (`e.plan`) in `lvRangeOf`. Now every exercise on "Rep range, set by set" shows it, next to the name, in both views; pyramid / other methods unchanged. Tested on her data: tags fit the card, no overlap with the handle or ⋯. (Serena's screenshots, 7 Dec)
 
