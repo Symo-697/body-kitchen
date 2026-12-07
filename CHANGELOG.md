@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91m beta · 2026-12-07 · Live workout intro: big map shows the whole workout done
+- Live workout intro: the big body map in the centre now shows **all the workout's muscles completed** (main red, secondary blue, as if every set were done); while it shrinks onto the small map, the small map's empty state (outlines only) fades in over it, so it lands on the empty map that then fills set by set (0.91l). Before (0.91l): the big map was empty too. Light and dark checked, fits the screen. (Serena)
+
 ## 0.91l beta · 2026-12-07 · Live workout body map fills up set by set
 - Live workout, small body map in the Duration / Volume / Sets box: the workout's muscles are **outlined and empty** at the start and **fill up as you do their sets**, toward red (main muscles) or blue (secondary only), in steps of a third, full when all their planned sets are done (warm-ups don't count; a secondary muscle counts half a set). If you skip or swap an exercise, its muscles stay empty, so you see what's left to train. Each step flashes once on the map (none with reduced motion). Before: muscles tired recently in plum, +1 per set. Light and dark checked; the map keeps its 52 px size in the box. The live stats sheet's big map is unchanged. (Serena)
 
