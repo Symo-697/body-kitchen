@@ -3393,9 +3393,15 @@ const IMP=[
 function activeImp(){const o=latestScan();return o?IMP.filter(x=>{try{return x.test(o)}catch(e){return false}}).map(x=>({...x,text:x.why(o),scan:o})):[]}
 function impReasons(name,ex){const out=[];if(ex&&ex.added)out.push({added:true,text:ex.added.why,date:ex.added.date});activeImp().forEach(x=>{if(x.match.test(name)&&!(ex&&ex.added&&ex.added.k===x.k))out.push({cue:!!x.cue,text:x.text})});return out}
 function regionOk(region,t){return t!=="cardio"&&(region==="any"||t===region||t==="full")}
+/* 0.91n: an exercise added for a posture problem is "no longer needed" only when the latest scan no longer shows that problem AND it is clearly better (≥ 10 % under the threshold, or ≥ 3° better for angles). Exercises added by the AI scan analysis (k "ai", free-text reason) are tied to their problem by that text; unknown reasons or missing measurements = keep. Before: every "ai" addition was offered for removal at each new scan, whatever it showed. */
+const IMP_MET={fhp:{v:o=>(o.posture||{}).fhp,thr:3,up:true},rs:{v:o=>{const p=o.posture||{};return p.rsL==null&&p.rsR==null?null:Math.max(p.rsL||0,p.rsR||0)},thr:3,up:true},apt:{v:o=>(o.posture||{}).pelvic,thr:6,up:true},valg:{v:o=>{const p=o.posture||{};const a=[p.legL,p.legR].filter(x=>x);return a.length?Math.min(...a):null},thr:170,up:false},shmob:{v:o=>shMin(o),thr:170,up:false}};
+function impKeyOf(ad){if(!ad)return null;if(ad.k&&ad.k!=="ai")return ad.k;const t=String(ad.why||"").toLowerCase();
+ if(/forward head|head forward|t[eê]te en avant|neck|cou/.test(t))return"fhp";if(/round|shoulder|[ée]paule|kyph/.test(t)&&!/mobil/.test(t))return"rs";if(/pelvi|bassin|lordos|hip flexor/.test(t))return"apt";if(/valg|knee|genou/.test(t))return"valg";if(/mobil/.test(t))return"shmob";return null}
+function impGone(ad){const o=latestScan();if(!o)return false;if(ad.k==="ai"&&ad.scan===o.id)return false;const k=impKeyOf(ad);const I=IMP.find(x=>x.k===k);const M=IMP_MET[k];if(!I||!M)return false;
+ let still=false;try{still=I.test(o)}catch(_){still=false}if(still)return false;const v=M.v(o);if(v==null||isNaN(v))return false;return M.up?v<=M.thr*.9:v>=M.thr+3}
 function impPlan(){const act=activeImp().filter(x=>!x.cue);const week=[...new Set(schedule().filter(x=>x!=="rest"&&S.core.workout[x]))];const adds=[],rem=[];const cnt={};
  week.forEach(k=>cnt[k]=(S.core.workout[k].ex||[]).filter(e=>e.added&&!e.added.swap).length);
- Object.entries(S.core.workout).forEach(([k,w])=>w.ex.forEach((e,i)=>{if(e.added&&!act.some(x=>x.k===e.added.k)&&!(e.added.k==="ai"&&latestScan()&&e.added.scan===latestScan().id))rem.push({k,name:e.name,why:e.added.why,back:e.added.replaced?e.added.replaced.name:null})}));
+ Object.entries(S.core.workout).forEach(([k,w])=>w.ex.forEach((e,i)=>{if(e.added&&impGone(e.added))rem.push({k,name:e.name,why:e.added.why,back:e.added.replaced?e.added.replaced.name:null})}));
  act.forEach(x=>{const has=week.filter(k=>regionOk(x.region,wType(k))&&S.core.workout[k].ex.some(e=>x.match.test(e.name)));let need=Math.max(0,2-has.length);let ci=0;
   const cands=week.filter(k=>regionOk(x.region,wType(k))&&!has.includes(k)).sort((a,b)=>(x.region==="any"?(wType(a)==="lower"?0:1)-(wType(b)==="lower"?0:1):0)||cnt[a]-cnt[b]);
   for(const k of cands){if(!need)break;if(cnt[k]>=2)continue;let pick=null;for(let j=0;j<x.add.length;j++){const c=x.add[(ci+j)%x.add.length];if(!S.core.workout[k].ex.some(e=>e.name===c[0])&&!adds.some(a=>a.k===k&&a.name===c[0])){pick=c;ci=(ci+j+1)%x.add.length;break}}
@@ -6254,7 +6260,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91m beta";
+const APP_VERSION="0.91n beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
