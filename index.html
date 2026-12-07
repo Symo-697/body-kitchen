@@ -4908,7 +4908,7 @@ function ring(val,max,icon){const R=46,C=2*Math.PI*R*.75,f=max?Math.min(1,val/ma
  return`<svg viewBox="0 0 120 110" style="width:110px;display:block;margin:0 auto"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C} ${2*Math.PI*R}" transform="rotate(135 60 60)"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--plum)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${2*Math.PI*R}" transform="rotate(135 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="26">${icon}</text></svg>`}
 function liveStatsSheet(){const L=livePlan();
  const card1=`<div class="statcard"><div class="grid2" style="text-align:center"><div>${ring(L.dvol,L.pvol,"📊")}<b>${r0(L.dvol).toLocaleString()} / ${r0(L.pvol).toLocaleString()}</b><div class="muted">Volume (kg)</div><div class="muted" style="font-size:.7rem">target from last session</div></div><div>${ring(L.dsets,L.psets,"🏋️")}<b>${L.dsets} / ${L.psets}</b><div class="muted">Sets</div></div></div>
-  <div class="stgrow" style="margin-top:.6rem">${bodySVG(null,{p:L.P,s:L.S})}</div><div class="row" style="justify-content:center;gap:1.2rem;margin-top:.4rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_P};width:10px;height:10px"></span>Primary</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_S};width:10px;height:10px"></span>Secondary</span></div></div>`;
+  <div class="stgrow" style="margin-top:.6rem">${bodySVGProg(A())||bodySVG(null,{p:L.P,s:L.S})}</div><div class="row" style="justify-content:center;gap:1.2rem;margin-top:.4rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_P};width:10px;height:10px"></span>Primary</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_S};width:10px;height:10px"></span>Secondary</span>${bmProgHas(A())?`<span class="row" style="gap:.3rem"><span class="ndot" style="background:#B5AFB8;box-shadow:inset 0 0 0 2px #2F2733;width:10px;height:10px"></span>${LL("To do","À faire")}</span>`:""}</div></div>`;
  const card2=`<div class="statcard"><div style="text-align:center"><div class="muted">Sets performed</div><b style="font-size:1.3rem">${L.dsets} of ${L.psets}</b></div><div class="stgrow">${radarSVG(L.tp,L.td)}</div>
   <div class="row" style="justify-content:center;gap:1.2rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:var(--plum);width:10px;height:10px"></span>Completed</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:#9A949C;width:10px;height:10px"></span>Planned</span></div></div>`;
  openSheet(`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Live workout stats</h3><button class="x" style="font-size:1.5rem" aria-label="Close" onclick="closeSheet()">×</button></div>
@@ -6260,7 +6260,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91n beta";
+const APP_VERSION="0.91o beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6999,7 +6999,7 @@ function lvIntroCheck(n){try{const a=A();if(!a||a._intro||tab!=="train"||trainVi
  const m=document.querySelector('#app .livebm .bmap[data-bm="live"]');const svg=m&&m.querySelector(":scope>svg");
  if(!svg){if((n||0)<6)setTimeout(()=>lvIntroCheck((n||0)+1),80);return}
  const r=m.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){a._intro=1;save("core");return}
- a._intro=1;save("core");lvIntro(m,svg,lvIntroTitle(a),bmLiveFullSVG(a))}catch(e){console.warn("lvIntro",e)}}
+ a._intro=1;save("core");lvIntro(m,svg,lvIntroTitle(a),null)}catch(e){console.warn("lvIntro",e)}}
 function lvIntro(m,svg,title,full){_lvOn=true;
  if(m.dataset.rvk&&typeof _rv!=="undefined")_rv.armed.set(m.dataset.rvk,false);m.classList.remove("bmhold");delete m.dataset.rvh;m.style.opacity="";m.style.filter="";
  const ov=document.createElement("div");ov.className="trintro lvintro";ov.setAttribute("aria-hidden","true");
@@ -7048,15 +7048,29 @@ function bmLiveLv(a){const W={},D={},isP={};(a&&a.ex||[]).forEach(e=>{if(exMode(
 function bmLiveHTML(a){const {W,D,isP}=bmLiveLv(a);if(!Object.keys(W).length)return bmHTML("live",(a&&a.ex||[]).map(e=>e.name),true);
  const sex=S.core.profile.sex==="f"?"f":"m";const sh=BODY.shapes[sex];const out=new Set();
  const dg=sh.map(ks=>{let w=0,d=0,p=false;ks.forEach(k=>{if(W[k]){w+=W[k];d+=D[k];if(isP[k])p=true;out.add(k)}});if(!w)return 0;const f=d/w;
-  if(f>=.999)return p?2:1;if(f<=0)return 0;const st=f<.34?0:f<.67?1:2;return p?3+st:6+st});
+  return p?2:1});
  const key=sex+"|"+dg.join("")+"|"+[...out].sort().join(",")+"|T";if(!BM_CACHE.has(key))bmFromKey(key);
- return`<div class="bmap bmtgt bmlive" data-bm="live" data-k="${esc(key)}" role="img" aria-label="${LL("Body map: today's muscles outlined, filling red (main) or blue (secondary) as you do their sets","Carte du corps : muscles du jour entourés, ils se remplissent en rouge (principaux) ou bleu (secondaires) au fil des séries")}"></div>`}
+ return`<div class="bmap bmtgt bmlive" data-bm="live" data-k="${esc(key)}" role="img" aria-label="${LL("Body map of this workout: main muscles in red, secondary in blue","Carte du corps de la séance : muscles principaux en rouge, secondaires en bleu")}"></div>`}
 
 /* 0.91m: the live intro's big map = the whole workout done (every planned muscle full red / blue, same outlines) */
 function bmLiveFullSVG(a){try{const {W,isP}=bmLiveLv(a);if(!Object.keys(W).length)return null;const sex=S.core.profile.sex==="f"?"f":"m";const sh=BODY.shapes[sex];const out=new Set();
  const dg=sh.map(ks=>{let w=0,p=false;ks.forEach(k=>{if(W[k]){w+=W[k];if(isP[k])p=true;out.add(k)}});return w?(p?2:1):0});
  const key=sex+"|"+dg.join("")+"|"+[...out].sort().join(",")+"|T";const str=BM_CACHE.get(key)||bmFromKey(key);if(!str)return null;
  const t=document.createElement("template");t.innerHTML=str;return t.content.firstElementChild}catch(e){return null}}
+
+/* 0.91o (Serena, 7 Dec): the Live workout stats sheet's big body map fills up set by set (the small box map and the
+   live intro show the whole workout). Same counting as bmLiveLv (no warm-ups, secondary = half): a muscle not started
+   is grey with a dark outline, then moves toward red (main) / blue (secondary) with the share of its sets done, full
+   colour when all are done. Same wrapper as bodySVG, so the 0.90v flight still finds `.stgrow>div>svg`. */
+function bmProgHas(a){try{return!!a&&Object.keys(bmLiveLv(a).W).length>0}catch(e){return false}}
+function bmMixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return"#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+function bodySVGProg(a){if(!bmProgHas(a))return"";const {W,D,isP}=bmLiveLv(a);const sex=S.core.profile.sex==="f"?"f":"m";const sh=BODY.shapes[sex];const G="#B5AFB8";
+ const col=j=>{let w=0,d=0,p=false;sh[j].forEach(k=>{if(W[k]){w+=W[k];d+=D[k];if(isP[k])p=true}});if(!w)return G;const f=Math.min(1,d/w),c=p?TGT_P:TGT_S;
+  if(f<=0)return`${G}" stroke="#2F2733" stroke-width="7" stroke-linejoin="round" paint-order="stroke`;return f>=.999?c:bmMixHex(G,c,.3+.6*f)};
+ const tit=j=>esc(sh[j].map(k=>{const n=DMUS[k][0];return W[k]?`${n}: ${r1(D[k])} / ${r1(W[k])} ${LL("sets","séries")}`:n}).join(" · "));
+ const svg=BODY.svg[sex].replace(/\{s:(\d+)\}/g,(_,j)=>col(+j)).replace(/\{t:(\d+)\}/g,(_,j)=>tit(+j));
+ return`<div style="background:#FAF8FB;border-radius:12px;padding:.6rem .4rem .3rem;max-width:460px;margin:0 auto">${svg}
+ <div style="display:flex;justify-content:space-around;font-size:.8rem;color:#6F6475;margin-top:.2rem"><span>Front</span><span>Back</span></div></div>`}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

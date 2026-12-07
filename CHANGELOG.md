@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91o beta · 2026-12-07 · The big map in Live workout stats fills up set by set
+- Serena meant the **big body map in "Live workout stats"** (tap the Duration / Volume / Sets box), not the small one. Now:
+  - **Live workout stats, big map:** starts with the workout's muscles grey with a dark outline, and each one turns red (main) or blue (secondary) as its sets are done, full colour when all its planned sets are done (warm-ups don't count; secondary = half a set). A third legend item "To do" explains the outline. Skipped or swapped exercises leave their muscles grey and outlined, so you see what's left.
+  - **Small map in the box + the live intro:** back to the whole workout (all its muscles red / blue), so the intro's big map lands on the same picture. (0.91l–m had made the small map empty and filling.)
+- Light map box as before; fits the card. (Serena's screenshots, 7 Dec)
+
 ## 0.91n beta · 2026-12-07 · Fix: "No longer needed" after a new scan
 - Improve from your scan: "No longer needed" proposed removing Chin Tuck, Rear Delt Fly, Glute Bridge, Cable Single-Arm Row and Half-Kneeling Hip Flexor Stretch although the same sheet said the 7 Dec scan still shows forward head, a rounded left shoulder (worse, 3 → 6.9 cm) and pelvic tilt. Cause: those five were added on 14 Nov by the AI scan analysis with the reason "ai" + free text ("forward head", "rounded shoulders", "pelvic tilt") instead of a problem key, and `impPlan()` offered every "ai" addition for removal as soon as a newer scan existed, whatever it showed.
 - Now each addition is tied to its problem (AI ones by their reason text: forward head → head, rounded shoulders → shoulders, pelvic tilt → pelvis, knees → valgus, mobility → shoulder mobility) and is offered for removal **only if the latest scan no longer shows the problem and it is clearly better**: at least 10 % under the threshold (head < 2.7 cm, shoulder < 2.7 cm, pelvis < 5.4 cm) or 3° better for angles (legs / arms ≥ 173°). Unknown reason or missing measurement = kept. Tested on her data with a scan like hers: nothing offered (before: those 5). (Serena, 7 Dec)
