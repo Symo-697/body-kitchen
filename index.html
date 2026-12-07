@@ -1082,6 +1082,9 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 [data-theme="dark"]{--tgtP:oklch(66% .19 24);--tgtS:oklch(70% .14 268);--tgt0:oklch(40% .015 318)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tgtP:oklch(66% .19 24);--tgtS:oklch(70% .14 268);--tgt0:oklch(40% .015 318)}}
 .bmtgt.bmhold>svg path[data-j]{fill:var(--tgt0)}
+/* Live map fills set by set (0.91l): ⅓ / ⅔ / almost steps toward red / blue; outlines thinner on the small map */
+:root{--tgtP1:color-mix(in oklch,var(--tgtP) 42%,var(--tgt0));--tgtP2:color-mix(in oklch,var(--tgtP) 64%,var(--tgt0));--tgtP3:color-mix(in oklch,var(--tgtP) 84%,var(--tgt0));--tgtS1:color-mix(in oklch,var(--tgtS) 42%,var(--tgt0));--tgtS2:color-mix(in oklch,var(--tgtS) 64%,var(--tgt0));--tgtS3:color-mix(in oklch,var(--tgtS) 84%,var(--tgt0))}
+.bmlive .bmo{stroke:color-mix(in oklch,var(--ink) 70%,transparent);stroke-width:7}
 </style>
 </head>
 <body>
@@ -1965,7 +1968,7 @@ function bmAfter(){document.querySelectorAll("#app .bmap[data-bm]").forEach(m=>{
  const up=[];m.querySelectorAll(":scope>svg path[data-j]").forEach(p=>{const j=p.dataset.j;const f=p.getAttribute("fill");now[j]=f;if(prev[j]&&prev[j]!==f&&!RM()&&!m.classList.contains("bmhold")){up.push(p);p.animate([{fill:prev[j]},{fill:`color-mix(in oklch,${f},white 38%)`,offset:.38},{fill:f}],{duration:650,easing:EZ.out})}});if(up.length)bmGlow(m,new Set(up.map(p=>p.dataset.j)),{peak:1,inMs:250,outMs:400});_bmPrev[id]=now})}
 /* Body map light-up (0.89i, Serena: "really light up"). A blurred copy of the lit muscles sits behind the map as a
    soft plum light: it swells and settles. Opacity / filter / fill only; nothing at all with reduced motion. */
-function bmLevelOf(p){const f=p.getAttribute("fill")||"";if(f.includes("--tgtP"))return 4;if(f.includes("--tgtS"))return 2;const m=/--bm(\d)/.exec(f);return m?+m[1]:0}
+function bmLevelOf(p){const f=p.getAttribute("fill")||"";const t=/--tgt([PS])(\d?)\)/.exec(f);if(t)return t[1]==="P"?(t[2]?+t[2]:4):(t[2]?1:2);const m=/--bm(\d)/.exec(f);return m?+m[1]:0}
 function bmGlow(m,js,o){if(RM()||!m)return;const svg=m.querySelector(":scope>svg");if(!svg)return;o=o||{};m.querySelectorAll(":scope>.bmglow").forEach(x=>x.remove());
  const g=document.createElement("div");g.className="bmglow";g.setAttribute("aria-hidden","true");const c=svgUniq(svg.cloneNode(true));c.removeAttribute("id");
  c.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line").forEach(e=>{const j=e.dataset&&e.dataset.j;const lv=j!=null?bmLevelOf(e):0;const on=j!=null&&(js?js.has(j):lv>=2);
@@ -4874,7 +4877,7 @@ async function startWorkout(day){if(A()&&!await ask("A workout is already in pro
 function liveStats(){const a=A();let sets=0,vol=0;a.ex.forEach(e=>e.sets.forEach(s=>{if(s.done){sets+=setRuleS(s)[0];if(exMode(e.name)==="w")vol+=setVol(e.name,s)}}));return{sets:Math.round(sets*2)/2,vol}}
 function vLive(){const a=A();if(!a){trainView="plan";return vTrain()}const st=liveStats();const dur=(Date.now()-a.start)/1000;
  let h=`<div class="livehead"><button class="iconbtn" aria-label="Minimise workout" onclick="trainView='plan';render()">${ic("down")}</button><button class="iconbtn" aria-label="Timer" onclick="openTimer()">${ic("clock")}</button>${a.ex.length?`<button class="focustog ${prefs().liveFocus?"on":""}" aria-pressed="${!!prefs().liveFocus}" onclick="focusToggle()">${prefs().liveFocus?LL("☰ List","☰ Liste"):LL("◎ Focus","◎ Focus")}</button>`:""}<span class="grow"></span><button class="iconbtn" aria-label="Workout options" onclick="liveMenu()">•••</button>${(()=>{let t=0,d=0;a.ex.forEach(e=>e.sets.forEach(q=>{t++;if(q.done)d++}));const all=t>0&&d===t;return`<button class="${all?"finok":""}" onclick="finishSheet()">${LL("Finish","Terminer")}</button><div class="liveprog"><i style="width:${t?Math.round(d/t*100):0}%;${all?"background:#3FB950":""}"></i></div>`})()}</div>
- <div class="box livestats" role="button" tabindex="0" style="cursor:pointer" aria-label="${LL("Live workout stats","Stats de la séance en direct")}" onclick="liveStatsSheet()"><div class="livebm"><div class="grid3" style="text-align:center;grid-template-columns:repeat(3,1fr)"><div><div class="muted">Duration</div><b id="livedur" style="color:var(--plum)">${fmtClock(dur)}</b></div><div><div class="muted">Volume</div><b id="livevol">${r0(st.vol).toLocaleString()} kg</b></div><div><div class="muted">Sets</div><b id="livesets">${st.sets}</b></div></div>${bmHTML("live",a.ex.map(e=>e.name),true)}</div>
+ <div class="box livestats" role="button" tabindex="0" style="cursor:pointer" aria-label="${LL("Live workout stats","Stats de la séance en direct")}" onclick="liveStatsSheet()"><div class="livebm"><div class="grid3" style="text-align:center;grid-template-columns:repeat(3,1fr)"><div><div class="muted">Duration</div><b id="livedur" style="color:var(--plum)">${fmtClock(dur)}</b></div><div><div class="muted">Volume</div><b id="livevol">${r0(st.vol).toLocaleString()} kg</b></div><div><div class="muted">Sets</div><b id="livesets">${st.sets}</b></div></div>${bmLiveHTML(a)}</div>
  <div class="muted livehint" style="text-align:center;margin-top:.4rem;font-size:.85rem">${a.day==="CARDIO"?"Cardio session":a.day==="FREE"?"Free workout":`Day ${esc(a.day)} · ${esc(wTitle((S.core.workout[a.day]||{}).title||""))}`}</div></div>`;
  if(a.notes)h+=`<div class="note livenote lvwnote" style="white-space:pre-wrap">${ic("pen")}<span>${esc(a.notes)}</span></div>`;
  const ps=livePhotoSrc(a.photo);if(ps&&!(prefs().liveFocus&&a.ex.length))h+=`<img src="${esc(ps)}" alt="Workout photo" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:.8rem">`;
@@ -6250,7 +6253,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91k beta";
+const APP_VERSION="0.91l beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7017,12 +7020,27 @@ function lvIntro(m,svg,title){_lvOn=true;
    Like the end-of-workout summary: main muscles red, secondary blue, the rest neutral (instead of recent fatigue in plum
    + outline). Same cached-node system as bmHTML (key "sex|digits||T", digit 2 = main, 1 = secondary), so bmNode /
    bmFromKey / the Train intro / svgUniq copies all work unchanged. Cardio-only days fall back to the recovery map. */
-const BM_TGT=["var(--tgt0)","var(--tgtS)","var(--tgtP)"];
+const BM_TGT=["var(--tgt0)","var(--tgtS)","var(--tgtP)","var(--tgtP1)","var(--tgtP2)","var(--tgtP3)","var(--tgtS1)","var(--tgtS2)","var(--tgtS3)"];
 function bmTgtHTML(id,names,live){const P=new Set(),Sx=new Set();(names||[]).forEach(n=>{if(exMode(n)==="c")return;try{const [mp,ms]=musclesD(n);mp.forEach(k=>P.add(k));ms.forEach(k=>Sx.add(k))}catch(e){}});
  if(!P.size&&!Sx.size)return bmHTML(id,names,live);
  const sex=S.core.profile.sex==="f"?"f":"m";const sh=BODY.shapes[sex];const key=sex+"|"+sh.map(ks=>ks.some(k=>P.has(k))?2:ks.some(k=>Sx.has(k))?1:0).join("")+"||T";
  if(!BM_CACHE.has(key))bmFromKey(key);
  return`<div class="bmap bmtgt" data-bm="${id}" data-k="${esc(key)}" role="img" aria-label="${LL("Body map of today's workout: main muscles in red, secondary in blue","Carte du corps de la séance du jour : muscles principaux en rouge, secondaires en bleu")}"></div>`}
+
+/* ---------- Live workout body map fills up set by set (0.91l, Serena 7 Dec) ----------
+   Each muscle of the workout is outlined; it fills toward red (main) or blue (secondary only) in steps of ⅓ as its
+   planned sets are done (warm-ups don't count; a secondary muscle counts half a set, like wkMuscles). Skipped or
+   swapped exercises leave their muscles outlined and empty, so what's still to train shows. Same "||T" key system as
+   0.91k (digits: 0 none, 2 / 3 4 5 main full / ⅓ ⅔ almost, 1 / 6 7 8 secondary), bmAfter flashes a muscle when it steps up. */
+function bmLiveLv(a){const W={},D={},isP={};(a&&a.ex||[]).forEach(e=>{if(exMode(e.name)==="c")return;let mp=[],ms=[];try{[mp,ms]=musclesD(e.name)}catch(x){return}
+  const sets=e.sets.filter(q=>q.t!=="W"),n=sets.length,d=sets.filter(q=>q.done).length;if(!n)return;
+  mp.forEach(k=>{W[k]=(W[k]||0)+n;D[k]=(D[k]||0)+d;isP[k]=1});ms.forEach(k=>{W[k]=(W[k]||0)+n*.5;D[k]=(D[k]||0)+d*.5})});return{W,D,isP}}
+function bmLiveHTML(a){const {W,D,isP}=bmLiveLv(a);if(!Object.keys(W).length)return bmHTML("live",(a&&a.ex||[]).map(e=>e.name),true);
+ const sex=S.core.profile.sex==="f"?"f":"m";const sh=BODY.shapes[sex];const out=new Set();
+ const dg=sh.map(ks=>{let w=0,d=0,p=false;ks.forEach(k=>{if(W[k]){w+=W[k];d+=D[k];if(isP[k])p=true;out.add(k)}});if(!w)return 0;const f=d/w;
+  if(f>=.999)return p?2:1;if(f<=0)return 0;const st=f<.34?0:f<.67?1:2;return p?3+st:6+st});
+ const key=sex+"|"+dg.join("")+"|"+[...out].sort().join(",")+"|T";if(!BM_CACHE.has(key))bmFromKey(key);
+ return`<div class="bmap bmtgt bmlive" data-bm="live" data-k="${esc(key)}" role="img" aria-label="${LL("Body map: today's muscles outlined, filling red (main) or blue (secondary) as you do their sets","Carte du corps : muscles du jour entourés, ils se remplissent en rouge (principaux) ou bleu (secondaires) au fil des séries")}"></div>`}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
