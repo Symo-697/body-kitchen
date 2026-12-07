@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91j beta · 2026-12-07 · Fix: rep range tag on program exercises
+- Live workout (list + Focus): exercises that come from her program (e.g. Leg Press 10–12, Lever Hack Squat 6–8, "Rep range, set by set") never showed their peach "… reps" tag; only exercises added outside the program did. Cause: **0.90o** skipped program exercises (`e.plan`) in `lvRangeOf`. Now every exercise on "Rep range, set by set" shows it, next to the name, in both views; pyramid / other methods unchanged. Tested on her data: tags fit the card, no overlap with the handle or ⋯. (Serena's screenshots, 7 Dec)
+
 ## 0.91i beta · 2026-12-02 · Live workout intro; live stats map copies fixed
 - **Live workout intro** (To do 12): when you start a workout, the day's big body map appears in the centre with the workout's name over a blurred page, lights up, then shrinks and lands in the small body map of the Duration / Volume / Sets box (~1.5 s). Once per workout, only right after Start (a workout already running doesn't replay it), a tap skips it, nothing with reduced motion. The stretch welcome waits until it's done. Fits the screen between the notch and the home bar (`dvh`, safe areas). (Serena)
 - **Live stats box → stats sheet (0.90v):** the flying copies of the body map now get their own ids (`svgUniq`, like the Train intro fix in 0.91g). They shared ids with the hidden original, which Safari may not draw: possibly the "something wrong with the live stats body map" Serena saw. Tested in Chrome only.
