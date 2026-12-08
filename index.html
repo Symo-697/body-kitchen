@@ -5123,6 +5123,12 @@ function startTicker(){if(liveTimer)return;liveTimer=setInterval(()=>{const a=A(
 function openSheet(html){closeSheet();const ov=document.createElement("div");ov.className="modal";ov.id="sheetmodal";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.onclick=e=>{if(e.target===ov)closeSheet()};ov.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(ov)}
 function closeSheet(){const m=document.getElementById("sheetmodal");if(m)m.remove()}
 (()=>{const vv=window.visualViewport;if(!vv)return;const f=()=>{const st=document.documentElement.style;st.setProperty("--vvh",vv.height+"px");st.setProperty("--vvt",vv.offsetTop+"px")};vv.addEventListener("resize",f);vv.addEventListener("scroll",f);f()})();
+/* 0.91p: iPhone (installed app) sometimes leaves the bottom tab bar and the rest timer floating where the keyboard's top was after the keyboard closes. When typing ends (focus leaves a field and no other field takes it) or the visible area grows back, nudge the scroll by 1 px and repaint the fixed bars so Safari puts them back at the bottom. */
+(()=>{const isField=el=>el&&(el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT"||el.isContentEditable);
+ const fix=()=>{if(isField(document.activeElement))return;try{const x=scrollX,y=scrollY;scrollTo(x,y+1);scrollTo(x,y);document.querySelectorAll("nav.tabs,.livebar").forEach(n=>{n.style.transform="translateZ(0)";void n.offsetHeight;n.style.transform=""})}catch(e){}};
+ const later=()=>{setTimeout(fix,80);setTimeout(fix,400)};
+ document.addEventListener("focusout",e=>{if(isField(e.target))later()},true);
+ const vv=window.visualViewport;if(vv){let last=vv.height;vv.addEventListener("resize",()=>{if(vv.height>last+80)later();last=vv.height})}})();
 const sheetBtn=(icon,label,on,red)=>`<button class="sheetbtn" onclick="${on}" style="${red?"color:var(--danger)":""}"><span class="sheeticon">${icon}</span>${label}</button>`;
 function liveMenu(){openSheet(`<label class="sheetbtn" style="cursor:pointer"><span class="sheeticon">📷</span>Add photo<input type="file" accept="image/*" style="display:none" onchange="livePhoto(this)"></label>
  ${sheetBtn("✎","Add private notes","notesSheet()")}${sheetBtn("↗","Share workout","shareWorkout()")}${sheetBtn("🗑","Discard workout","discardWorkout()",true)}`)}
@@ -6260,7 +6266,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91o beta";
+const APP_VERSION="0.91p beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},

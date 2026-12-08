@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91p beta · 2026-12-08 · Fix: bottom bar stuck in the middle after typing
+- iPhone (installed app): after typing (e.g. a note or a set) and closing the keyboard, the bottom tab bar and the rest timer could stay where the top of the keyboard was, in the middle of the screen, with the page visible under them. Cause: a known Safari behaviour with fixed bars and the keyboard; the app never corrected it (since the tab bar exists). Now, when typing ends (no field focused) or the visible area grows back, the page is nudged by 1 px and the fixed bars are repainted, so Safari puts them back at the bottom. Can't be tested on Safari here; checked in Chrome that nothing moves and no errors. (Serena's screenshot, 8 Dec)
+
 ## 0.91o beta · 2026-12-07 · The big map in Live workout stats fills up set by set
 - Serena meant the **big body map in "Live workout stats"** (tap the Duration / Volume / Sets box), not the small one. Now:
   - **Live workout stats, big map:** starts with the workout's muscles grey with a dark outline, and each one turns red (main) or blue (secondary) as its sets are done, full colour when all its planned sets are done (warm-ups don't count; secondary = half a set). A third legend item "To do" explains the outline. Skipped or swapped exercises leave their muscles grey and outlined, so you see what's left.
