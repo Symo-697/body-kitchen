@@ -1086,6 +1086,33 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 :root{--tgtP1:color-mix(in oklch,var(--tgtP) 42%,var(--tgt0));--tgtP2:color-mix(in oklch,var(--tgtP) 64%,var(--tgt0));--tgtP3:color-mix(in oklch,var(--tgtP) 84%,var(--tgt0));--tgtS1:color-mix(in oklch,var(--tgtS) 42%,var(--tgt0));--tgtS2:color-mix(in oklch,var(--tgtS) 64%,var(--tgt0));--tgtS3:color-mix(in oklch,var(--tgtS) 84%,var(--tgt0))}
 .bmlive .bmo{stroke:color-mix(in oklch,var(--ink) 70%,transparent);stroke-width:7}
 .lvintro .trbig>svg.lvempty{position:absolute;inset:0;opacity:0}
+/* Focus fits one screen (0.91r): steps added by fFit() only when the card would scroll.
+   fc1 tighter gaps · fc2 no page title, one-line rest label · fc3 smaller inputs / buttons, no "sets done" line · fc4 Rest link beside Complete set */
+body.focusfix.fc1 .fview .fcard:not(.fstr){padding:.75rem .85rem}
+body.focusfix.fc1 .fsets{margin:.4rem 0 .5rem}
+body.focusfix.fc1 .fset{padding:.6rem .7rem}
+body.focusfix.fc1 .fflds.lab{margin-top:.4rem}
+body.focusfix.fc1 .fflds input{min-height:3.1rem;font-size:1.7rem}
+body.focusfix.fc1 .fdone{min-height:3rem;margin-top:.55rem}
+body.focusfix.fc1 .fset .linkbtn{margin-top:.35rem!important}
+body.focusfix.fc1 .swmini{padding:.1rem .2rem .35rem}
+body.focusfix.fc1 .focusnav{margin-bottom:.35rem}
+body.focusfix.fc2 #app header.top{display:none}
+body.focusfix.fc2 .restbox{padding:.35rem .6rem}
+body.focusfix.fc2 .restbox .row>div[style*="text-align:center"]{min-width:0;flex:1}
+body.focusfix.fc2 .restbox .row>div[style*="text-align:center"]>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.focusfix.fc2 .livestats{padding:.3rem .7rem;margin-bottom:.35rem}
+body.focusfix.fc3 .fview .fcard:not(.fstr)>div.muted{display:none}
+body.focusfix.fc3 .fcard .fname{font-size:1.08rem}
+body.focusfix.fc3 .fflds input{min-height:2.75rem;font-size:1.45rem}
+body.focusfix.fc3 .fdone{min-height:2.75rem;font-size:1rem}
+body.focusfix.fc3 .livebm>.bmap{width:44px}
+body.focusfix.fc3 .fsets{margin:.3rem 0 .4rem}
+body.focusfix.fc3 .fflds.lab{margin-top:.3rem}
+body.focusfix.fc4 .fset{display:grid;grid-template-columns:1fr auto;column-gap:.6rem;align-items:center}
+body.focusfix.fc4 .fset>*{grid-column:1/-1}
+body.focusfix.fc4 .fset>.fdone{grid-column:1;margin-top:.45rem}
+body.focusfix.fc4 .fset>.linkbtn{grid-column:2;margin:.45rem 0 0!important;white-space:nowrap;min-height:2.75rem;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -6266,7 +6293,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91q beta";
+const APP_VERSION="0.91r beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7077,6 +7104,31 @@ function bodySVGProg(a){if(!bmProgHas(a))return"";const {W,D,isP}=bmLiveLv(a);co
  const svg=BODY.svg[sex].replace(/\{s:(\d+)\}/g,(_,j)=>col(+j)).replace(/\{t:(\d+)\}/g,(_,j)=>tit(+j));
  return`<div style="background:#FAF8FB;border-radius:12px;padding:.6rem .4rem .3rem;max-width:460px;margin:0 auto">${svg}
  <div style="display:flex;justify-content:space-around;font-size:.8rem;color:#6F6475;margin-top:.2rem"><span>Front</span><span>Back</span></div></div>`}
+
+/* ---------- Focus fits one screen (0.91r, Serena 8 Dec) ----------
+   After each render in Focus, if the exercise card scrolls inside .fview, tighten the layout step by step (body.fc1 →
+   fc2 → fc3 → fc4) until it fits: tighter gaps; then the page title "Train" goes and the rest label stays on one line;
+   then smaller inputs and buttons (taps stay ≥ 44 px) and the "x / y sets done" line goes (the set circles show it);
+   last, the "Rest 3:00" link sits next to Complete set. Still too tall (tiny phones): the card scrolls as before.
+   Not while typing (keyboard open) so nothing jumps; refits on resize. Stretch cards are left as they are. */
+const FC_STEPS=["fc1","fc2","fc3","fc4"];
+function fFit(){const b=document.body;if(!b.classList.contains("focusfix")){FC_STEPS.forEach(c=>b.classList.remove(c));return}
+ const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("#app .fview input"))return;
+ const v=document.querySelector("#app .fview");if(!v||v.querySelector(".fstr")){FC_STEPS.forEach(c=>b.classList.remove(c));return}
+ FC_STEPS.forEach(c=>b.classList.remove(c));const over=()=>v.scrollHeight>v.clientHeight+1;
+ for(const c of FC_STEPS){if(!over())break;b.classList.add(c)}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);if(document.body.classList.contains("focusfix")||document.body.classList.contains("fc1"))requestAnimationFrame(fFit);return r}}
+addEventListener("resize",()=>requestAnimationFrame(fFit));
+
+/* ---------- Focus opens on the last exercise logged (0.91r, Serena 8 Dec) ----------
+   Every set ticked (list or Focus) stores its exercise on the workout (a.lastN name, a.lastI index). Turning Focus on
+   goes to that exercise's group; if the group is now finished, to the next unfinished one after it (like focusDone). */
+{const _t=toggleSetDone;toggleSetDone=function(i,k){const a0=A();const was=a0&&a0.ex[i]&&a0.ex[i].sets[k]&&a0.ex[i].sets[k].done;const r=_t.apply(this,arguments);
+ try{const a=A();if(a&&!was&&a.ex[i]&&a.ex[i].sets[k]&&a.ex[i].sets[k].done){a.lastI=i;a.lastN=a.ex[i].name;liveSave()}}catch(e){}return r}}
+function focusToLast(a){if(!a||a.lastN==null)return;let i=a.ex[a.lastI]&&a.ex[a.lastI].name===a.lastN?a.lastI:a.ex.findIndex(e=>e.name===a.lastN);if(i<0)return;
+ const G=focusGroups(a);let g=G.findIndex(gr=>gr.includes(i));if(g<0)return;if(grpDone(a,G[g])){const nx=G.findIndex((x,j)=>j>g&&!grpDone(a,x));if(nx>=0)g=nx}
+ a.fs=null;a.fg=g;a.ex.forEach(e=>{delete e.fk});liveSave()}
+{const _f=focusToggle;focusToggle=function(){const on=!prefs().liveFocus;if(on)try{focusToLast(A())}catch(e){}return _f.apply(this,arguments)}}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

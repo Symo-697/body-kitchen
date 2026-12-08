@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91r beta · 2026-12-08 · Focus fits one screen; opens on the last exercise you logged
+- **Focus fits the screen:** when the exercise card would need scrolling, the app tightens it step by step until everything shows down to "Rest 3:00": smaller gaps; then the "Train" page title goes and the rest timer's label stays on one line; then smaller inputs and buttons (taps still ≥ 44 px) and the "x / 3 sets done" line goes (the set circles already show it); last, the Rest link moves next to Complete set. Nothing changes when it already fits. Checked with the rest timer on: fits on 390 × 844, 396 × 859 and 375 × 812 (light and dark); on a very small phone (375 × 667) the card still scrolls a little. Stretch cards unchanged. (Serena's screenshots)
+- **Focus opens on the last exercise logged:** every set you tick (list or Focus) remembers its exercise; switching to Focus goes to that exercise, or to the next unfinished one if you just finished it. (Serena)
+
 ## 0.91q beta · 2026-12-08 · Exercise page: no colour legend above the body map
 - Exercise page, About tab: removed the "● Primary ● Secondary" legend above the body map, since "Primary muscles" and "Secondary muscles" are listed just below with the same red / blue dots. The Female / Male switch stays on the right. Checked light and dark, 390 and 320 px wide, nothing cut off. (Serena)
 
