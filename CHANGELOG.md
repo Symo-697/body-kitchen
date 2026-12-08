@@ -2,8 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
-## 0.92a beta — 8 Dec 2026
-Triceps catalog review applied (To do 6: review-apply-2 sections 0–6, 8, 9).
+## 0.92b beta · 2026-12-08 · Leg press by foot position
+- Five leg press exercises, each with its muscles, area, machines (Leg press pin-stack + Linear Leg Press 45°) and a note: **Leg Press** (feet in the middle, quads + glutes), **Low-Foot Leg Press** (quads), **High-Foot Leg Press** (glutes), **Wide-Stance Leg Press** (glutes + adductors), **Leg Press Calf Raise** (calves). All marked at your gym. (Serena, `claude/bk-review-apply-3.md`)
+- Big-library duplicates merged: Mid-Feet Leg Press → Leg Press; Low-Feet Leg Press → Low-Foot Leg Press; Leg press, feet high → High-Foot Leg Press (her 1 Oct sets, 108 kg × 20, follow); Leg Press Toe Press, Calf Press Using Leg Press Machine, Calf Press Leg Press → Leg Press Calf Raise.
+- Her logged "Leg Press" history and program day L stay on Leg Press. Catalog v5: automatic backup first ("backup-pre-catalog-5"); imported Lyfta entries whose name would change are held and the app asks (none in her data). The exercise page's "target" now follows the reviewed main muscle.
+
+## 0.92a beta · 2026-12-08 · Triceps review (catalog v4, To do 6: review-apply-2 §0–6, 8, 9)
 - Exercise catalog v4: 176 old names now point to the reviewed names (Lyfta, sections 1, 2, 8, 9), and the 70 reviewed Triceps exercises get their machines, handles, gear, primary and secondary muscles, family and equipment.
 - Triceps heads (long, lateral, medial) count as triceps on the body maps.
 - Gym gear: "Triceps press (dip)" and "Dip belt" added, "Iso-Lateral Seated Dip" removed.
