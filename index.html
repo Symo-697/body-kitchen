@@ -4973,7 +4973,7 @@ function focusCardHTML(a,i){const e=a.ex[i];const md=exMode(e.name);const f=live
  const work=e.sets.filter(x=>setCls(x)!=="W").length,wd=e.sets.filter(x=>setCls(x)!=="W"&&x.done).length;
  let h=`<div class="box fcard">${lvTagHTML(a,i)}<div class="row fhead" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div class="fhtt"><button class="exname fname" onclick="showEx(${esc(JSON.stringify(e.name))})">${esc(e.name)}</button>${(()=>{const rg=lvRangeOf(a,e);return rg?lvRangeHTML(rg):""})()}</div><button class="iconbtn" aria-label="${LL("Exercise options","Options de l'exercice")}" onclick="exMenu(${i})">•••</button></div>
  <div class="muted" style="font-size:.85rem">${wd} / ${work} ${LL("sets done","séries faites")}</div>
- <div class="fsets" role="group" aria-label="${LL("Sets","Séries")}">${e.sets.map((x,q)=>`<button class="${x.done?"done":""} ${q===k?"cur":""}" aria-label="${LL("Set","Série")} ${focusSetLab(e,q)}${x.done?" ✓":""}" aria-label="${LL("Set","Série")} ${q+1}: ${LL("set type","type de série")}" onclick="focusTap(${i},${q})">${x.done?"✓":focusSetLab(e,q)}</button>`).join("")}<button class="add" aria-label="${LL("Add set","Ajouter une série")}" onclick="addLiveSet(${i})">＋</button></div>`;
+ <div class="fsets" role="group" aria-label="${LL("Sets","Séries")}">${e.sets.map((x,q)=>`<button class="${x.done?"done":""} ${q===k?"cur":""}" aria-label="${LL("Set","Série")} ${focusSetLab(e,q)}${x.done?" ✓":""}" aria-label="${LL("Set","Série")} ${q+1}: ${LL("set type","type de série")}" onpointerdown="lpDown(event,()=>focusTypeLP(${i},${q}))" onpointermove="lpMove(event)" onpointerup="lpUp()" onpointercancel="lpUp()" oncontextmenu="event.preventDefault()" onclick="lpClick(()=>focusPick(${i},${q}))">${x.done?"✓":focusSetLab(e,q)}</button>`).join("")}<button class="add" aria-label="${LL("Add set","Ajouter une série")}" onclick="addLiveSet(${i})">＋</button></div>`;
  if(md==="c"){const el=cdElapsed(e);h+=`<div class="row" style="align-items:center;gap:.6rem;margin:.2rem 0 .6rem"><span class="bignum cdtime" data-i="${i}">${fmtClock(el/1000)}</span><span class="grow"></span>${e.cStart?`<button class="ghost small" onclick="cdPause(${i})">❚❚</button>`:`<button class="small" onclick="cdStart(${i})">▶ ${el?LL("Resume","Reprendre"):LL("Start","Démarrer")}</button>`}${el?`<button class="ghost small" onclick="cdStop(${i})">■</button>`:""}</div>`}
  if(!s){h+=`<div class="fset fall"><b>✓ ${LL("All sets done","Toutes les séries faites")}</b><button class="ghost small" style="margin-top:.5rem" onclick="addLiveSet(${i})">＋ ${LL("Add set","Ajouter une série")}</button></div></div>`;return h}
  const p=prevSetAt(e.name,e,k);let tg="";if(!e.plan&&md!=="c"){try{const t=nextTarget(liveDef(e),a.day);if(t.range)tg={range:t};else if(t.text)tg=t.text}catch(_){}}
@@ -6294,7 +6294,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91s beta";
+const APP_VERSION="0.91t beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7138,6 +7138,10 @@ function focusToLast(a){if(!a||a.lastN==null)return;let i=a.ex[a.lastI]&&a.ex[a.
 function fUnscroll(){const app=document.getElementById("app");if(!app||!document.body.classList.contains("focusfix"))return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("input,textarea,select"))return;if(app.scrollTop)app.scrollTop=0;if(scrollY>2)scrollTo(0,0)}
 document.getElementById("app")&&document.getElementById("app").addEventListener("scroll",()=>requestAnimationFrame(fUnscroll),{passive:true});
 document.addEventListener("focusout",()=>setTimeout(fUnscroll,350),true);
+
+/* 0.91t (Serena): in Focus a short tap on a set circle only selects the set; a long press (~0.45 s) opens the set type
+   (like before 0.86f's tap-to-open). The selection follows the long-pressed set too. */
+function focusTypeLP(i,k){const a=A();if(!a||!a.ex[i])return;a.ex[i].fk=k;liveSave();render();setTypeSheet(i,k)}
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

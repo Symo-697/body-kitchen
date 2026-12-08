@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.91t beta · 2026-12-08 · Focus: long press to change a set's type
+- Focus, set circles (1, 2, 3…): a short tap only selects the set again; **holding it (~0.5 s)** opens the set type (warm-up, left / right, drop set…). The type sheet no longer opens on every tap. (Serena)
+
 ## 0.91s beta · 2026-12-08 · Focus in the Claude preview: page no longer scrolls under the toolbar
 - In the Claude app preview, the Focus screen could end up scrolled: a big gap under "Train", the toolbar (List / Finish) stuck lower down and covering the top of the Duration / Volume / Sets box (Serena's screenshot; the installed app was fine). Focus is one fixed screen, so the page now goes back to the top whenever it scrolls (not while typing; after the keyboard closes instead), and the toolbar is no longer "sticky" in Focus. Reproduced with a forced scroll in Chrome; the exact Claude preview can't be run here.
 
