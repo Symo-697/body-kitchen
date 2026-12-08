@@ -1113,6 +1113,7 @@ body.focusfix.fc4 .fset{display:grid;grid-template-columns:1fr auto;column-gap:.
 body.focusfix.fc4 .fset>*{grid-column:1/-1}
 body.focusfix.fc4 .fset>.fdone{grid-column:1;margin-top:.45rem}
 body.focusfix.fc4 .fset>.linkbtn{grid-column:2;margin:.45rem 0 0!important;white-space:nowrap;min-height:2.75rem;display:flex;align-items:center}
+body.focusfix .livehead{position:relative;top:auto}
 </style>
 </head>
 <body>
@@ -6293,7 +6294,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91r beta";
+const APP_VERSION="0.91s beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7115,6 +7116,7 @@ const FC_STEPS=["fc1","fc2","fc3","fc4"];
 function fFit(){const b=document.body;if(!b.classList.contains("focusfix")){FC_STEPS.forEach(c=>b.classList.remove(c));return}
  const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("#app .fview input"))return;
  const v=document.querySelector("#app .fview");if(!v||v.querySelector(".fstr")){FC_STEPS.forEach(c=>b.classList.remove(c));return}
+ const app=document.getElementById("app");if(app&&app.scrollTop)app.scrollTop=0;
  FC_STEPS.forEach(c=>b.classList.remove(c));const over=()=>v.scrollHeight>v.clientHeight+1;
  for(const c of FC_STEPS){if(!over())break;b.classList.add(c)}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);if(document.body.classList.contains("focusfix")||document.body.classList.contains("fc1"))requestAnimationFrame(fFit);return r}}
@@ -7129,6 +7131,13 @@ function focusToLast(a){if(!a||a.lastN==null)return;let i=a.ex[a.lastI]&&a.ex[a.
  const G=focusGroups(a);let g=G.findIndex(gr=>gr.includes(i));if(g<0)return;if(grpDone(a,G[g])){const nx=G.findIndex((x,j)=>j>g&&!grpDone(a,x));if(nx>=0)g=nx}
  a.fs=null;a.fg=g;a.ex.forEach(e=>{delete e.fk});liveSave()}
 {const _f=focusToggle;focusToggle=function(){const on=!prefs().liveFocus;if(on)try{focusToLast(A())}catch(e){}return _f.apply(this,arguments)}}
+
+/* 0.91s: in the Claude preview the Focus page itself could end up scrolled (the sticky toolbar then covered the stats box,
+   with a gap under the title). Focus is one fixed screen: #app is put back to the top whenever it scrolls, except while
+   typing (the keyboard may need it) — then on focusout. The toolbar isn't sticky in Focus (nothing to stick over). */
+function fUnscroll(){const app=document.getElementById("app");if(!app||!document.body.classList.contains("focusfix"))return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("input,textarea,select"))return;if(app.scrollTop)app.scrollTop=0;if(scrollY>2)scrollTo(0,0)}
+document.getElementById("app")&&document.getElementById("app").addEventListener("scroll",()=>requestAnimationFrame(fUnscroll),{passive:true});
+document.addEventListener("focusout",()=>setTimeout(fUnscroll,350),true);
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
