@@ -982,7 +982,7 @@ body.focusfix .livenote{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-ori
 .exbv small{font-size:.75rem;color:var(--muted)}
 .exbc{color:var(--muted)}
 .exmap{margin:.2rem 0 .2rem}
-.exmaphd{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem}
+.exmaphd{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem}
 .exleg{display:flex;gap:.9rem;font-size:.8rem;color:var(--muted)}
 .exleg span{display:inline-flex;align-items:center;gap:.35rem}
 .exleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -6266,7 +6266,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.91p beta";
+const APP_VERSION="0.91q beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6886,7 +6886,7 @@ let _exSex=null;
 function exSexNow(){return _exSex||(S.core.profile.sex==="f"?"f":"m")}
 function exMapHTML(name){const [P,Sx]=musclesD(name);const sex=exSexNow();const o=S.core.profile.sex;let svg="";try{S.core.profile.sex=sex;svg=bodySVG(null,{p:P,s:Sx})}finally{S.core.profile.sex=o}
  const b=(k,l)=>`<button type="button" class="${sex===k?"on":""}" aria-pressed="${sex===k}" onclick="exSexSet('${k}')">${l}</button>`;
- return`<div class="exmap"><div class="exmaphd"><span class="exleg"><span><i style="background:${TGT_P}"></i>${LL("Primary","Principaux")}</span>${Sx.length?`<span><i style="background:${TGT_S}"></i>${LL("Secondary","Secondaires")}</span>`:""}</span><div class="seg exsex" role="group" aria-label="${LL("Body","Corps")}">${b("f",LL("Female","Femme"))}${b("m",LL("Male","Homme"))}</div></div><div class="exmapbody">${svg}</div></div>`}
+ return`<div class="exmap"><div class="exmaphd"><div class="seg exsex" role="group" aria-label="${LL("Body","Corps")}">${b("f",LL("Female","Femme"))}${b("m",LL("Male","Homme"))}</div></div><div class="exmapbody">${svg}</div></div>`}
 function exSexSet(k){_exSex=k;const m=document.querySelector("#exmodal .exmap");if(!m||!exCur)return;const body=m.querySelector(".exmapbody");
  const swap=()=>{const t=document.createElement("div");t.innerHTML=exMapHTML(exCur);m.replaceWith(t.firstChild);const n=document.querySelector("#exmodal .exmapbody");if(n&&!RM())n.animate([{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"none"}],{duration:MT.std,easing:EZ.out})};
  if(RM()||!body){swap();return}body.animate([{opacity:1,filter:"none"},{opacity:0,filter:"blur(4px)"}],{duration:Math.round(MT.micro*.8),easing:EZ.in,fill:"forwards"}).onfinish=swap}
