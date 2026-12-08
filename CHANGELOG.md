@@ -2,6 +2,15 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92a beta — 8 Dec 2026
+Triceps catalog review applied (To do 6: review-apply-2 sections 0–6, 8, 9).
+- Exercise catalog v4: 176 old names now point to the reviewed names (Lyfta, sections 1, 2, 8, 9), and the 70 reviewed Triceps exercises get their machines, handles, gear, primary and secondary muscles, family and equipment.
+- Triceps heads (long, lateral, medial) count as triceps on the body maps.
+- Gym gear: "Triceps press (dip)" and "Dip belt" added, "Iso-Lateral Seated Dip" removed.
+- Workout plans and slots use the new names.
+- Before migrating, the app saves a backup ("backup-pre-catalog-4"). Imported Lyfta entries whose name would change are held and the app asks first. Entries already approved: the 4 "Triceps pushdown" sessions → Cable Straight-Bar Pushdown, the 11 Aug 2025 "Incline Bench Press" → Barbell Incline Bench Press.
+- The 14 May 2026 imported "Overhead triceps extension" moves to Cable Rope Overhead Extension (approved).
+
 ## 0.91t beta · 2026-12-08 · Focus: long press to change a set's type
 - Focus, set circles (1, 2, 3…): a short tap only selects the set again; **holding it (~0.5 s)** opens the set type (warm-up, left / right, drop set…). The type sheet no longer opens on every tap. (Serena)
 
