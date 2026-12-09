@@ -6300,7 +6300,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92b beta";
+const APP_VERSION="0.92c beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7179,6 +7179,44 @@ function dataFix2(){const C=S.core;if(!C||C._dataFix2)return;const L=C.lifts||{}
  const i=src.findIndex(en=>en.sid==="impf7onl5"&&en.date==="2026-05-14"&&(en.sets||[]).some(x=>+x.w===18));
  if(i>=0){const en=src.splice(i,1)[0];if(!src.length)delete L["Overhead triceps extension"];const to=canonEx("Cable Rope Overhead Extension");const B=L[to]=L[to]||[];B.push(en);B.sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
  C._dataFix2={at:Date.now(),moved:i>=0};save("core")}
+/* 0.92c · Serena (9 Dec): sliding, stretching highlight on every .seg selector (like her "slidePill" capture).
+   One .segpill per .seg, positioned with left / right. Moving toward a tab: the leading edge goes first and fast
+   (PILL_LEAD, ease-out), the trailing edge follows slower (PILL_TRAIL, ease-in-out), so it stretches then tightens.
+   Works on re-rendered selectors (state kept by the buttons' labels) and on class-only switches (MutationObserver).
+   Instant with reduced motion. Not the bottom tab bar (nav.tabs is not a .seg). */
+const PILL_LEAD=360,PILL_TRAIL=550;const _pillLast=new Map(),_pillAnim=new Map();let _pillMO=null,_pillRaf=0,_pillRO=null;
+(function(){const st=document.createElement("style");st.textContent=`
+.seg.pillon{position:relative;isolation:isolate}
+.seg.pillon>button.on{background:transparent!important;box-shadow:none!important}
+.seg>.segpill{position:absolute;z-index:-1;pointer-events:none;left:0;right:0;will-change:left,right;background:var(--surface-2);box-shadow:var(--shadow-1);border-radius:var(--r-pill)}
+.seg.exsex>.segpill{box-shadow:0 1px 2px rgb(0 0 0 / 10%)}
+@media (prefers-reduced-motion: reduce){.seg>.segpill{animation:none!important}}`;document.head.appendChild(st)})();
+function pillKey(seg){return[...seg.querySelectorAll(":scope>button")].map(b=>b.textContent.trim()).join("|")}
+function pillSync(seg,noAnim){const bs=[...seg.querySelectorAll(":scope>button")];const on=bs.find(b=>b.classList.contains("on"));
+ let p=seg.querySelector(":scope>.segpill");if(!on||!seg.offsetWidth){if(p)p.style.opacity="0";return}
+ seg.classList.add("pillon");
+ const W=seg.clientWidth,L=on.offsetLeft,R=W-(on.offsetLeft+on.offsetWidth),T=on.offsetTop,H=on.offsetHeight,idx=bs.indexOf(on);
+ const key=pillKey(seg);const prev=p&&p._st?p._st:_pillLast.get(key);
+ if(!p){p=document.createElement("span");p.className="segpill";p.setAttribute("aria-hidden","true");seg.prepend(p);if(_pillRO)_pillRO.observe(seg)}
+ Object.assign(p.style,{top:T+"px",height:H+"px",opacity:"1"});
+ const st={L,R,W,idx};p._st=st;_pillLast.set(key,st);
+ if(!noAnim&&!RM()&&prev&&prev.idx!==idx&&prev.W>0){const c=pillNow(key,prev,W);_pillAnim.set(key,{fL:c[0],fR:c[1],tL:L,tR:R,t0:performance.now(),right:L>c[0]})}
+ p.style.left=L+"px";p.style.right=R+"px";const a=_pillAnim.get(key);
+ if(!a||a.tL!==L||a.tR!==R||RM()||noAnim){if(p._an)p._an.forEach(x=>x.cancel());p._an=null;if(a&&(a.tL!==L||a.tR!==R||noAnim))_pillAnim.delete(key);return}
+ const el=performance.now()-a.t0;if(el>=PILL_TRAIL){_pillAnim.delete(key);return}
+ if(p._an&&p._an[0]&&p._an[0]._t0===a.t0)return;if(p._an)p._an.forEach(x=>x.cancel());
+ const mk=(prop,f,t,d,e)=>{const x=p.animate([{[prop]:f+"px"},{[prop]:t+"px"}],{duration:d,easing:e,fill:"none"});x.currentTime=Math.min(el,d);x._t0=a.t0;return x};
+ p._an=a.right?[mk("right",a.fR,a.tR,PILL_LEAD,EZ.out),mk("left",a.fL,a.tL,PILL_TRAIL,EZ.io)]:[mk("left",a.fL,a.tL,PILL_LEAD,EZ.out),mk("right",a.fR,a.tR,PILL_TRAIL,EZ.io)]}
+/* where the pill is right now (mid-animation or at rest), so a tap during a slide starts from the current shape */
+function pillNow(key,prev,W){const seg=[...document.querySelectorAll(".seg")].find(s=>pillKey(s)===key);const p=seg&&seg.querySelector(":scope>.segpill");
+ if(p&&p._an&&p.isConnected){const cs=getComputedStyle(p);const l=parseFloat(cs.left),r=parseFloat(cs.right);if(isFinite(l)&&isFinite(r))return[l,r]}const k=W/prev.W;return[prev.L*k,prev.R*k]}
+function pillAll(noAnim){if(_pillMO)_pillMO.disconnect();try{document.querySelectorAll(".seg").forEach(s=>{try{pillSync(s,noAnim)}catch(e){console.warn("pill",e)}})}finally{if(_pillMO){_pillMO.takeRecords();_pillMO.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","data-theme"]})}}}
+(function(){if(typeof MutationObserver==="undefined")return;
+ _pillMO=new MutationObserver(recs=>{if(!recs.some(r=>r.type==="childList"?[...r.addedNodes].some(n=>n.nodeType===1):r.attributeName==="data-theme"||r.target.tagName==="BUTTON"&&r.target.parentElement&&r.target.parentElement.classList.contains("seg")))return;
+  if(_pillRaf)return;_pillRaf=requestAnimationFrame(()=>{_pillRaf=0;pillAll(false)})});
+ if(typeof ResizeObserver!=="undefined")_pillRO=new ResizeObserver(es=>{requestAnimationFrame(()=>es.forEach(e=>{const s=e.target,p=s.querySelector(":scope>.segpill");if(s.isConnected&&p&&p._st&&p._st.W!==s.clientWidth)pillSync(s,true)}))});
+ _pillMO.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","data-theme"]});
+ requestAnimationFrame(()=>pillAll(true));try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>pillAll(true))}catch(e){}})();
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">

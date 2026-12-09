@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92c beta · 2026-12-09 · Selectors: the highlight slides and stretches
+- Every segmented selector with a highlighted tab (Calendar / Stats, Recipes / Plan & groceries, Train's Plan & log / Library / History / Progress, This week / Next week, Female / Male, 3M / 6M / Year / All…) now has one highlight that slides to the new tab: the edge on the side it goes leaves first and fast (0.36 s, ease-out), the other edge follows (0.55 s, ease-in-out), so it stretches then tightens on the new tab. Both directions, any tab width; it re-fits when the screen size changes and keeps going if the screen redraws mid-slide. Instant with reduced motion. Not the bottom tab bar; List / Focus is a single toggle, so unchanged. (Serena, "slidePill")
+- Checked at 390 × 844 and 375 × 667, light and dark: the highlight sits exactly on the selected tab, nothing overflows the selector.
+
 ## 0.92b beta · 2026-12-08 · Leg press by foot position
 - Five leg press exercises, each with its muscles, area, machines (Leg press pin-stack + Linear Leg Press 45°) and a note: **Leg Press** (feet in the middle, quads + glutes), **Low-Foot Leg Press** (quads), **High-Foot Leg Press** (glutes), **Wide-Stance Leg Press** (glutes + adductors), **Leg Press Calf Raise** (calves). All marked at your gym. (Serena, `claude/bk-review-apply-3.md`)
 - Big-library duplicates merged: Mid-Feet Leg Press → Leg Press; Low-Feet Leg Press → Low-Foot Leg Press; Leg press, feet high → High-Foot Leg Press (her 1 Oct sets, 108 kg × 20, follow); Leg Press Toe Press, Calf Press Using Leg Press Machine, Calf Press Leg Press → Leg Press Calf Raise.
