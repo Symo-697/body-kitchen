@@ -1430,8 +1430,8 @@ button:focus-visible, .chip:focus-visible, .trio button:focus-visible,
 /* 1. selected chips keep their plum text (white on the pale chip was unreadable) */
 .chip.on { color: var(--plum); }
 /* 2. flat buttons stay flat: unselected selector tabs, See all, week strip, small / badge / toggle buttons */
-:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small),
-:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small):active:not(:disabled) {
+:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn),
+:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn):active:not(:disabled) {
   box-shadow: none;
 }
 /* 3. the tab bar is 8 px taller: lift what floats above it by the same amount */
@@ -1445,6 +1445,22 @@ label.sheetbtn{box-shadow:var(--rim-accent),0 2px 4px color-mix(in oklch,var(--p
 label.sheetbtn:hover{filter:brightness(1.06)}
 label.sheetbtn:active{transform:scale(.97) translateY(1px);box-shadow:inset 0 2px 4px oklch(15% .03 315 / 25%);transition-duration:.08s}
 label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:2px}
+
+/* 0.92i (🐞 chat 2, Serena): rows inside a card (Settings, Progress › Health) = iPhone Settings list. One card per section, flat rows that reach the card's sides, hairline alpha separator lined up with the text, light tint on press, no shadow / border / scale per row. Corner rows follow the card's radius (concentric: card radius − border − top / bottom padding). --rowx = the card's side padding. */
+.box{--rowx:1rem;--rowy:1rem}
+.box[style*="padding:.3rem .9rem"]{--rowx:.9rem;--rowy:.3rem}
+.box :is(.sheetbtn){position:relative;width:calc(100% + 2 * var(--rowx));margin-inline:calc(-1 * var(--rowx));padding-inline:calc(var(--rowx) + .2rem);border:0;border-radius:0;background-color:transparent;filter:none;transform:none;transition:background-color .15s ease}
+.box .sheetbtn.sel{background-color:var(--plum-soft)}
+.box>.sheetbtn:first-child{border-top-left-radius:max(0px,calc(var(--r-lg) - 1px - var(--rowy)));border-top-right-radius:max(0px,calc(var(--r-lg) - 1px - var(--rowy)))}
+.box>.sheetbtn:last-child{border-bottom-left-radius:max(0px,calc(var(--r-lg) - 1px - var(--rowy)));border-bottom-right-radius:max(0px,calc(var(--r-lg) - 1px - var(--rowy)))}
+.box .sheetbtn+.sheetbtn::before{content:"";position:absolute;top:0;right:0;left:calc(var(--rowx) + .2rem + 2.6rem + .9rem);height:1px;background:var(--line);pointer-events:none;transition:opacity .15s ease}
+.box .sheetbtn:hover{filter:none}
+.box .sheetbtn:active,.box .sheetbtn:active:not(:disabled){transform:none;background-color:color-mix(in oklch,var(--plum) 9%,transparent);transition-duration:0s}
+.box .sheetbtn:active::before,.box .sheetbtn:active+.sheetbtn::before{opacity:0}
+.box .sheetbtn:focus-visible,.box label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:-2px}
+/* My body tiles: flat, alpha hairline, no relief, inner radius = the app's inner radius (--r-btn = card − 4 px; strict concentric is below 0 with the card's 16 px padding) */
+.box .sttile{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-btn);transition:background-color .15s ease}
+.box .sttile:focus-within{background-color:color-mix(in oklch,var(--plum) 6%,var(--card))}
 </style>
 </head>
 <body>
@@ -6666,7 +6682,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92h beta";
+const APP_VERSION="0.92i beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},

@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92i beta · 2026-12-10 · Fix: Settings and Progress › Health rows look like iPhone Settings again
+
+- **Bug (Serena):** since **0.92d** (bk-polish: global `button` relief), every row inside a card (Calories, Macros, Personal details, Painful joints, Download backup…, Health) was a small raised card inside the big card; 0.92h had extended that relief to the file-picker rows.
+- **Fix:** rows inside a `.box` are flat, iPhone Settings style: one card per section, rows reach the card's sides, hairline alpha separator lined up with the text (hidden around the pressed row), light plum tint on press (no scale, no shadow, no border per row), first / last rows follow the card's radius (card radius − border − padding). `.box .sheetbtn` added to the flat-button list in `#bk-polish-fix` (rest and `:active`). My body tiles: no shadow, alpha hairline, inner radius `--r-btn`, light tint while editing.
+- **Tested** (Chrome, 390 and 320 px, light and dark): Settings 20 rows + Health 3 rows, no shadow, no border, inside the card, nothing cut off, no sideways scroll, tint on press; no page errors. Sheets (bottom menus) unchanged.
+
 ## 0.92h beta · 2026-12-10 · Fix: Settings › Data rows all look the same
 - Settings › Data: "Restore from backup" and "Import workouts (CSV)" were flat while the other rows (Download backup, Automatic copies, Export, Redo setup) had the raised card look. Cause: **0.92d**'s polish layer gives its relief to every `button`, and these two rows are `<label class="sheetbtn">` (they open a file picker). `label.sheetbtn` now gets the same relief, hover and press as the button rows, plus a focus outline. Also fixes "Photo of my meal" and "Add photo" in their sheets. Checked in light and dark: same shadow on all six rows (before: none on the two labels). (Serena, 10 Dec)
 
