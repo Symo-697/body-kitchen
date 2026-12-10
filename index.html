@@ -1461,6 +1461,13 @@ label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:2px}
 /* My body tiles: flat, alpha hairline, no relief, inner radius = the app's inner radius (--r-btn = card − 4 px; strict concentric is below 0 with the card's 16 px padding) */
 .box .sttile{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-btn);transition:background-color .15s ease}
 .box .sttile:focus-within{background-color:color-mix(in oklch,var(--plum) 6%,var(--card))}
+/* 0.92j · tab bar (Serena, 10 Dec): ONE wide plum pill (pill shape, not round), on the .ic span (0.92d styled both .ic and its svg = two nested pills).
+   .ic padding 5px 16px + margin 3.2px keep the bar at 74 px with a 20 px icon (was 24 px, 2px on .ic + 2px on svg). On press only the icon moves, the pill and the button stay still. */
+nav.tabs button .ic { padding: 5px 16px; margin: 3.2px 0; }
+nav.tabs button .ic svg { display: block; width: 20px; height: 20px; padding: 0; background: none; transition: transform .22s var(--spring); }
+nav.tabs button.on .ic { background: color-mix(in oklch, var(--plum) 26%, transparent); }
+nav.tabs button:active:not(:disabled) { transform: none; }
+nav.tabs button:active:not(:disabled) .ic svg { transform: scale(.86); transition-duration: .08s; }
 </style>
 </head>
 <body>
@@ -6682,7 +6689,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92i beta";
+const APP_VERSION="0.92j beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},

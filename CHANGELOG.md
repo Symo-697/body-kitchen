@@ -2,6 +2,11 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92j beta · 2026-12-10 · Tab bar: one plum pill, smaller icons
+- 0.92d drew the plum pill twice (on the `.ic` span and on its `svg`): a pale pill with a darker one inside. Now one pill, on the span: 52 × 30 px, same plum as the darker part before (26 %), pill-shaped (Serena: not round). Icons 20 px instead of 24 (all 4 tabs).
+- On press only the icon shrinks (scale .86); the pill and the button stay still.
+- The tab bar keeps its 74 px height (`.ic` padding 5px 16px + margin 3.2px), so the workout bar, the ＋ and the rest timer stay exactly where they were (0.92d +8 px). Tap area = the whole button (96 × 62 px at 390, 78 × 62 at 320). Checked light / dark, 390 and 320 px, before / after shown to Serena.
+
 ## 0.92i beta · 2026-12-10 · Fix: Settings and Progress › Health rows look like iPhone Settings again
 
 - **Bug (Serena):** since **0.92d** (bk-polish: global `button` relief), every row inside a card (Calories, Macros, Personal details, Painful joints, Download backup…, Health) was a small raised card inside the big card; 0.92h had extended that relief to the file-picker rows.
