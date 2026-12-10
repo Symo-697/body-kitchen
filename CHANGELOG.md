@@ -2,6 +2,11 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92e beta · 2026-12-10 · Saving can no longer fail silently (audit C1, C2)
+- **Storage full:** if the phone refuses to save (app storage full), a red banner now says so at the top, with an **Export backup** button, instead of still showing "Saved on this device" while changes were being lost. It goes away by itself as soon as a save works again ("Saved again"). (`localSave()` → `saveFailShow()`)
+- **Unreadable saved data:** if the saved data can't be read when the app opens, the app no longer starts empty and saves over it. It keeps the unreadable copy (also on the phone, in IndexedDB as "corrupt-…"), writes nothing (not even B&K Prep's targets, nor a pre-migration backup), and asks: **Restore a backup**, **Download the unreadable data** or **Start fresh** (asks first). (`localLoad()` → `loadFailShow()`)
+- EN + FR. No change to data, migrations or imported history. Tested on a copy with made-up data in Chrome: storage full (banner, then gone after freeing space), broken JSON and "null" (nothing overwritten, copy kept, an existing pre-migration backup untouched, restore and start fresh both work), normal data (unchanged, imported sessions identical after reload).
+
 ## 0.92d beta · 2026-12-10 · Tactile polish (bk-polish-v2) + fixes
 - CSS only, no JS changed (except the version). HQ's block `claude/bk-polish-v2.md` pasted as is before `</head>` (`<style id="bk-polish">`): deeper shadows with a light top edge on buttons and cards, soft gradient in the calorie counter, sheen on gauges (shine when a gauge is full), blurred tab bar with a pill behind the active icon, gradient rest timer, Focus "Complete set" that presses down 4 px and an outlined "next" button, redrawn grocery checkboxes, spring press feedback on chips, cards and calendar days.
 - Fixes after testing (`<style id="bk-polish-fix">`, Serena's OK): selected chips keep their plum text (white on the pale chip had 1.3 contrast); unselected selector tabs, See all, Today's week strip, `.small`, `.rirb`, `.focustog`, `.strrow` stay flat (no shadow); the tab bar is 8 px taller, so the ＋, the workout bar and the rest timer are lifted 8 px (same gaps as before).
