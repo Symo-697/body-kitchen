@@ -2,6 +2,14 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92f beta · 2026-12-10 · Automatic copies you can trust (audit I1, I2, I3)
+- **Before a restore:** restoring a backup (file or automatic copy) first saves a copy of your current data on the phone. If that copy can't be saved, nothing is replaced and the app says so. (`importText()`)
+- **Before an update changes your data** (exercise catalog…): the app no longer saves the changed data until the automatic copy is really written. If the copy fails, a red banner says your changes are on hold, with **Download** (the copy) and **Continue**; close the app instead and it simply tries again next time. (`preBackup()`)
+- **Only the 2 most recent copies are kept** (older ones are removed only after a new one is written; extra old ones are tidied a few seconds after opening). Settings › Data › **Automatic copies on this phone**: date, Download, Restore. This replaces the "Backup from before 0.85a" button.
+- **Lighter start and smaller backup files:** automatic copies (and kept unreadable data) are no longer loaded as photos at start, nor put inside a downloaded backup; restoring an old backup file that still contains them doesn't write them back.
+- Restoring a backup without photos (an automatic copy) keeps your photos. EN + FR. Nothing written while unreadable data is waiting for your choice (0.92e). No change to imported history.
+- Tested on a copy with made-up data in Chrome (details in the commit).
+
 ## 0.92e beta · 2026-12-10 · Saving can no longer fail silently (audit C1, C2)
 - **Storage full:** if the phone refuses to save (app storage full), a red banner now says so at the top, with an **Export backup** button, instead of still showing "Saved on this device" while changes were being lost. It goes away by itself as soon as a save works again ("Saved again"). (`localSave()` → `saveFailShow()`)
 - **Unreadable saved data:** if the saved data can't be read when the app opens, the app no longer starts empty and saves over it. It keeps the unreadable copy (also on the phone, in IndexedDB as "corrupt-…"), writes nothing (not even B&K Prep's targets, nor a pre-migration backup), and asks: **Restore a backup**, **Download the unreadable data** or **Start fresh** (asks first). (`localLoad()` → `loadFailShow()`)

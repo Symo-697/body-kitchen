@@ -1115,9 +1115,9 @@ body.focusfix.fc4 .fset>.fdone{grid-column:1;margin-top:.45rem}
 body.focusfix.fc4 .fset>.linkbtn{grid-column:2;margin:.45rem 0 0!important;white-space:nowrap;min-height:2.75rem;display:flex;align-items:center}
 body.focusfix .livehead{position:relative;top:auto}
 /* 0.92e · audit C1 / C2: storage full banner, unreadable data screen */
-#savefail{position:fixed;left:0;right:0;top:0;z-index:35;display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;padding-top:calc(.6rem + env(safe-area-inset-top,0px));background:var(--danger);color:var(--on-accent);font-size:.85rem;line-height:1.35;box-shadow:var(--shadow-2)}
-#savefail span{flex:1;min-width:0}
-#savefail button{flex:none;min-height:44px;padding:0 .9rem;background:oklch(100% 0 0 / 22%);color:inherit;border:1px solid currentColor;border-radius:var(--r-pill);box-shadow:none}
+#savefail,#bkfail{position:fixed;left:0;right:0;top:0;z-index:35;display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;padding-top:calc(.6rem + env(safe-area-inset-top,0px));background:var(--danger);color:var(--on-accent);font-size:.85rem;line-height:1.35;box-shadow:var(--shadow-2)}
+#savefail span,#bkfail span{flex:1;min-width:0}
+#savefail button,#bkfail button{flex:none;min-height:44px;padding:0 .9rem;background:oklch(100% 0 0 / 22%);color:inherit;border:1px solid currentColor;border-radius:var(--r-pill);box-shadow:none}
 #loadfail{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:1rem;background:var(--scrim)}
 #loadfail .sheet{display:grid;gap:.6rem;max-width:420px;width:100%;border-radius:18px;margin:0}
 #loadfail h2{margin:0}
@@ -1923,8 +1923,10 @@ function localLoad(){let r=null;try{r=localStorage.getItem(LS)}catch(e){console.
   setTimeout(loadFailShow,0)}}
 /* 0.92e · audit C1: a failed write (storage full…) is no longer silent: banner #savefail (saveFailShow) with Export backup,
    until a save works again. localSave() returns true / false. */
-let _saveFail=false;
-function localSave(){if(_loadFail)return false;
+/* 0.92f · audit I1: while an automatic copy is being written (preBackup), saves wait (_bkHold, _saveQueued), so changed data never
+   replaces the stored data before its copy exists; bkRelease() saves what waited. */
+let _saveFail=false,_bkHold=0,_saveQueued=false;
+function localSave(){if(_loadFail)return false;if(_bkHold){_saveQueued=true;return false}
  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){console.error("localSave",e);if(!_saveFail){_saveFail=true;saveFailShow()}return false}
  if(_saveFail){_saveFail=false;saveFailShow();try{flash(LL("Saved again","De nouveau enregistré"))}catch(_){}}return true}
 function saveFailShow(){let b=document.getElementById("savefail");if(!_saveFail){if(b)b.remove();return}
@@ -1937,7 +1939,8 @@ function loadFailShow(){let o=document.getElementById("loadfail");if(!_loadFail)
  <button type="button" onclick="this.nextElementSibling.click()">${esc(LL("Restore a backup","Restaurer une sauvegarde"))}</button><input type="file" accept="application/json,.json" hidden onchange="importData(this)">
  <button type="button" class="ghost" onclick="loadFailDownload()">${esc(LL("Download the unreadable data","Télécharger les données illisibles"))}</button>
  <button type="button" class="ghost" onclick="loadFailFresh()">${esc(LL("Start fresh","Repartir de zéro"))}</button></div>`}
-async function loadFailDownload(){if(_loadRaw==null)return;const name=`body-kitchen-unreadable-${today()}.json`;const blob=new Blob([_loadRaw],{type:"application/json"});
+async function loadFailDownload(){if(_loadRaw==null)return;return dlText(_loadRaw,`body-kitchen-unreadable-${today()}.json`)}
+async function dlText(text,name){const blob=new Blob([text],{type:"application/json"});
  try{const f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function loadFailFresh(){if(!_loadFail)return;const kept=_loadRawKept?await _loadRawKept:false;
@@ -5219,7 +5222,7 @@ function exRekey(a,b){const C=S.core;if(a===b)return;const L=C.lifts=C.lifts||{}
 function exResolve(){const C=S.core;if(!C)return[];const out=[];exAllLabels().forEach(a=>{const b=canonEx(a);if(b!==a){out.push([a,b,((C.lifts||{})[a]||[]).length,!!(C.lifts||{})[b]]);exRekey(a,b)}});
  exAllLabels().forEach(n=>exIdFor(n));exPlanLists(C).forEach(d=>d.ex.forEach(e=>{if(e&&e.name)e.id=C.exIds[e.name]}));if(C.active&&C.active.ex)C.active.ex.forEach(e=>{if(e&&e.name)e.id=C.exIds[e.name]});return out}
 function exIdMigrate(src){const C=S.core;if(!C)return false;if(C._exCat===EXCAT_V&&src!=="import")return false;try{td6Hold()}catch(e){console.warn("td6",e)}
- if(src==="local"&&C._exCat==null&&!C._exPreBk){try{const snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),note:"Automatic backup made before 0.85a (exercise IDs)",core:C,body:S.body,logs:S.logs});idbPut("backup-pre-0.85a",snap).catch(()=>{});C._exPreBk=today()}catch(e){console.warn(e)}}
+ if(src==="local"&&C._exCat==null&&!C._exPreBk){try{preBackup("backup-pre-0.85a","Automatic backup made before 0.85a (exercise IDs)");C._exPreBk=today()}catch(e){console.warn(e)}}
  const found=exResolve();C._exCat=EXCAT_V;if(found.length)C._exMig=(C._exMig||[]).concat([{at:today(),src,ch:found}]);save("core");return true}
 /* 0.86h · Serena (26 Nov): her hip abduction sets before 26 Oct were position sets saved as normal ones.
    Once: 30 reps → 10+10+10, 20 reps → 10+10 (warm-ups, drop sets and other rep counts untouched). */
@@ -5233,8 +5236,6 @@ function dataFix1(){if(S.core._dataFix1)return;const L=S.core.lifts||{};const do
 function poFix1(){if(S.core._poFix1)return;const L=(S.core.lifts||{})["Lever Seated Hip Abduction"];let n=0;
  (L||[]).forEach(en=>{if(!(en.date<"2026-10-26")||(en.sets||[]).some(x=>x.t==="PO"))return;(en.sets||[]).forEach(x=>{if(x.t)return;const r=+x.r;if(r===30){x.r=10;x.rx=[10,10];x.t="PO";n++}else if(r===20){x.r=10;x.rx=[10];x.t="PO";n++}})});
  S.core._poFix1={at:Date.now(),sets:n};save("core")}
-async function exPreBackupDownload(){try{const d=await idb();const snap=await new Promise((res,rej)=>{const t=d.transaction("photos","readonly");const r=t.objectStore("photos").get("backup-pre-0.85a");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!snap){toast(LL("No automatic backup on this phone.","Pas de sauvegarde automatique sur ce téléphone."));return}
- const blob=new Blob([snap],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="body-kitchen-backup-before-0.85a.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){toast(LL("Couldn't read the automatic backup.","Impossible de lire la sauvegarde automatique."))}}
 function liftsFor(n){return(S.core.lifts||{})[canonEx(n)]||[]}
 function renameEx(a,b){const C=S.core;if(a===b)return false;const used=usedExNames();if(!used.has(a)||used.has(b))return false;
  if(C.lifts&&C.lifts[a]){C.lifts[b]=C.lifts[a];delete C.lifts[a]}
@@ -6586,14 +6587,17 @@ async function exportData(){status="Preparing backup…";paintStatus();
  const blob=new Blob([data],{type:"application/json"});const name=`body-kitchen-backup-${today()}.json`;
  try{const f=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});flash("Backup shared");return}}catch(e){if(e&&e.name==="AbortError"){flash("Backup cancelled");return}}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);flash("Backup downloaded")}
-function importData(inp){const file=inp.files[0];if(!file)return;const rd=new FileReader();
- rd.onload=async ()=>{try{const o=JSON.parse(rd.result);if(o.app!=="serena-body-kitchen"||!o.core)throw 0;
-  if(!await ask(`Replace everything with the backup from ${o.exported}?`))return;
+/* 0.92f · audit I3: before replacing anything, a copy of the current data is written ("backup-pre-import-<time>"); if it can't be
+   written, nothing is replaced. importText(txt) is shared by a backup file and an automatic copy (bkRestore). */
+function importData(inp){const file=inp.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>importText(rd.result);rd.readAsText(file)}
+async function importText(txt){try{const o=JSON.parse(txt);if(!o||o.app!=="serena-body-kitchen"||!o.core)throw 0;
+  if(!await ask(LL(`Replace everything with the backup from ${o.exported}?`,`Tout remplacer par la sauvegarde du ${o.exported} ?`)))return;
+  if(!_loadFail&&!await preBackup("backup-pre-import-"+Date.now(),"Automatic copy made before restoring the backup from "+o.exported,{soft:true})){
+   toast(LL("Your current data couldn't be copied on this phone first, so nothing was replaced. Download a backup, then try again.","Tes données actuelles n'ont pas pu être copiées d'abord sur ce téléphone, donc rien n'a été remplacé. Télécharge une sauvegarde, puis réessaie."));return}
   S.core=Object.assign(defaultCore(),o.core);S.body=o.body||{entries:[],photos:[]};S.logs=o.logs||{};if(_loadFail){_loadFail=false;_loadRaw=null;loadFailShow();if(autoSetup&&(S.core.setup||S.core.profile.age)){setupOn=false;SD=null;autoSetup=false}}try{exIdMigrate("import")}catch(e){console.warn(e)}
-  if(o.photos)Object.entries(o.photos).forEach(([id,d])=>{photoCache[id]=d;idbPut(id,d).catch(()=>{})});
-  S.body.photos=(S.body.photos||[]).filter(ph=>o.photos&&o.photos[ph.id]);seedRecipes();
-  save("core");save("body");Object.keys(S.logs).forEach(k=>save(k));render();flash("Backup restored")}catch(e){toast("That file isn't a backup from this app.")}};
- rd.readAsText(file)}
+  if(o.photos){Object.entries(o.photos).forEach(([id,d])=>{if(BK_NOT_PHOTO.test(String(id)))return;photoCache[id]=d;idbPut(id,d).catch(()=>{})});
+   S.body.photos=(S.body.photos||[]).filter(ph=>o.photos[ph.id])}seedRecipes();
+  save("core");save("body");Object.keys(S.logs).forEach(k=>save(k));render();flash(LL("Backup restored","Sauvegarde restaurée"))}catch(e){console.warn("import",e);toast(LL("That file isn't a backup from this app.","Ce fichier n'est pas une sauvegarde de cette app."))}}
 
 /* ---------- measurements ---------- */
 const MEAS_BODY=[["waist","Waist"],["chest","Chest"],["bicep_l","Left bicep"],["bicep_r","Right bicep"],["hips","Hips"],["glutes","Glutes (fullest point)"],["thigh_l","Left thigh"],["thigh_r","Right thigh"],["neck","Neck"],["shoulders","Shoulders"],["calf_l","Left calf"],["calf_r","Right calf"],["forearm_l","Left forearm"],["forearm_r","Right forearm"]];
@@ -6656,7 +6660,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92e beta";
+const APP_VERSION="0.92f beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6711,7 +6715,7 @@ function vSettings(){const m=prefs().theme||"system",pal=prefs().palette||"plum"
  <label style="margin-top:.6rem">iPhone timer (shortcut “B&amp;K Timer”)</label><div class="chips full">${[["off",LL("Off","Non")],["long","≥ 2 min"],["always",LL("Always","Toujours")]].map(([k,l])=>`<button class="chip ${(P.iosTimer||"off")===k?"on":""}" onclick="prefs().iosTimer='${k}';save('core');render()">${l}</button>`).join("")}</div></div>`;
  h+=`<h2>Help</h2><div class="box"><button class="ghost" style="width:100%" onclick="openManual()">📖 How Body &amp; Kitchen works</button></div>`}
  {const ni=(S.core.sessions||[]).filter(x=>x.imported).length;h+=`<h2>${LL("Data","Données")}</h2><div class="box" style="padding:.3rem .9rem">
- ${sheetBtn("💾",LL("Download backup","Télécharger la sauvegarde"),"exportData()")}${S.core._exPreBk?sheetBtn("🗂️",LL("Backup from before 0.85a","Sauvegarde d'avant la 0.85a"),"exPreBackupDownload()"):""}
+ ${sheetBtn("💾",LL("Download backup","Télécharger la sauvegarde"),"exportData()")}${sheetBtn("🗂️",LL("Automatic copies on this phone","Copies automatiques sur ce téléphone"),"bkSheet()")}
  <label class="sheetbtn" style="cursor:pointer"><span class="sheeticon">♻️</span>${LL("Restore from backup","Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" onchange="importData(this)" style="display:none"></label>
  <label class="sheetbtn" style="cursor:pointer"><span class="sheeticon">⬆</span>${LL("Import workouts (CSV)","Importer des séances (CSV)")}<input type="file" accept=".csv,text/csv" onchange="importWorkoutCSV(this)" style="display:none"></label>
  ${sheetBtn("⬇",LL("Export workouts (CSV)","Exporter les séances (CSV)"),"exportWorkoutsCSV()")}
@@ -6767,8 +6771,48 @@ const photoCache={};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("body-kitchen",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbPut(id,data){if(_loadFail&&/^backup-/.test(id))return;const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("photos","readwrite");t.objectStore("photos").put(data,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function idbDel(id){const d=await idb();return new Promise(res=>{const t=d.transaction("photos","readwrite");t.objectStore("photos").delete(id);t.oncomplete=res})}
-async function idbAll(){const d=await idb();return new Promise(res=>{const out={};const t=d.transaction("photos");const c=t.objectStore("photos").openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue()}else res(out)}})}
-async function loadPhotos(){try{Object.assign(photoCache,await idbAll());if(tab==="me")render()}catch(e){}}
+async function loadPhotos(){try{Object.assign(photoCache,await idbPhotos());if(tab==="me")render()}catch(e){console.warn("loadPhotos",e)}}
+/* 0.92f · audit I1 / I2 / I3: automatic copies on this phone = "backup-pre-…" in the IndexedDB "photos" store.
+   preBackup(key,note,{soft}) takes the snapshot now, holds saves (_bkHold) until it is written (8 s limit), then bkPrune() keeps the
+   BK_KEEP newest copies (never deletes before the new one is written). Failure: bkFailShow() banner (Download the copy from memory /
+   Continue), saves stay held until she chooses; soft (import) = just return false. Nothing is written while _loadFail.
+   Copies and "corrupt-…" are never loaded as photos (idbPhotos) nor exported or imported as photos (BK_NOT_PHOTO).
+   Settings › Data › Automatic copies = bkSheet() (bkDownload / bkRestore → importText). */
+const BK_KEEP=2,BK_NOT_PHOTO=/^(backup-|corrupt-)/;let _bkSeq=0,_bkFails=[];
+async function idbPhotos(){const d=await idb();return new Promise((res,rej)=>{const out={};const t=d.transaction("photos");const st=t.objectStore("photos");const r=st.getAllKeys();
+ r.onsuccess=()=>r.result.filter(k=>!BK_NOT_PHOTO.test(String(k))).forEach(k=>{const g=st.get(k);g.onsuccess=()=>{out[k]=g.result}});t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
+async function idbGet(id){const d=await idb();return new Promise((res,rej)=>{const r=d.transaction("photos").objectStore("photos").get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbKeys(){const d=await idb();return new Promise((res,rej)=>{const r=d.transaction("photos").objectStore("photos").getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function preBackup(key,note,o){o=o||{};if(_loadFail)return Promise.resolve(false);let snap;
+ try{snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),at:Date.now()+(_bkSeq++)/1000,note,core:S.core,body:S.body,logs:S.logs})}catch(e){console.error("preBackup",e);return Promise.resolve(false)}
+ _bkHold++;const lim=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000));
+ return Promise.race([idbPut(key,snap),lim]).then(()=>{bkRelease();bkPrune(key).catch(e=>console.warn("bkPrune",e));return true},
+  e=>{console.error("preBackup "+key,e);if(o.soft){bkRelease();return false}_bkFails.push({key,snap});bkFailShow();return false})}
+function bkRelease(){if(_bkHold>0)_bkHold--;if(!_bkHold&&_saveQueued){_saveQueued=false;localSave()}}
+/* newest first: [{key,at,day,note}] read from the start of each copy */
+async function bkInfo(){const keys=(await idbKeys()).filter(k=>typeof k==="string"&&/^backup-pre-/.test(k));const out=[];
+ for(const key of keys){let v;try{v=await idbGet(key)}catch(e){continue}const h=typeof v==="string"?v.slice(0,400):"";
+  const at=+((/"at":([\d.]+)/.exec(h)||[])[1])||0,day=(/"exported":"([^"]*)"/.exec(h)||[])[1]||"",note=(/"note":"([^"]*)"/.exec(h)||[])[1]||"";
+  out.push({key,at:at||(Date.parse(day+"T00:00")||0),day,note})}
+ return out.sort((a,b)=>b.at-a.at||(a.key<b.key?1:-1))}
+async function bkPrune(keep){if(_loadFail)return;const L=await bkInfo();if(L.length<=BK_KEEP)return;const K=new Set(L.slice(0,BK_KEEP).map(x=>x.key));if(keep)K.add(keep);
+ for(const x of L)if(!K.has(x.key))await idbDel(x.key)}
+setTimeout(()=>{if(!_loadFail&&!_bkHold)bkPrune(null).catch(e=>console.warn("bkPrune",e))},5000);
+function bkFailShow(){let b=document.getElementById("bkfail");if(!_bkFails.length){if(b)b.remove();return}
+ if(!b){b=document.createElement("div");b.id="bkfail";b.setAttribute("role","alert");document.body.appendChild(b)}
+ b.innerHTML=`<span>${esc(LL("The automatic copy made before this update couldn't be saved on this phone. Your changes are on hold (not saved yet). Download the copy, or continue without it.","La copie automatique d'avant cette mise à jour n'a pas pu être enregistrée sur ce téléphone. Tes changements sont en attente (pas encore enregistrés). Télécharge la copie, ou continue sans elle."))}</span><button type="button" onclick="bkFailDownload()">${esc(LL("Download","Télécharger"))}</button><button type="button" onclick="bkFailContinue()">${esc(LL("Continue","Continuer"))}</button>`}
+function bkFailDownload(){const f=_bkFails[_bkFails.length-1];if(f)dlText(f.snap,`body-kitchen-${f.key}.json`)}
+async function bkFailContinue(){if(!await ask(LL("Continue without the copy? Your data will be saved as it is now.","Continuer sans la copie ? Tes données seront enregistrées telles qu'elles sont maintenant.")))return;
+ const n=_bkFails.length;_bkFails=[];bkFailShow();for(let i=0;i<n;i++)bkRelease()}
+function bkLabel(x){const k=x.key.replace(/^backup-pre-/,"");if(/^import/.test(k))return LL("Before restoring a backup","Avant une restauration");
+ const c=/^catalog-(\d+)/.exec(k);if(c)return LL(`Before exercise catalog v${c[1]}`,`Avant le catalogue d'exercices v${c[1]}`);return LL(`Before version ${k}`,`Avant la version ${k}`)}
+async function bkSheet(){let L=[];try{L=await bkInfo()}catch(e){console.warn("bkInfo",e)}
+ const when=x=>x.at&&x.at>Date.parse(x.day+"T00:00")?new Date(x.at).toLocaleString(LOC(),{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):x.day;
+ openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">‹</button><b>${LL("Automatic copies","Copies automatiques")}</b><span></span></div>
+ <p class="muted" style="margin:.2rem 0 .8rem">${LL("Made on this phone before an update changes your data, and before a restore. The 2 most recent are kept. They stay on this phone only: download a backup to keep one elsewhere.","Faites sur ce téléphone avant qu'une mise à jour modifie tes données, et avant une restauration. Les 2 plus récentes sont gardées. Elles restent uniquement sur ce téléphone : télécharge une sauvegarde pour en garder une ailleurs.")}</p>
+ ${L.length?L.map(x=>`<div class="box"><b>${esc(bkLabel(x))}</b><br><span class="muted" style="font-size:.85rem">${esc(when(x))}</span><div class="row" style="margin-top:.6rem;justify-content:flex-end"><button class="ghost" onclick="bkDownload(${esc(JSON.stringify(x.key))})">${LL("Download","Télécharger")}</button><button onclick="bkRestore(${esc(JSON.stringify(x.key))})">${LL("Restore","Restaurer")}</button></div></div>`).join(""):`<p class="muted">${LL("No automatic copy on this phone yet.","Pas encore de copie automatique sur ce téléphone.")}</p>`}`)}
+async function bkDownload(key){try{const v=await idbGet(key);if(typeof v!=="string")throw 0;await dlText(v,`body-kitchen-${key}.json`)}catch(e){toast(LL("Couldn't read this copy.","Impossible de lire cette copie."))}}
+async function bkRestore(key){let v;try{v=await idbGet(key);if(typeof v!=="string")throw 0}catch(e){toast(LL("Couldn't read this copy.","Impossible de lire cette copie."));return}closeSheet();return importText(v)}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 
 const phDelOK=true;
@@ -7338,12 +7382,12 @@ function bmFitRect(svg){const r=svg.getBoundingClientRect();const vb=svg.viewBox
 /* 0.91e · rear delt fly / pec fly (review part 2 §7, Serena + HQ 1 Dec). Imported Lyfta sets named "Rear delt fly" / "Rear Delt Fly"
    are never moved on their own (Serena's rule): they're held aside before the rename and she says whether they were the machine or the dumbbells. */
 function rdfHoldImported(){const C=S.core;if(!C||C._exCat==null||C._exCat>=2||C._rdfHeld)return;const L=C.lifts||{};
- try{if(!C._exPreBk2){const snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),note:"Automatic backup made before 0.91e (Rear Delt Fly / Pec Fly)",core:C,body:S.body,logs:S.logs});idbPut("backup-pre-0.91e",snap).catch(()=>{});C._exPreBk2=today()}}catch(e){console.warn(e)}
+ try{if(!C._exPreBk2){preBackup("backup-pre-0.91e","Automatic backup made before 0.91e (Rear Delt Fly / Pec Fly)");C._exPreBk2=today()}}catch(e){console.warn(e)}
  const imp=new Set((C.sessions||[]).filter(x=>x&&x.imported).map(x=>x.id));const isImp=en=>en&&(en.imported||(en.sid&&(imp.has(en.sid)||/^imp/.test(en.sid))));
  const held=[];["Rear delt fly","Rear Delt Fly"].forEach(k=>{if(!L[k])return;const keep=[];L[k].forEach(en=>isImp(en)?held.push(Object.assign({_from:k},en)):keep.push(en));if(keep.length)L[k]=keep;else delete L[k]});
  C._rdfHeld=true;if(held.length)C._rdfHold=held}
 {const _m=exIdMigrate;exIdMigrate=function(src){try{rdfHoldImported()}catch(e){console.warn("rdf",e)}
- try{const C=S.core;if(C&&C._exCat!=null&&C._exCat<EXCAT_V&&C._exPreBkV!==EXCAT_V){const v="backup-pre-catalog-"+EXCAT_V;const snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),note:"Automatic backup made before exercise catalog v"+EXCAT_V,core:C,body:S.body,logs:S.logs});idbPut(v,snap).catch(()=>{});C._exPreBkV=EXCAT_V}}catch(e){console.warn(e)}
+ try{const C=S.core;if(C&&C._exCat!=null&&C._exCat<EXCAT_V&&C._exPreBkV!==EXCAT_V){const v="backup-pre-catalog-"+EXCAT_V;preBackup(v,"Automatic backup made before exercise catalog v"+EXCAT_V);C._exPreBkV=EXCAT_V}}catch(e){console.warn(e)}
  return _m.apply(this,arguments)}}
 function rdfPut(to){const C=S.core;const H=C._rdfHold||[];if(!H.length)return;const L=C.lifts=C.lifts||{};const B=L[to]=L[to]||[];
  H.forEach(en=>{const e=Object.assign({},en);delete e._from;if(!(e.sid&&B.some(x=>x.sid===e.sid&&x.date===e.date)))B.push(e)});B.sort((x,y)=>String(x.date).localeCompare(String(y.date)));
@@ -7514,7 +7558,7 @@ function canonV3(n){return canonAt(n,3)}
 function canonAt(n,v){if(typeof n!=="string")return n;const t=n.trim();const V=new Set(Object.entries(EX_NEW_BY_V).filter(([k])=>+k>(v||0)).flatMap(([,l])=>l));if(EX_ALIAS[t]&&!V.has(t))return EX_ALIAS[t];
  const l=t.toLowerCase();for(const [o,v] of Object.entries(EX_ALIAS)){if(!V.has(o)&&o.toLowerCase()===l&&EX_ALIAS_LC[l])return v}return t}
 function td6Hold(){const C=S.core;if(!C||C._exCat==null||C._exCat>=EXCAT_V||C._holdV===EXCAT_V)return;const fromV=C._exCat;
- try{if(C._exPreBkV!==EXCAT_V){const snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),note:"Automatic backup made before exercise catalog v"+EXCAT_V,core:C,body:S.body,logs:S.logs});idbPut("backup-pre-catalog-"+EXCAT_V,snap).catch(()=>{});C._exPreBkV=EXCAT_V}}catch(e){console.warn(e)}
+ try{if(C._exPreBkV!==EXCAT_V){preBackup("backup-pre-catalog-"+EXCAT_V,"Automatic backup made before exercise catalog v"+EXCAT_V);C._exPreBkV=EXCAT_V}}catch(e){console.warn(e)}
  const L=C.lifts||{};const imp=new Set((C.sessions||[]).filter(x=>x&&x.imported).map(x=>x.id));const isImp=en=>en&&(en.imported||(en.sid&&(imp.has(en.sid)||/^imp/.test(en.sid))));
  const held=[];Object.keys(L).forEach(k=>{const to=canonEx(k);if(to===canonAt(k,fromV))return;const ok=TD6_OK[k]||[];const keep=[];
   L[k].forEach(en=>{if(isImp(en)&&!ok.includes(en.sid))held.push(Object.assign({_from:k,_to:to},en));else keep.push(en)});if(keep.length)L[k]=keep;else delete L[k]});
