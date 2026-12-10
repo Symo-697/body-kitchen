@@ -2,6 +2,11 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92d beta · 2026-12-10 · Tactile polish (bk-polish-v2) + fixes
+- CSS only, no JS changed (except the version). HQ's block `claude/bk-polish-v2.md` pasted as is before `</head>` (`<style id="bk-polish">`): deeper shadows with a light top edge on buttons and cards, soft gradient in the calorie counter, sheen on gauges (shine when a gauge is full), blurred tab bar with a pill behind the active icon, gradient rest timer, Focus "Complete set" that presses down 4 px and an outlined "next" button, redrawn grocery checkboxes, spring press feedback on chips, cards and calendar days.
+- Fixes after testing (`<style id="bk-polish-fix">`, Serena's OK): selected chips keep their plum text (white on the pale chip had 1.3 contrast); unselected selector tabs, See all, Today's week strip, `.small`, `.rirb`, `.focustog`, `.strrow` stay flat (no shadow); the tab bar is 8 px taller, so the ＋, the workout bar and the rest timer are lifted 8 px (same gaps as before).
+- Tested in Chrome, 0.92c vs 0.92d, light / dark, auto and forced themes, 390 × 844, 375 × 667, 320 px: no contrast drop, no overlap, sheets unchanged (0.90m), reduced motion stops the new animations, keyboard outline visible, no errors. Focus still fits 390 × 844 with the rest timer; on 375 × 667 it scrolls ~12 px more than before.
+
 ## 0.92c beta · 2026-12-09 · Selectors: the highlight slides and stretches
 - Every segmented selector with a highlighted tab (Calendar / Stats, Recipes / Plan & groceries, Train's Plan & log / Library / History / Progress, This week / Next week, Female / Male, 3M / 6M / Year / All…) now has one highlight that slides to the new tab: the edge on the side it goes leaves first and fast (0.36 s, ease-out), the other edge follows (0.55 s, ease-in-out), so it stretches then tightens on the new tab. Both directions, any tab width; it re-fits when the screen size changes and keeps going if the screen redraws mid-slide. Instant with reduced motion. Not the bottom tab bar; List / Focus is a single toggle, so unchanged. (Serena, "slidePill")
 - Checked at 390 × 844 and 375 × 667, light and dark: the highlight sits exactly on the selected tab, nothing overflows the selector.

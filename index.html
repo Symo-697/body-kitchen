@@ -1115,6 +1115,323 @@ body.focusfix.fc4 .fset>.fdone{grid-column:1;margin-top:.45rem}
 body.focusfix.fc4 .fset>.linkbtn{grid-column:2;margin:.45rem 0 0!important;white-space:nowrap;min-height:2.75rem;display:flex;align-items:center}
 body.focusfix .livehead{position:relative;top:auto}
 </style>
+<style id="bk-polish">
+/* BODY & KITCHEN — polish tactile (base 0.92c, revu par HQ le 10 déc) */
+
+/* 1. Tokens */
+:root {
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --spring-soft: cubic-bezier(.34, 1.4, .64, 1);
+  --glide: cubic-bezier(.22, 1, .36, 1);
+  --rim-top: inset 0 1px 0 oklch(100% 0 0 / 68%);
+  --rim-accent: inset 0 1px 0 oklch(100% 0 0 / 28%);
+  --groove: inset 0 1px 2px oklch(20% .03 315 / 14%);
+  --sheen-grad: linear-gradient(180deg, oklch(100% 0 0 / 22%) 0%, oklch(0% 0 0 / 8%) 100%);
+  --sheen-inset: inset 0 -10px 14px -10px oklch(0% 0 0 / 14%);
+  --elev-card: var(--rim-top), var(--shadow-1);
+  --elev-hero: var(--rim-top), var(--shadow-2);
+  --elev-float: var(--rim-top), var(--shadow-3);
+  --glow-plum: 0 3px 10px color-mix(in oklch, var(--plum) 32%, transparent);
+  --glow-sage: 0 2px 8px color-mix(in oklch, var(--sage) 32%, transparent);
+  --press-3d: 0 4px 0 color-mix(in oklch, var(--plum) 68%, black);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --rim-top: inset 0 1px 0 oklch(100% 0 0 / 10%);
+    --rim-accent: inset 0 1px 0 oklch(100% 0 0 / 18%);
+    --groove: inset 0 1px 3px oklch(5% .01 315 / 45%);
+    --elev-card: var(--rim-top);
+    --elev-hero: var(--rim-top);
+    --elev-float: var(--rim-top), 0 12px 32px oklch(5% .01 315 / 55%);
+  }
+}
+:root[data-theme="dark"] {
+  --rim-top: inset 0 1px 0 oklch(100% 0 0 / 10%);
+  --rim-accent: inset 0 1px 0 oklch(100% 0 0 / 18%);
+  --groove: inset 0 1px 3px oklch(5% .01 315 / 45%);
+  --elev-card: var(--rim-top);
+  --elev-hero: var(--rim-top);
+  --elev-float: var(--rim-top), 0 12px 32px oklch(5% .01 315 / 55%);
+}
+
+/* 2. Boutons */
+button {
+  color: var(--on-accent);
+  box-shadow: var(--rim-accent), 0 2px 4px color-mix(in oklch, var(--plum) 26%, transparent);
+  transition: transform .22s var(--spring), filter .15s ease, box-shadow .15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.06); }
+button:active:not(:disabled) {
+  transform: scale(.97) translateY(1px);
+  box-shadow: inset 0 2px 4px oklch(15% .03 315 / 25%);
+  transition-duration: .08s;
+}
+button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+/* Boutons plats : pas d'ombre, ni au repos ni à l'appui */
+:is(button.ghost, button.x, .ib, .iconbtn, nav.tabs button, .fsets button, .chk, .strt, .circbtn),
+:is(button.ghost, button.x, .ib, .iconbtn, nav.tabs button, .fsets button, .chk, .strt, .circbtn):active:not(:disabled) {
+  box-shadow: none;
+}
+
+/* 3. Cartes */
+.box, .mcard, .inscard {
+  box-shadow: var(--elev-card);
+  transition: transform .25s var(--spring), border-color .2s ease, box-shadow .2s ease;
+}
+.mcard:hover, .inscard:hover { border-color: var(--line-strong); box-shadow: var(--elev-hero); }
+.mcard:active, .inscard:active, .planbtn:active { transform: scale(.96); }
+
+/* 4. Compteur calorique et jauges */
+.meter {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(130% 95% at 0% 0%, color-mix(in oklch, var(--plum-soft) 70%, transparent) 0%, transparent 60%),
+    var(--card);
+  box-shadow: var(--elev-hero);
+}
+.meter .left-num {
+  font-size: clamp(2.15rem, 6vw, 2.5rem) !important;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color var(--dur-3) var(--ease);
+}
+.bar > :first-child { font-weight: 600; }
+.track, .insbar {
+  background: color-mix(in oklch, var(--plum) 11%, var(--bg));
+  box-shadow: var(--groove);
+}
+/* Reflet en ::before : compatible avec style="background:…" inline */
+.fill, .insbar i {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--rim-accent);
+  transition: width .5s var(--ease);
+}
+.fill::before, .insbar i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sheen-grad);
+  pointer-events: none;
+}
+.fill.is-complete::after,
+.fill[style*="width: 100%"]::after,
+.fill[style*="width:100%"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, oklch(100% 0 0 / 35%), transparent);
+  transform: translateX(-100%);
+  animation: macroShine 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes macroShine {
+  0%, 60% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* 5. Focus (tailles inchangées : 0.91r ; rayons W7 / concentriques) */
+.fdots i { transition: width .35s var(--spring), background-color .25s ease; }
+.fdots i.on { width: 20px; }
+.fsets button { transition: transform .25s var(--spring), background-color .2s ease, border-color .2s ease; }
+.fsets button:active { transform: scale(.9); }
+.fsets button.cur { background: var(--plum-soft); transform: scale(1.04); }
+.fset {
+  background: color-mix(in oklch, var(--plum-soft) 35%, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: calc(var(--r-lg) - var(--sp-2));
+  box-shadow: var(--groove);
+}
+.fflds input {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: calc(var(--r-lg) - var(--sp-2) - .25rem);
+  box-shadow: var(--shadow-1);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.fflds input:focus {
+  outline: none;
+  border-color: var(--plum);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--plum) 20%, transparent);
+}
+.fdone {
+  box-shadow: var(--rim-accent), var(--press-3d), var(--glow-plum);
+  transition: transform .1s ease, box-shadow .1s ease, filter .15s ease;
+}
+.fdone:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 4px oklch(15% .03 315 / 30%);
+}
+.fnext {
+  background: transparent;
+  color: var(--plum);
+  border: 1.5px solid var(--line-strong);
+  box-shadow: none;
+}
+.fnext:active:not(:disabled) { background: var(--plum-soft); transform: scale(.98); }
+.chk { transition: transform .3s var(--spring), background .2s ease; }
+.chk.on { box-shadow: var(--glow-sage); transform: scale(1.04); }
+
+/* 6. Minuteur, barre d'entraînement, navigation */
+.restbox {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--plum) 92%, white) 0%, var(--plum) 100%);
+  border: 1px solid oklch(100% 0 0 / 18%);
+  border-radius: var(--r-pill);
+  box-shadow: var(--rim-accent), 0 10px 26px color-mix(in oklch, var(--plum) 38%, black);
+}
+.restbar {
+  background: linear-gradient(90deg, oklch(100% 0 0 / 10%) 0%, oklch(100% 0 0 / 24%) 100%);
+  border-right: 2px solid oklch(100% 0 0 / 55%);
+  box-shadow: 4px 0 12px oklch(100% 0 0 / 20%);
+  pointer-events: none;
+}
+.restbox > *:not(.restbar) { position: relative; z-index: 1; }
+.restbox button {
+  background: oklch(100% 0 0 / 16%);
+  border: 1px solid oklch(100% 0 0 / 15%);
+  border-radius: var(--r-pill);
+  box-shadow: none;
+}
+.restbox button:active { transform: scale(.92); }
+nav.tabs {
+  background: color-mix(in oklch, var(--card) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: var(--rim-top);
+}
+nav.tabs button svg, nav.tabs button .ic {
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
+  box-sizing: content-box;
+}
+nav.tabs button.on svg, nav.tabs button.on .ic {
+  background: color-mix(in oklch, var(--plum) 14%, transparent);
+}
+.livebar {
+  border-radius: var(--r-pill);
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border-color: var(--line-strong);
+  box-shadow: var(--elev-float);
+}
+.livebar .lbdot { animation: livePulse 2.2s ease-in-out infinite; }
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(63, 191, 106, .25); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px rgba(63, 191, 106, .08); transform: scale(1.08); }
+}
+.livebar .lbplay { box-shadow: var(--rim-accent), var(--glow-plum); transition: transform .2s var(--spring); }
+
+/* 7. Recettes */
+.rtile { transition: transform .25s var(--spring); }
+.rtile:active { transform: scale(.96); }
+.rtile:hover b { color: var(--plum); }
+.rimg {
+  border: 1px solid var(--line);
+  background-image: radial-gradient(circle at 50% 35%, oklch(100% 0 0 / 42%) 0%, oklch(0% 0 0 / 5%) 100%);
+  box-shadow: var(--elev-card);
+  transition: transform .3s var(--spring), box-shadow .2s ease;
+}
+.rtile:hover .rimg { transform: translateY(-2px); box-shadow: var(--elev-hero); }
+:root[data-theme="dark"] .rimg {
+  background-image: radial-gradient(circle at 50% 35%, oklch(100% 0 0 / 10%) 0%, oklch(0% 0 0 / 18%) 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rimg {
+    background-image: radial-gradient(circle at 50% 35%, oklch(100% 0 0 / 10%) 0%, oklch(0% 0 0 / 18%) 100%);
+  }
+}
+.radded { border: 2px solid var(--card); box-shadow: var(--glow-plum); }
+
+/* 8. Contrôles, sheets, courses, stats, calendrier */
+.tog { background: color-mix(in oklch, var(--ink) 14%, var(--bg)); box-shadow: var(--groove); }
+.tog:checked { box-shadow: var(--groove), var(--glow-sage); }
+.tog::after { transition: left .28s var(--spring), width .15s ease; }
+.tog:active::after { width: 25px; }
+.chip, .trio button {
+  box-shadow: var(--elev-card);
+  transition: transform .25s var(--spring), background-color .2s ease, border-color .2s ease;
+}
+.chip:active, .trio button:active, .calday:not(:disabled):active, button.hcday:active { transform: scale(.93); }
+.chip.on { color: var(--on-accent); box-shadow: var(--rim-accent), var(--glow-plum); }
+.trio button.on { box-shadow: inset 0 0 0 1px var(--plum); }
+/* Sheet : 0.90m respecté (--surface-2 et padding-top 1.1rem non touchés) */
+.sheet { box-shadow: var(--elev-float); }
+.grab {
+  border-radius: var(--r-pill);
+  background: var(--line-strong);
+  transition: width .25s var(--spring), background-color .2s ease;
+}
+.grab:hover { width: 52px; background: color-mix(in oklch, var(--plum) 45%, var(--line-strong)); }
+.gitem input[type=checkbox] {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  box-shadow: var(--groove);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .28s var(--spring);
+}
+.gitem input[type=checkbox]:checked {
+  background: var(--sage);
+  border-color: var(--sage);
+  box-shadow: var(--rim-accent), var(--glow-sage);
+}
+.gitem input[type=checkbox]::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid var(--on-accent);
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) scale(0);
+  margin-top: -2px;
+  transition: transform .18s var(--spring);
+}
+.gitem input[type=checkbox]:checked::after { transform: rotate(45deg) scale(1); }
+.stp { background: var(--card); border-color: var(--line-strong); box-shadow: var(--elev-card); }
+.stp button {
+  background: color-mix(in oklch, var(--plum-soft) 65%, transparent);
+  border-radius: 50%;
+  transition: transform .2s var(--spring), background-color .15s ease, color .15s ease;
+}
+.stp button:hover { background: var(--plum); color: var(--on-accent); }
+.stp button:active { transform: scale(.84); }
+/* .dd / .hcdot ont un background inline : reflet en box-shadow, pas en background-image */
+.dd, .hcdot { box-shadow: var(--rim-accent), var(--sheen-inset), 0 2px 6px oklch(15% .03 315 / 18%); }
+.hcdot { transition: transform .25s var(--spring), box-shadow .2s ease; }
+button.hcday:hover .hcdot { transform: translateY(-2px) scale(1.05); }
+.hcdot sup { border: 2px solid var(--card); box-shadow: 0 2px 4px oklch(15% .03 315 / 25%); }
+.calday { border-radius: var(--r-lg); transition: transform .25s var(--spring), background-color .2s ease; }
+.calday.sel { box-shadow: inset 0 0 0 1.5px var(--plum); }
+.spark { filter: drop-shadow(0 4px 6px color-mix(in oklch, var(--plum) 16%, transparent)); }
+
+/* 9. Clavier (la réduction des animations est déjà globale en 0.92c) */
+button:focus-visible, .chip:focus-visible, .trio button:focus-visible,
+.calday:focus-visible, button.hcday:focus-visible, .stp button:focus-visible,
+.gitem input[type=checkbox]:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+</style>
+<style id="bk-polish-fix">
+/* 0.92d · fixes after testing bk-polish-v2 (Serena, 10 Dec) */
+/* 1. selected chips keep their plum text (white on the pale chip was unreadable) */
+.chip.on { color: var(--plum); }
+/* 2. flat buttons stay flat: unselected selector tabs, See all, week strip, small / badge / toggle buttons */
+:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small),
+:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small):active:not(:disabled) {
+  box-shadow: none;
+}
+/* 3. the tab bar is 8 px taller: lift what floats above it by the same amount */
+.livebar { bottom: calc(4.6rem + 8px + env(safe-area-inset-bottom, 0px)); }
+#fab { bottom: calc(4.4rem + 8px + env(safe-area-inset-bottom, 0px)); }
+body.haslive #fab { bottom: calc(9.2rem + 8px + env(safe-area-inset-bottom, 0px)); }
+#restpill:not(.inflow) { bottom: calc(4.4rem + 8px + env(safe-area-inset-bottom, 0px)); }
+</style>
 </head>
 <body>
 <main id="app"></main>
@@ -6300,7 +6617,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92c beta";
+const APP_VERSION="0.92d beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
