@@ -2,6 +2,9 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92h beta · 2026-12-10 · Fix: Settings › Data rows all look the same
+- Settings › Data: "Restore from backup" and "Import workouts (CSV)" were flat while the other rows (Download backup, Automatic copies, Export, Redo setup) had the raised card look. Cause: **0.92d**'s polish layer gives its relief to every `button`, and these two rows are `<label class="sheetbtn">` (they open a file picker). `label.sheetbtn` now gets the same relief, hover and press as the button rows, plus a focus outline. Also fixes "Photo of my meal" and "Add photo" in their sheets. Checked in light and dark: same shadow on all six rows (before: none on the two labels). (Serena, 10 Dec)
+
 ## 0.92g beta · 2026-12-10 · Old automatic copies are kept until you delete them (urgent fix to 0.92f)
 - Copies made before 0.92f (before 0.85a, before 0.91e, before exercise catalog v4 / v5) are **never removed or overwritten automatically** any more. "Keep the 2 most recent" only applies to copies made from 0.92f on. If an update would need the same name, the new copy gets its own name. (`bkIsOld()`, `bkPrune()`, `preBackup()`)
 - Settings › Data › **Automatic copies on this phone**: old copies are marked "Old copy" (", downloaded" once you download them), and a **Delete old copies** button removes them after asking (it says how many haven't been downloaded yet). (`bkDelOld()`)

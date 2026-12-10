@@ -1439,6 +1439,12 @@ button:focus-visible, .chip:focus-visible, .trio button:focus-visible,
 #fab { bottom: calc(4.4rem + 8px + env(safe-area-inset-bottom, 0px)); }
 body.haslive #fab { bottom: calc(9.2rem + 8px + env(safe-area-inset-bottom, 0px)); }
 #restpill:not(.inflow) { bottom: calc(4.4rem + 8px + env(safe-area-inset-bottom, 0px)); }
+
+/* 0.92h (🐞 chat 2): file-picker rows are <label class="sheetbtn"> (Restore from backup, Import workouts, Photo of my meal, Add photo), not <button>, so the global button relief above never reached them. Same relief, hover and press as the button rows. */
+label.sheetbtn{box-shadow:var(--rim-accent),0 2px 4px color-mix(in oklch,var(--plum) 26%,transparent);transition:transform .22s var(--spring),filter .15s ease,box-shadow .15s ease}
+label.sheetbtn:hover{filter:brightness(1.06)}
+label.sheetbtn:active{transform:scale(.97) translateY(1px);box-shadow:inset 0 2px 4px oklch(15% .03 315 / 25%);transition-duration:.08s}
+label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -6660,7 +6666,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92g beta";
+const APP_VERSION="0.92h beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
