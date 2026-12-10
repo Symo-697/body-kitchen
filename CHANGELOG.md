@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92g beta · 2026-12-10 · Old automatic copies are kept until you delete them (urgent fix to 0.92f)
+- Copies made before 0.92f (before 0.85a, before 0.91e, before exercise catalog v4 / v5) are **never removed or overwritten automatically** any more. "Keep the 2 most recent" only applies to copies made from 0.92f on. If an update would need the same name, the new copy gets its own name. (`bkIsOld()`, `bkPrune()`, `preBackup()`)
+- Settings › Data › **Automatic copies on this phone**: old copies are marked "Old copy" (", downloaded" once you download them), and a **Delete old copies** button removes them after asking (it says how many haven't been downloaded yet). (`bkDelOld()`)
+- Note: 0.92f, opened on a phone, may already have removed the oldest copies (before 0.85a / before 0.91e) about 5 s after opening; those can't be brought back by the app.
+- EN + FR. No change to your data or imported history.
+
 ## 0.92f beta · 2026-12-10 · Automatic copies you can trust (audit I1, I2, I3)
 - **Before a restore:** restoring a backup (file or automatic copy) first saves a copy of your current data on the phone. If that copy can't be saved, nothing is replaced and the app says so. (`importText()`)
 - **Before an update changes your data** (exercise catalog…): the app no longer saves the changed data until the automatic copy is really written. If the copy fails, a red banner says your changes are on hold, with **Download** (the copy) and **Continue**; close the app instead and it simply tries again next time. (`preBackup()`)

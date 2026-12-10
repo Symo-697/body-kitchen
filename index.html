@@ -6660,7 +6660,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92f beta";
+const APP_VERSION="0.92g beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6786,17 +6786,24 @@ async function idbKeys(){const d=await idb();return new Promise((res,rej)=>{cons
 function preBackup(key,note,o){o=o||{};if(_loadFail)return Promise.resolve(false);let snap;
  try{snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),at:Date.now()+(_bkSeq++)/1000,note,core:S.core,body:S.body,logs:S.logs})}catch(e){console.error("preBackup",e);return Promise.resolve(false)}
  _bkHold++;const lim=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000));
- return Promise.race([idbPut(key,snap),lim]).then(()=>{bkRelease();bkPrune(key).catch(e=>console.warn("bkPrune",e));return true},
+ /* 0.92g: a copy made before 0.92f (no "at") is never overwritten: the new one gets "<key>-<time>" */
+ const put=idbGet(key).catch(()=>undefined).then(v=>{if(v!==undefined&&bkIsOld(v))key=key+"-"+Date.now();return idbPut(key,snap)});
+ return Promise.race([put,lim]).then(()=>{bkRelease();bkPrune(key).catch(e=>console.warn("bkPrune",e));return true},
   e=>{console.error("preBackup "+key,e);if(o.soft){bkRelease();return false}_bkFails.push({key,snap});bkFailShow();return false})}
 function bkRelease(){if(_bkHold>0)_bkHold--;if(!_bkHold&&_saveQueued){_saveQueued=false;localSave()}}
-/* newest first: [{key,at,day,note}] read from the start of each copy */
+/* 0.92g · Serena: copies made before 0.92f (old format, no "at": pre-0.85a, pre-0.91e, pre-catalog-4/5) are never removed or
+   overwritten automatically; only bkDelOld() (Settings › Data › Automatic copies › Delete old copies, after a confirmation) removes them.
+   BK_KEEP applies to new copies only. */
+function bkIsOld(v){return!(typeof v==="string"&&/"at":[\d.]/.test(v.slice(0,400)))}
+let _bkDl=new Set();
+/* newest first: [{key,at,day,note,old}] read from the start of each copy */
 async function bkInfo(){const keys=(await idbKeys()).filter(k=>typeof k==="string"&&/^backup-pre-/.test(k));const out=[];
  for(const key of keys){let v;try{v=await idbGet(key)}catch(e){continue}const h=typeof v==="string"?v.slice(0,400):"";
   const at=+((/"at":([\d.]+)/.exec(h)||[])[1])||0,day=(/"exported":"([^"]*)"/.exec(h)||[])[1]||"",note=(/"note":"([^"]*)"/.exec(h)||[])[1]||"";
-  out.push({key,at:at||(Date.parse(day+"T00:00")||0),day,note})}
+  out.push({key,at:at||(Date.parse(day+"T00:00")||0),day,note,old:bkIsOld(v)})}
  return out.sort((a,b)=>b.at-a.at||(a.key<b.key?1:-1))}
-async function bkPrune(keep){if(_loadFail)return;const L=await bkInfo();if(L.length<=BK_KEEP)return;const K=new Set(L.slice(0,BK_KEEP).map(x=>x.key));if(keep)K.add(keep);
- for(const x of L)if(!K.has(x.key))await idbDel(x.key)}
+async function bkPrune(keep){if(_loadFail)return;const L=(await bkInfo()).filter(x=>!x.old);if(L.length<=BK_KEEP)return;const K=new Set(L.slice(0,BK_KEEP).map(x=>x.key));if(keep)K.add(keep);
+ for(const x of L)if(!K.has(x.key)&&!x.old)await idbDel(x.key)}
 setTimeout(()=>{if(!_loadFail&&!_bkHold)bkPrune(null).catch(e=>console.warn("bkPrune",e))},5000);
 function bkFailShow(){let b=document.getElementById("bkfail");if(!_bkFails.length){if(b)b.remove();return}
  if(!b){b=document.createElement("div");b.id="bkfail";b.setAttribute("role","alert");document.body.appendChild(b)}
@@ -6809,9 +6816,14 @@ function bkLabel(x){const k=x.key.replace(/^backup-pre-/,"");if(/^import/.test(k
 async function bkSheet(){let L=[];try{L=await bkInfo()}catch(e){console.warn("bkInfo",e)}
  const when=x=>x.at&&x.at>Date.parse(x.day+"T00:00")?new Date(x.at).toLocaleString(LOC(),{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):x.day;
  openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">‹</button><b>${LL("Automatic copies","Copies automatiques")}</b><span></span></div>
- <p class="muted" style="margin:.2rem 0 .8rem">${LL("Made on this phone before an update changes your data, and before a restore. The 2 most recent are kept. They stay on this phone only: download a backup to keep one elsewhere.","Faites sur ce téléphone avant qu'une mise à jour modifie tes données, et avant une restauration. Les 2 plus récentes sont gardées. Elles restent uniquement sur ce téléphone : télécharge une sauvegarde pour en garder une ailleurs.")}</p>
- ${L.length?L.map(x=>`<div class="box"><b>${esc(bkLabel(x))}</b><br><span class="muted" style="font-size:.85rem">${esc(when(x))}</span><div class="row" style="margin-top:.6rem;justify-content:flex-end"><button class="ghost" onclick="bkDownload(${esc(JSON.stringify(x.key))})">${LL("Download","Télécharger")}</button><button onclick="bkRestore(${esc(JSON.stringify(x.key))})">${LL("Restore","Restaurer")}</button></div></div>`).join(""):`<p class="muted">${LL("No automatic copy on this phone yet.","Pas encore de copie automatique sur ce téléphone.")}</p>`}`)}
-async function bkDownload(key){try{const v=await idbGet(key);if(typeof v!=="string")throw 0;await dlText(v,`body-kitchen-${key}.json`)}catch(e){toast(LL("Couldn't read this copy.","Impossible de lire cette copie."))}}
+ <p class="muted" style="margin:.2rem 0 .8rem">${LL("Made on this phone before an update changes your data, and before a restore. The 2 most recent are kept; older copies (made before 0.92f) are kept until you delete them. They stay on this phone only: download a backup to keep one elsewhere.","Faites sur ce téléphone avant qu'une mise à jour modifie tes données, et avant une restauration. Les 2 plus récentes sont gardées ; les anciennes copies (d'avant la 0.92f) restent jusqu'à ce que tu les supprimes. Elles restent uniquement sur ce téléphone : télécharge une sauvegarde pour en garder une ailleurs.")}</p>
+ ${L.length?L.map(x=>`<div class="box"><b>${esc(bkLabel(x))}</b><br><span class="muted" style="font-size:.85rem">${esc(when(x))}</span>${x.old?`<br><span class="muted" style="font-size:.85rem">${esc(LL("Old copy","Ancienne copie")+(_bkDl.has(x.key)?LL(", downloaded",", téléchargée"):""))}</span>`:""}<div class="row" style="margin-top:.6rem;justify-content:flex-end"><button class="ghost" onclick="bkDownload(${esc(JSON.stringify(x.key))})">${LL("Download","Télécharger")}</button><button onclick="bkRestore(${esc(JSON.stringify(x.key))})">${LL("Restore","Restaurer")}</button></div></div>`).join(""):`<p class="muted">${LL("No automatic copy on this phone yet.","Pas encore de copie automatique sur ce téléphone.")}</p>`}
+ ${L.some(x=>x.old)?`<button class="ghost" style="width:100%;margin-top:.4rem;color:var(--danger)" onclick="bkDelOld()">${LL("Delete old copies","Supprimer les anciennes copies")}</button>`:""}`)}
+async function bkDownload(key){try{const v=await idbGet(key);if(typeof v!=="string")throw 0;await dlText(v,`body-kitchen-${key}.json`);_bkDl.add(key);if(document.getElementById("sheetmodal"))bkSheet()}catch(e){toast(LL("Couldn't read this copy.","Impossible de lire cette copie."))}}
+async function bkDelOld(){if(_loadFail)return;let L=[];try{L=(await bkInfo()).filter(x=>x.old)}catch(e){toast(LL("Couldn't read the copies.","Impossible de lire les copies."));return}if(!L.length)return;
+ const nd=L.filter(x=>!_bkDl.has(x.key)).length;
+ if(!await ask(LL(`Delete the ${L.length} old copies from this phone? This can't be undone.`+(nd?` ${nd} of them haven't been downloaded yet.`:""),`Supprimer les ${L.length} anciennes copies de ce téléphone ? C'est définitif.`+(nd?` ${nd} n'ont pas encore été téléchargées.`:""))))return;
+ for(const x of L){try{await idbDel(x.key)}catch(e){console.warn("bkDelOld",e)}}flash(LL("Old copies deleted","Anciennes copies supprimées"));bkSheet()}
 async function bkRestore(key){let v;try{v=await idbGet(key);if(typeof v!=="string")throw 0}catch(e){toast(LL("Couldn't read this copy.","Impossible de lire cette copie."));return}closeSheet();return importText(v)}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 
