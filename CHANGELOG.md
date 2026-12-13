@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92k beta · 2026-12-13 · After a workout: choose which changes to keep
+- "You changed this workout" now lists **every** change (no more "and 3 more") with a checkbox each: exercise added, exercise not done (remove it), exercise order, sets / set types per exercise, supersets, progression method. All ticked by default; untick what should stay as before. Button: "Keep all changes" / "Keep 2 of 4" / "Change nothing"; "Untick all" / "Tick all"; "Change something" applies the ticked ones then opens Edit workout; "Keep the plan as it was" unchanged. Undo bar as before (Serena).
+- An added exercise and a skipped one are two separate ticks (no "swapped for" pairing), so one can be kept without the other.
+- Fix (since 0.89j): keeping the sets done no longer drops the plan's warm-up / feeder sets (Leg Press 2 W + 3 sets + 1 extra became 4 sets; now 2 W + 4).
+- Checked at 390 and 320 px, light and dark; history never changes.
+
 ## 0.92j beta · 2026-12-10 · Tab bar: one plum pill, smaller icons
 - 0.92d drew the plum pill twice (on the `.ic` span and on its `svg`): a pale pill with a darker one inside. Now one pill, on the span: 52 × 30 px, same plum as the darker part before (26 %), pill-shaped (Serena: not round). Icons 20 px instead of 24 (all 4 tabs).
 - On press only the icon shrinks (scale .86); the pill and the button stay still.

@@ -6689,7 +6689,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92j beta";
+const APP_VERSION="0.92k beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7658,6 +7658,76 @@ function pillAll(noAnim){if(_pillMO)_pillMO.disconnect();try{document.querySelec
  if(typeof ResizeObserver!=="undefined")_pillRO=new ResizeObserver(es=>{requestAnimationFrame(()=>es.forEach(e=>{const s=e.target,p=s.querySelector(":scope>.segpill");if(s.isConnected&&p&&p._st&&p._st.W!==s.clientWidth)pillSync(s,true)}))});
  _pillMO.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","data-theme"]});
  requestAnimationFrame(()=>pillAll(true));try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>pillAll(true))}catch(e){}})();
+/* 0.92k · Serena (13 Dec): after a workout, every change is listed with a checkbox, so she keeps exactly the ones she wants;
+   the others stay as in the saved workout. wkChanges now returns items {id,t,…}; lines = labels (kept for old callers).
+   ids: add:<name> · rm:<name> · sw:<j> (from → to) · order · sets:<name> · ss · prog:<name>. wkSelApply(ch, Set of ids) builds the new plan. */
+function wkChanges(a){const {w,plan,live,ssMap}=wkStruct(a);const fr=LANG()==="fr";const items=[];const P=(id,t,x)=>items.push({id,t,...(x||{})});
+ const planNames=plan.map(e=>e.name),liveNames=live.map(e=>e.name);
+ const added=liveNames.filter(n=>!planNames.includes(n)),removed=planNames.filter(n=>!liveNames.includes(n));
+ added.forEach(n=>P("add:"+n,fr?`${n} ajouté`:`${n} added`,{name:n}));removed.forEach(n=>P("rm:"+n,fr?`${n} pas fait (le retirer)`:`${n} not done (remove it)`,{name:n}));/* one tick per exercise (no "swapped for" pairing: she may keep one and not the other) */
+ const common=liveNames.filter(n=>planNames.includes(n));const po=planNames.filter(n=>common.includes(n));
+ if(common.join("|")!==po.join("|"))P("order",fr?"Ordre des exercices changé":"Exercise order changed");
+ live.forEach(e=>{const p=plan.find(x=>x.name===e.name);if(!p)return;
+  if(e.kinds.length!==p.kinds.length)P("sets:"+e.name,fr?`${e.name} : ${e.kinds.length} séries au lieu de ${p.kinds.length}`:`${e.name}: ${e.kinds.length} sets instead of ${p.kinds.length}`,{name:e.name});
+  else if(e.kinds.join(",")!==p.kinds.join(","))P("sets:"+e.name,fr?`${e.name} : types de séries changés`:`${e.name}: set types changed`,{name:e.name})});
+ const ssP=ssMap(plan.filter(e=>common.includes(e.name))),ssL=ssMap(live);if(ssP.join("|")!==ssL.join("|"))P("ss",fr?"Supersets changés":"Supersets changed");
+ let prog=[];try{prog=((wkDiff(a)||{}).items||[]).filter(x=>x.kind==="prog")}catch(e){}
+ prog.forEach(x=>P("prog:"+x.name,fr?`${x.name} : méthode « ${progLabel(x.prog)} »`:`${x.name}: “${progLabel(x.prog)}” method`,{name:x.name,prog:x.prog}));
+ return{day:a.day,items,lines:items.map(x=>x.t),prog,a:JSON.parse(JSON.stringify(a))}}
+/* one exercise rebuilt from what was done (same rules as 0.89j's wkMatchApply) */
+/* 0.92k: the plan's warm-up / feeder sets (W, FE) are kept in front (before, 0.89j dropped them: 2 W + 3 sets became 4 sets) */
+function wkFromLive(e,old,day){const n=e.kinds.length;const special=e.kinds.some(k=>k);let pe;const isW=t=>t==="W"||t==="FE";const base=(o,m)=>{const d=setsFor(o)-o.sets;return Math.max(1,m-d)};
+ if(!old){pe=EX(e.name,n,e.reps||DEF_REPS[exMode(e.name)]);pe.sets=base(pe,n);if(special)pe.setTypes=e.kinds.slice()}
+ else{pe=JSON.parse(JSON.stringify(old));
+  if(pe.rows){const R=pe.rows;const WR=R.filter(r=>isW(r.t)),Wk=R.filter(r=>!isW(r.t));
+   pe.rows=WR.concat(e.kinds.map((k,j)=>{const src=Wk[j]||Wk[Wk.length-1]||R[R.length-1]||{};const o=decT(k,{});o.w=src.w??"";o.r=src.r??"";return o}));try{rowsSync(pe)}catch(x){}}
+  else{const wt=(pe.setTypes||[]).filter(isW);const mm=pe.prog||methodFor(pe,day);if(!["topback","pyramid","rpyramid","dup"].includes(mm))pe.sets=base(pe,n+wt.length);
+   if(special||wt.length)pe.setTypes=wt.concat(e.kinds);else delete pe.setTypes}}
+ return pe}
+function wkSelApply(ch,sel){const on=id=>sel.has(id);const {w,live}=wkStruct(ch.a);const L={};live.forEach(e=>L[e.name]=e);const li=n=>live.findIndex(e=>e.name===n);
+ const IT=ch.items||[];let res=w.ex.map(o=>({name:o.name,o:JSON.parse(JSON.stringify(o)),nw:false}));
+ IT.forEach(it=>{if(!on(it.id))return;
+  if(it.id.startsWith("rm:"))res=res.filter(r=>r.name!==it.name);
+  else if(it.id.startsWith("sw:")&&L[it.to]){const r={name:it.to,o:wkFromLive(L[it.to],null,ch.day),nw:true};const k=res.findIndex(x=>x.name===it.from);if(k>=0)res[k]=r;else res.push(r)}});
+ IT.filter(it=>it.id.startsWith("add:")&&on(it.id)&&L[it.name]).forEach(it=>{const r={name:it.name,o:wkFromLive(L[it.name],null,ch.day),nw:true};
+  let pos=0;for(let j=li(it.name)-1;j>=0;j--){const k=res.findIndex(x=>x.name===live[j].name);if(k>=0){pos=k+1;break}}res.splice(pos,0,r)});
+ if(on("order")){const slots=[];res.forEach((r,k)=>{if(li(r.name)>=0)slots.push(k)});const so=slots.map(k=>res[k]).sort((x,y)=>li(x.name)-li(y.name));slots.forEach((k,j)=>res[k]=so[j])}
+ res.forEach(r=>{if(!r.nw&&L[r.name]&&on("sets:"+r.name))r.o=wkFromLive(L[r.name],r.o,ch.day)});
+ IT.forEach(it=>{if(it.id.startsWith("prog:")&&on(it.id)){const r=res.find(x=>x.name===it.name);if(r)r.o.prog=it.prog}});
+ if(on("ss")){res.forEach(r=>delete r.o.ss);const ids={};res.forEach((r,j)=>{const e=L[r.name];if(!e||!e.ss||live.filter(x=>x.ss===e.ss).length<2)return;ids[e.ss]=ids[e.ss]||("ss"+Date.now().toString(36)+j);r.o.ss=ids[e.ss]})}
+ else res.forEach(r=>{if(r.nw)delete r.o.ss});
+ const cnt={};res.forEach(r=>{if(r.o.ss)cnt[r.o.ss]=(cnt[r.o.ss]||0)+1});res.forEach(r=>{if(r.o.ss&&cnt[r.o.ss]<2)delete r.o.ss});
+ w.ex=res.map(r=>r.o)}
+function wkMatchApply(ch){wkSelApply(ch,new Set((ch.items||[]).map(x=>x.id)))}
+function wkAskHTML(ch){const fr=LANG()==="fr";const IT=ch.items||[];
+ return`<div class="sheethead"><span class="sheeticon">✏️</span><h3 style="margin:0">${fr?"Tu as modifié cette séance":"You changed this workout"}</h3></div>
+ <p class="muted" style="margin:.2rem 0 .4rem">${esc(wTitle((S.core.workout[ch.day]||{}).title||ch.day))}</p>
+ <div class="wkchtop"><span class="muted">${fr?"Coche ce que tu veux garder dans la séance":"Tick what to keep in the saved workout"}</span><button class="ghost wkchall" onclick="wkSelAll()">${fr?"Tout décocher":"Untick all"}</button></div>
+ <div class="box wkchbox">${IT.map(it=>`<label class="sheetbtn wkchrow"><input type="checkbox" checked data-wk="${esc(it.id)}" onchange="wkSelCount()"><span>${esc(it.t)}</span></label>`).join("")}</div>
+ <div class="wkchb"><button id="wkselgo" onclick="wkAnswer('sel')">${wkSelLabel(IT.length,IT.length)}</button>
+ <button class="ghost" onclick="wkAnswer('edit')">${fr?"Modifier quelque chose":"Change something"}</button>
+ <button class="ghost" onclick="wkAnswer('keep')">${fr?"Garder le plan tel quel":"Keep the plan as it was"}</button></div>
+ <p class="muted" style="font-size:.8rem;margin:.6rem 0 0">${fr?"Ce qui n'est pas coché reste comme avant. Seule la séance enregistrée change, jamais l'historique.":"Anything unticked stays as before. Only the saved workout changes, never your history."}</p>`}
+function wkSelLabel(n,t){const fr=LANG()==="fr";if(!n)return fr?"Ne rien changer":"Change nothing";if(n===t)return fr?"Tout garder":"Keep all changes";return fr?`Garder ${n} sur ${t}`:`Keep ${n} of ${t}`}
+function wkSelSet(){return new Set([...document.querySelectorAll('.wkchbox input[data-wk]')].filter(x=>x.checked).map(x=>x.dataset.wk))}
+function wkSelCount(){const all=document.querySelectorAll('.wkchbox input[data-wk]');const n=wkSelSet().size;const b=document.getElementById("wkselgo");if(b)b.textContent=wkSelLabel(n,all.length);
+ const t=document.querySelector(".wkchall");if(t)t.textContent=n?LL("Untick all","Tout décocher"):LL("Tick all","Tout cocher")}
+function wkSelAll(){const all=[...document.querySelectorAll('.wkchbox input[data-wk]')];const v=!all.some(x=>x.checked);all.forEach(x=>x.checked=v);wkSelCount()}
+function wkAnswer(m){const ch=window._wkCh;if(!ch)return;const k=ch.day;const orig=JSON.stringify(S.core.workout[k]);
+ const sel=m==="match"?new Set((ch.items||[]).map(x=>x.id)):(m==="sel"||m==="edit")?wkSelSet():null;
+ window._wkAsk=false;
+ if(m==="keep"||(m==="sel"&&!sel.size)){closeSheet();wkGoOnce();return}
+ if(m==="sel"||m==="match"){wkSelApply(ch,sel);save("core");closeSheet();render();_wkUndo={k,orig};wkGoOnce();
+  const all=sel.size===(ch.items||[]).length;
+  setTimeout(()=>snackUndo(all?LL("Workout updated","Séance mise à jour"):LL(`${sel.size} change${sel.size>1?"s":""} kept`,`${sel.size} modification${sel.size>1?"s":""} gardée${sel.size>1?"s":""}`),()=>{if(_wkUndo&&_wkUndo.k===k){S.core.workout[k]=JSON.parse(_wkUndo.orig);_wkUndo=null;save("core");render();flash(LL("Back to the old plan","Ancien plan remis"))}}),300);return}
+ if(m==="edit"){wkSelApply(ch,sel);closeSheet();window._wkPending={k,orig};setTimeout(()=>{wkEdit(k);window._wkSnap={k,j:orig}},MT.exit+40)}}
+(function(){const st=document.createElement("style");st.textContent=`
+.wkchtop{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 .4rem;font-size:.85rem}
+.wkchtop .wkchall{flex:none;font-size:.85rem;padding:.35rem .6rem;min-height:44px;box-shadow:none}
+.wkchbox{padding:.3rem 1rem;margin:0 0 .9rem}
+.wkchrow{font-size:.95rem;font-weight:500;gap:.75rem;min-height:44px;cursor:pointer}
+.wkchrow input{accent-color:var(--plum);width:20px;height:20px;flex:none;margin:0}
+.wkchrow span{min-width:0;overflow-wrap:anywhere}`;document.head.appendChild(st)})();
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
