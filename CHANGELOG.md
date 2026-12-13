@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92n beta · 2026-12-13 · Stretches play in a full-screen pop-up, one at a time
+- Tapping ▶ Start (or a stretch's ▶) opens a full-screen pop-up with one stretch at a time: name, side / direction, a big countdown, progress bar, "Next: …", stop / pause / skip, "2 / 6" and progress dots. It moves to the next stretch on its own (same timing, sounds and get-ready time as before); ✕ goes back to the list; it closes after the last stretch. No more scrolling inside the Focus card while stretching (Serena).
+- White text on plum (hold) / blue (get ready) in light and dark; fits 390 × 844, 375 × 667 and 320 × 568; instant with reduced motion.
+
 ## 0.92m beta · 2026-12-13 · Stats: weekly sets chart on the body map; Edit workout counts working sets
 - Progress › Stats: the body map is now a 2-slide carousel. Swipe (or tap a dot) to see this week's sets per muscle group as a radar (same chart as Live workout stats), with the week's total. Slides the same height, nothing overflows; dots are 28 × 44 px taps (Serena).
 - Edit workout: the "N sets" under each exercise counts working sets only (no warm-up W / feeder FE), e.g. Lever Hip Thrust with 1 W + 3 sets shows "3 sets" (Serena).

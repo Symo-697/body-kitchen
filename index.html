@@ -6692,7 +6692,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92m beta";
+const APP_VERSION="0.92n beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7759,6 +7759,42 @@ function bhGo(b,i){const sc=b.closest(".bhwrap").querySelector(".bhscroll");sc.s
 .bhdot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line-strong);transition:background var(--t-micro,.18s) var(--e-out,ease-out),transform var(--t-micro,.18s) var(--e-out,ease-out)}
 .bhdot.on::before{background:var(--ink);transform:scale(1.15)}
 @media (prefers-reduced-motion:reduce){.bhdot::before{transition:none}}`;document.head.appendChild(st)})();
+/* 0.92n · Serena (13 Dec): a running stretch plays in a full-screen pop-up, one stretch at a time (no scrolling inside the Focus card).
+   strPaint still builds the player (#strplay, ids unchanged for strPaintRun); strOvSync moves it into #strov (fixed, 100dvh) while STR.run is on,
+   with the phase, "2 / 6", progress dots and ✕ (= strStop, back to the list). Removed when the run stops, the list closes or the last stretch ends. */
+function strOvSync(){const p=document.getElementById("strplay");let ov=document.getElementById("strov");
+ if(!STR||!STR.run||!p){if(ov){ov.remove();document.body.classList.remove("strfs")}return}
+ const fresh=!ov;if(fresh){ov=document.createElement("div");ov.id="strov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);document.body.classList.add("strfs")}
+ const L=strCur(STR.day,STR.ph);const i=STR.run.i;const d=STR.live&&A()?((A().str||{})[STR.ph]||{}):{};
+ ov.setAttribute("aria-label",STR.ph==="pre"?LL("Pre-workout stretches","Étirements d'avant séance"):LL("Post-workout stretches","Étirements d'après séance"));
+ ov.innerHTML=`<div class="strovhd"><span>${STR.ph==="pre"?LL("Pre-workout","Avant la séance"):LL("Post-workout","Après la séance")}</span><span class="strovn">${i+1} / ${L.length}</span><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="strStop()">✕</button></div>`;
+ ov.appendChild(p);
+ const dots=document.createElement("div");dots.className="strovdots";dots.setAttribute("aria-hidden","true");dots.innerHTML=L.map((_,k)=>`<i class="${k===i?"cur":d[k]?"ok":""}"></i>`).join("");ov.appendChild(dots);
+ if(fresh&&!RM())ov.animate([{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],{duration:MT.std,easing:EZ.out})}
+{const _sp=strPaint;strPaint=function(){const r=_sp.apply(this,arguments);try{strOvSync()}catch(e){console.warn("strov",e)}return r}}
+{const _sc=strClose;strClose=function(){const r=_sc.apply(this,arguments);try{strOvSync()}catch(e){}return r}}
+(function(){const st=document.createElement("style");st.textContent=`
+#strov{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;box-sizing:border-box;height:100dvh;background:oklch(40% .108 338);color:#fff;
+ padding:calc(env(safe-area-inset-top,0px) + .9rem) 1.25rem calc(env(safe-area-inset-bottom,0px) + 1.2rem);transition:background var(--dur-3,.3s) var(--ease,ease)}
+#strov:has(.strplay.prep){background:#3d6e8c}
+#strov .strovhd{display:flex;align-items:center;gap:.75rem;font-weight:600;font-size:.95rem}
+#strov .strovhd span:first-child{flex:1;opacity:.9}
+#strov .strovn{font-variant-numeric:tabular-nums;opacity:.9}
+#strov .strovhd .circbtn,#strov .strctl .circbtn{background:rgb(255 255 255 / 18%);color:#fff;border:0;box-shadow:none;min-width:44px;min-height:44px}
+#strov .strplay{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;background:transparent;color:#fff;margin:0;padding:0;border-radius:0}
+#strov .strname{font-size:clamp(1.7rem,8vw,2.6rem);line-height:1.15;overflow-wrap:anywhere}
+#strov .strlab{font-size:.95rem;margin-top:.5rem}
+#strov .strbig{font-size:clamp(5.5rem,32vw,11rem);margin:.8rem 0 1rem}
+#strov .strtrack{height:8px;background:rgb(255 255 255 / 25%)}
+#strov .strnext{font-size:1rem;margin:1.1rem 0 1.4rem}
+#strov .strctl{gap:1.4rem}
+#strov .strctl .circbtn{width:3.3rem;height:3.3rem;font-size:1.15rem}
+#strov .strctl .circbtn.big{width:4.6rem;height:4.6rem;font-size:1.6rem}
+#strov .strovdots{display:flex;justify-content:center;gap:.45rem}
+#strov .strovdots i{width:8px;height:8px;border-radius:50%;background:rgb(255 255 255 / 30%)}
+#strov .strovdots i.ok{background:rgb(255 255 255 / 70%)}
+#strov .strovdots i.cur{background:#fff;transform:scale(1.3)}
+@media (max-height:620px){#strov .strbig{font-size:clamp(4.5rem,24vw,8rem);margin:.4rem 0 .6rem}#strov .strnext{margin:.7rem 0 .9rem}}`;document.head.appendChild(st)})();
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
