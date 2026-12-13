@@ -1,0 +1,3 @@
+# 0.92q (audit I7): vendored libraries are checked by integrity hash; never change their line endings.
+vendor/*.js -text
+fonts/*.woff2 binary

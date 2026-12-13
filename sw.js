@@ -4,13 +4,15 @@
 //  - Only this app's own caches (PREFIX) are ever deleted: B&K Prep and any other page on symo-697.github.io
 //    share Cache Storage with us.
 //  - An error page (404, 5xx…) never replaces or hides the saved copy.
-//  - Third-party files are cached only for fonts and the pinned scanner / PDF libraries (RUNTIME); Open Food Facts,
-//    the Anthropic API and anything else not ours go straight to the network and are never cached.
+//  - 0.92q (audit I7): fonts and the scanner / PDF libraries are files of this site (fonts/, vendor/), precached in SHELL.
+//    Nothing from another site is ever cached (no RUNTIME list any more): Open Food Facts, the Anthropic API and anything
+//    else not ours go straight to the network. New library or font: add the file to the repo and to SHELL, never a CDN.
 //  - B&K Prep (./prep/) has its own service worker: this one leaves its requests alone.
-const CACHE = "body-kitchen-v92p";
+const CACHE = "body-kitchen-v92q";
 const PREFIX = "body-kitchen-";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
-const RUNTIME = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
+  "fonts/bricolage-latin.woff2", "fonts/bricolage-latin-ext.woff2", "fonts/figtree-latin.woff2", "fonts/figtree-latin-ext.woff2",
+  "vendor/zxing-0.21.3.min.js", "vendor/pdf-3.11.174.min.js", "vendor/pdf-3.11.174.worker.min.js"];
 const BASE = new URL("./", self.location).pathname;
 const SKIP = BASE + "prep/";
 
@@ -44,10 +46,10 @@ self.addEventListener("fetch", e => {
     e.waitUntil(net.then(() => put, () => {}).catch(() => {}));
     return;
   }
-  if (!ours && !RUNTIME.test(e.request.url)) return;
+  if (!ours) return;
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
     // clone now, before the page reads the body (a late clone fails: "body already used")
-    if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
     return res;
   })));
 });

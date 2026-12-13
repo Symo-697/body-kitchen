@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92q beta · 2026-12-13 · Fonts, barcode scanner and PDF reader come from our own site (audit I7)
+- **No more scripts or fonts from other sites:** the barcode scanner (ZXing 0.21.3), the PDF reader (pdf.js 3.11.174) and the two fonts (Figtree, Bricolage Grotesque) are now files of the app itself (`vendor/`, `fonts/`), in B&K and in B&K Prep. Before, they came from jsDelivr, cdnjs and Google Fonts with nothing checking them: a broken or hacked CDN could have read your data and AI key. The library files are the exact npm packages (checked: same bytes as the old CDN files), and the app checks them before running (`integrity`, sha384).
+- **Work offline from the first open:** fonts, scanner and PDF reader are saved with the app when it installs (B&K `body-kitchen-v92q`, Prep `bk-prep-v6`); nothing from another site is saved any more.
+- **Scanner that fails to load:** clear message (EN / FR) instead of "No camera here", and tapping Scan again really retries (before, a failed load counted as "already loaded").
+- Same look: same fonts, same weights (latin + latin-ext). No change to your data.
+- Tested in Chrome (local copy, B&K and Prep): online and with the server off: page, fonts, scanner library, PDF text; wrong hash = refused, tag removed, retry OK.
+
 ## 0.92p beta · 2026-12-13 · Offline: B&K and B&K Prep stop deleting each other's saved copy (audit I4, I5, M5, M6)
 - **B&K and B&K Prep keep their own offline copy:** each app's update used to delete the other app's saved copy (same website), so after updating one, the other wouldn't open without a connection until it was opened online again. Now each only clears its own old copies. (`sw.js` and `prep/sw.js`: `PREFIX`)
 - **An error page never replaces the saved copy:** if GitHub answers with an error (during an upload, an outage…), the app opens from its saved copy instead of an error page, and the error isn't saved. B&K Prep also no longer waits forever on a weak connection (4 s, like B&K). On update, the saved copy is taken fresh from the server, not from the browser's own short-term cache.

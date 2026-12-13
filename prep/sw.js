@@ -4,11 +4,12 @@
 //  - Only B&K Prep's own caches (PREFIX) are ever deleted: Body & Kitchen and any other page on symo-697.github.io
 //    share Cache Storage with us.
 //  - An error page (404, 5xx…) never replaces or hides the saved copy; never wait more than 4 s for the network.
-//  - Third-party files: only the fonts are cached (RUNTIME); anything else not ours goes straight to the network.
-const CACHE = "bk-prep-v5";
+//  - 0.92q (audit I7): the fonts are files of this site (../fonts/, shared with B&K), precached in SHELL. Nothing from
+//    another site is ever cached (no RUNTIME list any more). New font or library: add it to the repo and to SHELL, never a CDN.
+const CACHE = "bk-prep-v6";
 const PREFIX = "bk-prep-";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
-const RUNTIME = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
+  "../fonts/bricolage-latin.woff2", "../fonts/bricolage-latin-ext.woff2", "../fonts/figtree-latin.woff2", "../fonts/figtree-latin-ext.woff2"];
 
 self.addEventListener("install", e => {
   // cache: "reload" = take the shell from the server, not from the browser's HTTP cache (GitHub Pages keeps 10 min)
@@ -39,10 +40,10 @@ self.addEventListener("fetch", e => {
     e.waitUntil(net.then(() => put, () => {}).catch(() => {}));
     return;
   }
-  if (!ours && !RUNTIME.test(e.request.url)) return;
+  if (!ours) return;
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
     // clone now, before the page reads the body (a late clone fails: "body already used")
-    if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}); }
     return res;
   })));
 });
