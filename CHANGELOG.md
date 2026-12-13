@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92l beta · 2026-12-13 · Fix: position (PO) sets in Edit workout get one box per position
+
+- **Bug (Serena's screenshot, Lever Seated Hip Abduction):** in Edit workout a PO set had a single REPS box ("15") while PREVIOUS showed "10+10" and the live workout has one box per position. Cause: **0.69g** gave position sets one box per position (`posInputs`) in the live workout only; the Edit workout rows (`rowsHTML`, since 0.63) kept the plain reps box.
+- **Fix:** Edit workout shows one reps box per chosen position (same positions as the live workout, `posSel`), saved as "15+12" (`planPosSet`); an empty box takes its grey suggestion; an old single value ("15") counts for every position. The live workout reads these as the grey suggestions of each position box (list and Focus).
+- **Tested** (Chrome, her 1 Dec backup, 390 and 320 px, on top of 0.92k): old version = 1 box; new = 2 boxes (forward / back), typing 12 in "back" saves "15+12", live workout suggestions 15 | 12 and 15 | 15; boxes fit (51 px at 390, 39 px at 320); no page errors. Imported history untouched (plan only).
+
 ## 0.92k beta · 2026-12-13 · After a workout: choose which changes to keep
 - "You changed this workout" now lists **every** change (no more "and 3 more") with a checkbox each: exercise added, exercise not done (remove it), exercise order, sets / set types per exercise, supersets, progression method. All ticked by default; untick what should stay as before. Button: "Keep all changes" / "Keep 2 of 4" / "Change nothing"; "Untick all" / "Tick all"; "Change something" applies the ticked ones then opens Edit workout; "Keep the plan as it was" unchanged. Undo bar as before (Serena).
 - An added exercise and a skipped one are two separate ticks (no "swapped for" pairing), so one can be kept without the other.
