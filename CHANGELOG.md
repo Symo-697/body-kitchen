@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92p beta · 2026-12-13 · Offline: B&K and B&K Prep stop deleting each other's saved copy (audit I4, I5, M5, M6)
+- **B&K and B&K Prep keep their own offline copy:** each app's update used to delete the other app's saved copy (same website), so after updating one, the other wouldn't open without a connection until it was opened online again. Now each only clears its own old copies. (`sw.js` and `prep/sw.js`: `PREFIX`)
+- **An error page never replaces the saved copy:** if GitHub answers with an error (during an upload, an outage…), the app opens from its saved copy instead of an error page, and the error isn't saved. B&K Prep also no longer waits forever on a weak connection (4 s, like B&K). On update, the saved copy is taken fresh from the server, not from the browser's own short-term cache.
+- **Fonts and scanner / PDF libraries really saved for offline:** they were copied too late and the copy failed. Open Food Facts results and AI requests are no longer kept in the app's offline copy (they used to pile up there, stale). (`RUNTIME`)
+- B&K's offline worker leaves B&K Prep's pages to Prep's own worker. No change to your data.
+- Tested in Chrome (local copy): see the commit.
+
 ## 0.92o beta · 2026-12-13 · Fix: Live workout stats follows the workout; Set types list scrolls
 
 - **Bug 1 (Serena):** the Live workout stats sheet (volume and sets totals, "Sets performed" radar, big body map) didn't change while it was open: it was built once when opened (since **0.19**, when the sheet was added). Its numbers were already computed from the workout as it is now (sets added / removed, exercises added / removed), but only when the sheet was reopened. **Fix:** `lsCardsHTML()` builds the two cards from `A().ex`; `lsRefresh()` repaints them in place (same slide, `lsFit`) after every `render()` and `updLive()` while the sheet is open.
