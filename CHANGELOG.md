@@ -2,6 +2,11 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92m beta · 2026-12-13 · Stats: weekly sets chart on the body map; Edit workout counts working sets
+- Progress › Stats: the body map is now a 2-slide carousel. Swipe (or tap a dot) to see this week's sets per muscle group as a radar (same chart as Live workout stats), with the week's total. Slides the same height, nothing overflows; dots are 28 × 44 px taps (Serena).
+- Edit workout: the "N sets" under each exercise counts working sets only (no warm-up W / feeder FE), e.g. Lever Hip Thrust with 1 W + 3 sets shows "3 sets" (Serena).
+- Checked at 390 and 320 px, light and dark.
+
 ## 0.92l beta · 2026-12-13 · Fix: position (PO) sets in Edit workout get one box per position
 
 - **Bug (Serena's screenshot, Lever Seated Hip Abduction):** in Edit workout a PO set had a single REPS box ("15") while PREVIOUS showed "10+10" and the live workout has one box per position. Cause: **0.69g** gave position sets one box per position (`posInputs`) in the live workout only; the Edit workout rows (`rowsHTML`, since 0.63) kept the plain reps box.
