@@ -5329,15 +5329,21 @@ function livePlan(){const a=A();let psets=0,dsets=0,pvol=0,dvol=0;const tp={},td
  return{psets,dsets,pvol,dvol,tp,td,P:[...P],S:[...Sx].filter(k=>!P.has(k))}}
 function ring(val,max,icon){const R=46,C=2*Math.PI*R*.75,f=max?Math.min(1,val/max):0;
  return`<svg viewBox="0 0 120 110" style="width:110px;display:block;margin:0 auto"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C} ${2*Math.PI*R}" transform="rotate(135 60 60)"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--plum)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${2*Math.PI*R}" transform="rotate(135 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="26">${icon}</text></svg>`}
-function liveStatsSheet(){const L=livePlan();
+function lsCardsHTML(){const L=livePlan();
  const card1=`<div class="statcard"><div class="grid2" style="text-align:center"><div>${ring(L.dvol,L.pvol,"📊")}<b>${r0(L.dvol).toLocaleString()} / ${r0(L.pvol).toLocaleString()}</b><div class="muted">Volume (kg)</div><div class="muted" style="font-size:.7rem">target from last session</div></div><div>${ring(L.dsets,L.psets,"🏋️")}<b>${L.dsets} / ${L.psets}</b><div class="muted">Sets</div></div></div>
   <div class="stgrow" style="margin-top:.6rem">${bodySVGProg(A())||bodySVG(null,{p:L.P,s:L.S})}</div><div class="row" style="justify-content:center;gap:1.2rem;margin-top:.4rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_P};width:10px;height:10px"></span>Primary</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:${TGT_S};width:10px;height:10px"></span>Secondary</span>${bmProgHas(A())?`<span class="row" style="gap:.3rem"><span class="ndot" style="background:#B5AFB8;box-shadow:inset 0 0 0 2px #2F2733;width:10px;height:10px"></span>${LL("To do","À faire")}</span>`:""}</div></div>`;
  const card2=`<div class="statcard"><div style="text-align:center"><div class="muted">Sets performed</div><b style="font-size:1.3rem">${L.dsets} of ${L.psets}</b></div><div class="stgrow">${radarSVG(L.tp,L.td)}</div>
   <div class="row" style="justify-content:center;gap:1.2rem;font-size:.85rem"><span class="row" style="gap:.3rem"><span class="ndot" style="background:var(--plum);width:10px;height:10px"></span>Completed</span><span class="row" style="gap:.3rem"><span class="ndot" style="background:#9A949C;width:10px;height:10px"></span>Planned</span></div></div>`;
+ return card1+card2}
+/* 0.92o (🐞 chat 2): the cards are built by lsCardsHTML() from the workout as it is now (A().ex), and lsRefresh() repaints them while the sheet is open */
+function liveStatsSheet(){const cards=lsCardsHTML();
  openSheet(`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Live workout stats</h3><button class="x" style="font-size:1.5rem" aria-label="Close" onclick="closeSheet()">×</button></div>
- <div class="statscroll" onscroll="const c=this.firstElementChild;const i=c?Math.round(this.scrollLeft/(c.offsetWidth+parseFloat(getComputedStyle(this).columnGap||0))):0;document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on',i===j))">${card1}${card2}</div>
+ <div class="statscroll" onscroll="const c=this.firstElementChild;const i=c?Math.round(this.scrollLeft/(c.offsetWidth+parseFloat(getComputedStyle(this).columnGap||0))):0;document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on',i===j))">${cards}</div>
  <div class="row" style="justify-content:center;gap:.4rem;margin:.6rem 0"><span class="sdot on"></span><span class="sdot"></span></div>
  <button class="ghost" style="width:100%" onclick="shareWorkout()">↗ Share workout</button>`)}
+function lsRefresh(){const sc=document.querySelector("#sheetmodal .statscroll");if(!sc||!A())return;if(document.querySelector(".bmfly"))return;
+ const old=[...sc.querySelectorAll(":scope>.statcard")];if(!old.length)return;const t=document.createElement("div");t.innerHTML=lsCardsHTML();const nw=[...t.children];if(nw.length!==old.length)return;
+ const x=sc.scrollLeft;old.forEach((o,j)=>o.replaceWith(nw[j]));sc.scrollLeft=x;try{lsFit()}catch(e){console.warn("lsFit",e)}}
 function liveInputsHTML(i,k,e,s,f){return f.map(([fld])=>fld==="r"&&kindOf(s)==="PO"?posInputs(i,k,e,s):(fld==="r"?`<span class="rirwrap">`:fld==="sec"?`<span class="holdwrap">`:"")+`<input type="text" inputmode="${fld==="r"&&["M","P","PO"].includes(kindOf(s))?"text":"decimal"}" value="${esc(dispFld(e,s,fld))}" placeholder="${esc(fld==="r"&&kindOf(s)==="PO"?posPH(e.name):fld==="r"&&kindOf(s)==="M"?"15+4+4":fld==="r"&&kindOf(s)==="P"?"10+5":fld==="w"&&isLb(e.name)&&+phFor(e,k,fld)?String(Math.round(+phFor(e,k,fld)*LB)):phFor(e,k,fld))}" oninput="setFld(${i},${k},'${fld}',this.value)" onchange="liveSave()" aria-label="${fld}">`+(fld==="sec"?holdBtnHTML(i,k)+"</span>":"")+(fld==="r"?`<button class="rirb${s.rir!=null&&s.rir!==""?" on":""}" aria-label="Reps in reserve" onclick="rirPick(${i},${k})">${s.rir!=null&&s.rir!==""?(+s.rir>=5?"5+":s.rir):"RIR"}</button></span>`:"")).join("")}
 /* ---------- Focus mode (0.84a): one exercise (or superset) at a time ---------- */
 /* sideways-scroll fades (0.84b): soft edge where there is more to swipe, none at the end */
@@ -5788,8 +5794,12 @@ function calSessMenu(key){stDlg(`${sheetBtn("👁",LL("View details","Voir le d�
   sh.addEventListener("touchstart",e=>{if(e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;act=false;st0=sh.scrollTop},{passive:true});
   sh.addEventListener("touchmove",e=>{if(y0==null)return;const d=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;const noScroll=sh.scrollHeight<=sh.clientHeight+1;
    if(!act){if(Math.abs(dx)>Math.abs(d)&&Math.abs(dx)>6){y0=null;return}
-    if(d>6&&sh.scrollTop<=0&&st0<=0&&canClose&&!e.target.closest("input[type=range],.sumcar,.ndrag")){act=true;sh.style.transition="none"}
-    else{const atBottom=sh.scrollTop+sh.clientHeight>=sh.scrollHeight-1;if(noScroll||(d<0&&atBottom)||(d>0&&sh.scrollTop<=0))e.preventDefault();return}}
+    const isc=n=>{for(;n&&n!==sh;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+1)return n}return null};
+    if(d>6&&sh.scrollTop<=0&&st0<=0&&canClose&&!((isc(e.target)||{}).scrollTop>0)&&!e.target.closest("input[type=range],.sumcar,.ndrag")){act=true;sh.style.transition="none"}
+    else{/* 0.92o (🐞 chat 2): a list that scrolls inside the sheet (Set types, …) scrolls by itself; only block the move at its ends */
+    const inr=isc(e.target);
+    if(inr){const iBot=inr.scrollTop+inr.clientHeight>=inr.scrollHeight-1;if((d<0&&iBot)||(d>0&&inr.scrollTop<=0))e.preventDefault();return}
+    const atBottom=sh.scrollTop+sh.clientHeight>=sh.scrollHeight-1;if(noScroll||(d<0&&atBottom)||(d>0&&sh.scrollTop<=0))e.preventDefault();return}}
    e.preventDefault();dy=Math.max(0,d);sh.style.transform=`translateY(${dy}px)`;ov.style.background=`rgba(20,10,20,${Math.max(.1,.5-dy/800)})`},{passive:false});
   sh.addEventListener("touchend",()=>{if(!act){y0=null;return}act=false;y0=null;sh.style.transition="transform .2s ease";
    if(dy>Math.min(130,sh.offsetHeight*.22)){sh.style.transform="translateY(110%)";setTimeout(()=>{const f=CL[ov.id];if(f&&ov.isConnected)f()},170)}else{sh.style.transform="";ov.style.background=""}})}
@@ -6692,7 +6702,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92n beta";
+const APP_VERSION="0.92o beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7795,6 +7805,11 @@ function strOvSync(){const p=document.getElementById("strplay");let ov=document.
 #strov .strovdots i.ok{background:rgb(255 255 255 / 70%)}
 #strov .strovdots i.cur{background:#fff;transform:scale(1.3)}
 @media (max-height:620px){#strov .strbig{font-size:clamp(4.5rem,24vw,8rem);margin:.4rem 0 .6rem}#strov .strnext{margin:.7rem 0 .9rem}}`;document.head.appendChild(st)})();
+
+/* 0.92o (🐞 chat 2): Live workout stats follows the workout while open (sets typed / ticked / added / removed, exercises added / removed) */
+{const _ul=updLive;updLive=function(){const r=_ul.apply(this,arguments);try{lsRefresh()}catch(e){console.warn("lsRefresh",e)}return r}}
+{const _rr=render;render=function(){const r=_rr.apply(this,arguments);try{lsRefresh()}catch(e){console.warn("lsRefresh",e)}return r}}
+
 </script>
 
 <div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:1.5rem">
@@ -7815,6 +7830,7 @@ function strOvSync(){const p=document.getElementById("strplay");let ov=document.
   if(hex==="cefc03e2848100338cd35a889a840d2f821f3805ec70599dda254a991ad659eb"){try{localStorage.setItem(OK,"1")}catch(e){}document.getElementById("gate").remove();document.getElementById("tabs").style.visibility=""}
   else{document.getElementById("gatemsg").textContent="Wrong passcode.";document.getElementById("gatecode").value=""}};
  setTimeout(()=>{const i=document.getElementById("gatecode");i&&i.focus()},50)})();
+
 </script>
 </body>
 </html>

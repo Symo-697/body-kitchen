@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92o beta · 2026-12-13 · Fix: Live workout stats follows the workout; Set types list scrolls
+
+- **Bug 1 (Serena):** the Live workout stats sheet (volume and sets totals, "Sets performed" radar, big body map) didn't change while it was open: it was built once when opened (since **0.19**, when the sheet was added). Its numbers were already computed from the workout as it is now (sets added / removed, exercises added / removed), but only when the sheet was reopened. **Fix:** `lsCardsHTML()` builds the two cards from `A().ex`; `lsRefresh()` repaints them in place (same slide, `lsFit`) after every `render()` and `updLive()` while the sheet is open.
+- **Bug 2 (Serena):** the "Set types" panel was cut at the bottom and couldn't scroll on iPhone. Cause: **0.67d** (drag down to close sheets / keep the page still) blocked every finger move inside a card whose card itself doesn't scroll, so a list that scrolls inside the card (Set types) never moved. **Fix:** when the finger is on a list that scrolls inside the card, the list scrolls; the move is only blocked at its top and bottom ends (so the page behind still never moves). A card is no longer closed by dragging down while its inner list is scrolled.
+- **Tested** (Chrome, touch, her 1 Dec backup): old version: stats stuck at 0 / 14,633 · 0 / 22 after adding, ticking and removing; new: 0 / 16,073 · 23 after adding a set, 800 / 16,273 · 1 / 23 after ticking one, 1 / 19 after removing an exercise (= the workout's real totals), radar and body map follow. Set types: old = list stuck at the top; new = scrolls to the last type (PO), OK button always visible below the list, 390 × 844 and 320 px, light and dark. Edit workout still scrolls and still closes when dragged down from the top. No page errors.
+
 ## 0.92n beta · 2026-12-13 · Stretches play in a full-screen pop-up, one at a time
 - Tapping ▶ Start (or a stretch's ▶) opens a full-screen pop-up with one stretch at a time: name, side / direction, a big countdown, progress bar, "Next: …", stop / pause / skip, "2 / 6" and progress dots. It moves to the next stretch on its own (same timing, sounds and get-ready time as before); ✕ goes back to the list; it closes after the last stretch. No more scrolling inside the Focus card while stretching (Serena).
 - White text on plum (hold) / blue (get ready) in light and dark; fits 390 × 844, 375 × 667 and 320 × 568; instant with reduced motion.
