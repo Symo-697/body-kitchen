@@ -2,6 +2,14 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92r beta · 2026-12-14 · Buttons, pills and corners (HQ spec claude/bk-buttons-spec.md § 0–6)
+- **One rule for button padding**, in one "Buttons" section at the end of `#bk-polish-fix` (the four layers merged; `.chip.on` defined once): main buttons (class-less), ghost, small, chips, chip / filter rows and the selector thumb reach 44 px tall by themselves (tap target built in), with optical side space; a smaller button = a smaller font only. Small buttons, ghost small and chips go from 24–32 px to 44–46 px.
+- **Pills:** radius = half the real height. Icons (`.i`) sit `--py` from the edge at either end. `text-box` trimming removed from chips / selector tabs.
+- **Corners (nested radius):** big buttons, tiles and cards inside a card = 7 px; in sheets and on the page = 10 px; inner cards 6 → 7 px. `.edge-fit` for things flush with a card's edge.
+- **Removed:** the unused 120 ms `:active` scale on buttons and the hover brightening (no hover on iPhone). Press, focus and disabled unchanged.
+- **Unchanged on purpose:** one-off buttons (Today tiles, set circles, rows in cards, stretch rows, ✕, steppers…) keep their own styles (all new rules are `:where()`, specificity 0), tab bar (74 px), rest timer, ＋ and workout bar positions.
+- Checked 390 × 844 and 320 × 568, light and dark, button by button against 0.92q on 12 screens: only the kinds above changed, no text cut, no errors. Focus still fits 390 × 844 with the rest timer; on 375 × 667 / 320 it scrolls ~8 px more than before. Before / after approved by Serena.
+
 ## 0.92q beta · 2026-12-13 · Fonts, barcode scanner and PDF reader come from our own site (audit I7)
 - **No more scripts or fonts from other sites:** the barcode scanner (ZXing 0.21.3), the PDF reader (pdf.js 3.11.174) and the two fonts (Figtree, Bricolage Grotesque) are now files of the app itself (`vendor/`, `fonts/`), in B&K and in B&K Prep. Before, they came from jsDelivr, cdnjs and Google Fonts with nothing checking them: a broken or hacked CDN could have read your data and AI key. The library files are the exact npm packages (checked: same bytes as the old CDN files), and the app checks them before running (`integrity`, sha384).
 - **Work offline from the first open:** fonts, scanner and PDF reader are saved with the app when it installs (B&K `body-kitchen-v92q`, Prep `bk-prep-v6`); nothing from another site is saved any more.

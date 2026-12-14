@@ -78,9 +78,10 @@ table.fixed{table-layout:fixed;width:100%}
 table.fixed td{overflow:hidden;word-wrap:break-word}
 select{text-overflow:ellipsis}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
-button{font:inherit;font-weight:600;border:0;border-radius:var(--r-md);padding:.55rem .9rem;background:var(--plum);color:var(--bg);cursor:pointer}
+button{font:inherit;font-weight:600;border:0;background:var(--plum);color:var(--bg);cursor:pointer}
+:where(button){padding:.55rem .9rem;border-radius:10px}
 button.ghost{background:transparent;color:var(--plum);border:1px solid var(--line)}
-button.small{padding:.3rem .6rem;font-size:.85rem}
+button.small{font-size:.85rem}
 button.x{background:transparent;color:var(--muted);padding:.2rem .45rem;font-size:1.1rem;line-height:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
@@ -101,8 +102,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .chips{display:flex;gap:.4rem;flex-wrap:wrap}.chips.full{flex-wrap:nowrap}.chips.full>*{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding-left:.2rem!important;padding-right:.2rem!important}
 .box>.chips,.box>div>.chips:only-child,.sheet .chips{justify-content:center}.box>label:has(+.chips),.box>label:has(+.seg){display:block;text-align:center}.box>.check{justify-content:center}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-pill);padding:.35rem .8rem;font-weight:500;font-size:.9rem}
-.chip.on{background:var(--plum);color:var(--bg);border-color:var(--plum)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:.9rem}
 .note{border-left:3px solid var(--apricot);padding:.5rem .75rem;background:var(--card);border-radius:0 var(--r-md) var(--r-md) 0;margin:.5rem 0;font-size:.95rem}
 .note.good{border-color:var(--sage)}
 .note.warn{border-color:var(--warn)}
@@ -258,7 +258,7 @@ input.plain{border:0;background:transparent;padding:.2rem 0}
 .sheetbtn.sel{background:var(--plum-soft)}
 .sheeticon{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--plum-soft);display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none}
 .seg{display:flex;background:var(--plum-soft);border-radius:var(--r-lg);padding:.25rem;gap:.25rem;margin-bottom:.8rem}
-.seg button{flex:1;background:transparent;color:var(--ink);border-radius:calc(var(--r-lg) - .25rem)}
+.seg button{flex:1;background:transparent;color:var(--ink)}
 .seg button.on{background:var(--card);box-shadow:var(--shadow-1)}.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin-top:.7rem}.ring{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.ring svg{width:56px;height:56px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:6}.rtrack{stroke:var(--line)}.rfill{stroke-linecap:round;transition:stroke-dasharray var(--dur-3) var(--ease)}.ring .rval{position:absolute;top:0;height:56px;display:grid;place-items:center;width:100%;font-family:var(--font-num);font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}.ring .rlab{font-size:.75rem;font-weight:600;margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ring .rsub{font-size:.7rem;color:var(--muted)}
 .quicklog{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:.5rem;margin:0 0 1rem}.quicklog button{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.65rem .3rem;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);font-size:.85rem;font-weight:600;box-shadow:var(--shadow-1)}.quicklog button span{font-size:1.3rem;line-height:1}.quicklog button small{font-size:.72rem;font-weight:500;color:var(--muted)}
 .moretoday{margin:.2rem 0 .4rem}.moretoday>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:.75rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);font-weight:700}.moretoday>summary::-webkit-details-marker{display:none}.moretoday .chev{transition:transform var(--dur-2) var(--ease);color:var(--muted);font-size:1.2rem}.moretoday[open] .chev{transform:rotate(90deg)}.moretoday[open]>summary{margin-bottom:.8rem}
@@ -325,7 +325,7 @@ input.plain{border:0;background:transparent;padding:.2rem 0}
 
 /* foundations (0.83a) */
 :focus-visible{outline:2px solid var(--plum);outline-offset:2px}
-.box .box{border-radius:calc(var(--r-lg) - var(--sp-2))}
+.box .box{border-radius:var(--r-in-card)}
 .note.over{border-color:var(--over)}
 .danger{color:var(--danger)!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -505,7 +505,7 @@ input.plain{border:0;background:transparent;padding:.2rem 0}
 .lfacts button span{font-size:1.25rem;line-height:1}
 .lftabs{display:flex;gap:.35rem;overflow-x:auto;margin:.2rem 0 .8rem;padding-bottom:.1rem;scrollbar-width:none}
 .lftabs::-webkit-scrollbar{display:none}
-.lftabs button{flex:none;min-height:40px;padding:.4rem .8rem;border-radius:999px;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:.85rem;font-weight:600}
+.lftabs button{flex:none;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:.85rem;font-weight:600}
 .lftabs button.on{background:var(--plum);border-color:var(--plum);color:var(--on-accent)}
 .lfsum{margin-top:1rem;padding:.6rem .8rem;border-radius:var(--r-md,12px);background:color-mix(in oklch,var(--plum) 6%,transparent);font-size:.85rem;font-variant-numeric:tabular-nums}
 .lflist{display:flex;flex-direction:column}
@@ -623,8 +623,8 @@ h1{font-weight:700}
 .wtrack{background:color-mix(in oklch,var(--ink) 9%,transparent)}
 [data-theme="dark"] .wtrack{background:rgb(255 255 255 / 12%)}
 @media (prefers-reduced-motion:no-preference){
- :where(button,[role=button],summary,.chip,.sheetbtn,.rtile,label.sheetbtn){transition:transform var(--t-press) var(--e-out)}
- :where(button,[role=button],summary,.chip,.sheetbtn,.rtile,label.sheetbtn):active{transform:scale(.97)}
+ :where([role=button],summary,.rtile){transition:transform var(--t-press) var(--e-out)}
+ :where([role=button],summary,.rtile):active{transform:scale(.97)}
  .modal{animation:mIn var(--t-std) var(--e-out)}
  .modal>.sheet{animation:sheetIn var(--t-std) var(--e-out)}
  .modal.noanim,.modal.noanim>.sheet{animation:none}
@@ -679,11 +679,9 @@ h1{font-weight:700}
 .seg{background:color-mix(in oklch,var(--ink) 6%,var(--surface-2))}
 .seg button.on{background:var(--surface-2);color:var(--ink)}
 .seg button:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
-/* selected chips: soft plum tint, plum text */
-.chip.on{background:color-mix(in oklch,var(--plum) 13%,var(--card));color:var(--plum);border-color:color-mix(in oklch,var(--plum) 32%,transparent)}
+/* selected chips: see the Buttons section at the end of #bk-polish-fix (0.92r) */
 /* typography */
 .rtile>b,.wkro .wkn,.wkn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@supports (text-box-trim:trim-both){.chip,.seg button{text-box:trim-both cap alphabetic}}
 .mts,.htile .hs,.rtile>b,.mac,.note,.tipline>span{hyphens:auto;-webkit-hyphens:auto}
 .wksum b,.mt .mtv,.htile input,.left-num,.rdata .rk,.crline,.ptile b{font-variant-numeric:tabular-nums}
 .shake{animation:shake 360ms var(--e-io)}
@@ -730,12 +728,10 @@ input.bad,select.bad{border-color:var(--over)!important}
 .mrows{display:flex;flex-direction:column}
 .mrows .mr{display:flex;justify-content:space-between;gap:.8rem;padding:.55rem 0;font-variant-numeric:tabular-nums}
 
-/* W7 · button shape by size: big buttons = rounded rectangle concentric with their card (card 14 px − 4 px inset);
-   small buttons, chips, filters and the segmented thumb = pills */
-:root{--r-btn:calc(var(--r-lg) - 4px)}
-button{border-radius:var(--r-btn)}
-button.small,.ghost.small,.chip,.chips button,.seg,.seg button,.lftabs button,.seeall{border-radius:var(--r-pill)}
-.seg button.on{border-radius:var(--r-pill)}
+/* W7 · button shape by size: big buttons = rounded rectangle, small buttons, chips, filters and the segmented thumb = pills.
+   Big buttons are NOT concentric with their card: their radius follows the distance to the card's edge (0.92r, claude/bk-buttons-spec.md § 4):
+   inside a card 7 px (--r-in-card), in sheets / on the page 10 px (--r-own). Tokens and rules: Buttons section at the end of #bk-polish-fix. */
+.seg{border-radius:var(--r-pill)}
 /* meta chains: spacing instead of dots */
 .msep{display:inline-block;width:.85em}
 .i.ini{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:.1em}
@@ -1172,7 +1168,6 @@ button {
   box-shadow: var(--rim-accent), 0 2px 4px color-mix(in oklch, var(--plum) 26%, transparent);
   transition: transform .22s var(--spring), filter .15s ease, box-shadow .15s ease;
 }
-button:hover:not(:disabled) { filter: brightness(1.06); }
 button:active:not(:disabled) {
   transform: scale(.97) translateY(1px);
   box-shadow: inset 0 2px 4px oklch(15% .03 315 / 25%);
@@ -1366,7 +1361,6 @@ nav.tabs button.on svg, nav.tabs button.on .ic {
   transition: transform .25s var(--spring), background-color .2s ease, border-color .2s ease;
 }
 .chip:active, .trio button:active, .calday:not(:disabled):active, button.hcday:active { transform: scale(.93); }
-.chip.on { color: var(--on-accent); box-shadow: var(--rim-accent), var(--glow-plum); }
 .trio button.on { box-shadow: inset 0 0 0 1px var(--plum); }
 /* Sheet : 0.90m respecté (--surface-2 et padding-top 1.1rem non touchés) */
 .sheet { box-shadow: var(--elev-float); }
@@ -1432,7 +1426,6 @@ button:focus-visible, .chip:focus-visible, .trio button:focus-visible,
 <style id="bk-polish-fix">
 /* 0.92d · fixes after testing bk-polish-v2 (Serena, 10 Dec) */
 /* 1. selected chips keep their plum text (white on the pale chip was unreadable) */
-.chip.on { color: var(--plum); }
 /* 2. flat buttons stay flat: unselected selector tabs, See all, week strip, small / badge / toggle buttons */
 :is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn),
 :is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn):active:not(:disabled) {
@@ -1446,7 +1439,6 @@ body.haslive #fab { bottom: calc(9.2rem + 8px + env(safe-area-inset-bottom, 0px)
 
 /* 0.92h (🐞 chat 2): file-picker rows are <label class="sheetbtn"> (Restore from backup, Import workouts, Photo of my meal, Add photo), not <button>, so the global button relief above never reached them. Same relief, hover and press as the button rows. */
 label.sheetbtn{box-shadow:var(--rim-accent),0 2px 4px color-mix(in oklch,var(--plum) 26%,transparent);transition:transform .22s var(--spring),filter .15s ease,box-shadow .15s ease}
-label.sheetbtn:hover{filter:brightness(1.06)}
 label.sheetbtn:active{transform:scale(.97) translateY(1px);box-shadow:inset 0 2px 4px oklch(15% .03 315 / 25%);transition-duration:.08s}
 label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:2px}
 
@@ -1462,8 +1454,8 @@ label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:2px}
 .box .sheetbtn:active,.box .sheetbtn:active:not(:disabled){transform:none;background-color:color-mix(in oklch,var(--plum) 9%,transparent);transition-duration:0s}
 .box .sheetbtn:active::before,.box .sheetbtn:active+.sheetbtn::before{opacity:0}
 .box .sheetbtn:focus-visible,.box label.sheetbtn:focus-within{outline:2px solid var(--plum);outline-offset:-2px}
-/* My body tiles: flat, alpha hairline, no relief, inner radius = the app's inner radius (--r-btn = card − 4 px; strict concentric is below 0 with the card's 16 px padding) */
-.box .sttile{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-btn);transition:background-color .15s ease}
+/* My body tiles: flat, alpha hairline, no relief, inner radius 7 px inside a card (--r-in-card, 0.92r) */
+.box .sttile{box-shadow:none;border:1px solid var(--line);border-radius:var(--r-in-card);transition:background-color .15s ease}
 .box .sttile:focus-within{background-color:color-mix(in oklch,var(--plum) 6%,var(--card))}
 /* 0.92j · tab bar (Serena, 10 Dec): ONE wide plum pill (pill shape, not round), on the .ic span (0.92d styled both .ic and its svg = two nested pills).
    .ic padding 5px 16px + margin 3.2px keep the bar at 74 px with a 20 px icon (was 24 px, 2px on .ic + 2px on svg). On press only the icon moves, the pill and the button stay still. */
@@ -1472,6 +1464,44 @@ nav.tabs button .ic svg { display: block; width: 20px; height: 20px; padding: 0;
 nav.tabs button.on .ic { background: color-mix(in oklch, var(--plum) 26%, transparent); }
 nav.tabs button:active:not(:disabled) { transform: none; }
 nav.tabs button:active:not(:disabled) .ic svg { transform: scale(.86); transition-duration: .08s; }
+
+/* ===== Buttons (0.92r, HQ claude/bk-buttons-spec.md § 1–5) — the one place for the button kinds in scope =====
+   In scope (= "B" below): class-less buttons (main buttons), .ghost, .small, .chip, .chips / .lftabs filters, the .seg thumb.
+   All these rules are :where() (specificity 0), so every class or container rule still wins: one-off buttons (.trio, .quicklog, .lfacts,
+   .hdots, .fsets, .suptile, .circbtn, .iconbtn, .sheetbtn rows, .strrow, .x, .subtabs / .trseg tabs…) keep their look and the plain
+   `:where(button){padding:.55rem .9rem;border-radius:10px}` base: they are the later spacing / type pass.
+   Padding = one rule, only --r changes: height reaches 44 px by itself (tap target built in), sides are optical (top + half the line's
+   empty space), corners / round ends add back what they eat (--curve). Everything in em: a smaller button = a smaller font only. */
+:root{--r-card:14px;--r-own:10px;--r-in-card:calc(var(--r-card) / 2);--r-btn:var(--r-own)}
+.box{--r-ctx:var(--r-in-card)}
+:where(button:not([class]),button.ghost,button.small,.chip,.chips button,.lftabs button,.seg button){
+  --py:max(.5em,(44px - 1lh) / 2);
+  --px:calc(var(--py) + (1lh - 1cap) / 2);
+  --r:var(--r-ctx,var(--r-own));
+  --curve:calc(var(--r) * (1 - pi / 4));
+  padding:.55rem .9rem;
+  padding:var(--py) calc(var(--px) + var(--curve));
+  border-radius:var(--r)}
+/* flex only where the content is text and / or .i icons (buttons with <b>, <span>, <br> inside keep their normal text flow and wrapping) */
+:where(button:not([class]),button.ghost,button.small,.chip,.chips button,.lftabs button,.seg button):not(:has(> :not(.i,svg))){
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:max(var(--py),var(--px) - (1lh - 1cap) / 2)}
+/* pills: real radius = half the real height */
+:where(button.small,.ghost.small,.chip,.chips button,.seg button,.lftabs button){--r:calc(var(--py) + .5lh)}
+.seeall{border-radius:var(--r-pill)}
+/* icons (.i): 1lh square, --py from the edge at either end */
+:where(button:not([class]),button.ghost,button.small,.chip,.chips button,.lftabs button,.seg button)>.i{width:1lh;height:1lh;flex:none}
+:where(button:not([class]),button.ghost,button.small,.chip,.chips button,.lftabs button,.seg button)>.i:first-child{margin-inline-start:calc(var(--py) - var(--px) - var(--curve))}
+:where(button:not([class]),button.ghost,button.small,.chip,.chips button,.lftabs button,.seg button)>.i:last-child:not(:first-child){margin-inline-end:calc(var(--py) - var(--px) - var(--curve))}
+/* flush with a card's edge (≤ 6 px): set --gap to the real distance */
+.edge-fit{border-radius:max(calc(var(--r-card) - 1px - var(--gap,0px)),var(--r-in-card))}
+/* looks (§ 1): main = #bk-polish (plum fill, rim + plum shadow, spring press); ghost = transparent, plum text, line border, no shadow; small = pill .85rem, no shadow */
+.chip.on{background:color-mix(in oklch,var(--plum) 13%,var(--card));color:var(--plum);border-color:color-mix(in oklch,var(--plum) 32%,transparent);box-shadow:var(--rim-accent),var(--glow-plum)}
+/* small chips that look smaller keep a ≥ 44 px tap area with an invisible ::after */
+.fposrow .chip{position:relative}
+.fposrow .chip::after{content:"";position:absolute;inset:-4px 0}
+.hdots button{position:relative}
+.hdots button::after{content:"";position:absolute;inset:-1px 0}
 </style>
 </head>
 <body>
@@ -6714,7 +6744,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92q beta";
+const APP_VERSION="0.92r beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
