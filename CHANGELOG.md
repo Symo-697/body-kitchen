@@ -2,6 +2,10 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92s beta · 2026-12-14 · Focus fits one screen again
+- 0.92r made the "Refilled" button under the rest timer 44 px tall (36 before), so Focus scrolled ~8 px more on 375 × 667 and 320. It keeps its 36 px look now; the Focus header buttons keep theirs (40 / 32 / 42 px). All of them get a 44 px tap area with an invisible `::after` (buttons spec § 2, small chips).
+- Checked 390 × 844, 375 × 667 and 320 × 568 with the rest timer, light and dark: same Focus layout as 0.92q to the pixel, tap area 44 px on each button.
+
 ## 0.92r beta · 2026-12-14 · Buttons, pills and corners (HQ spec claude/bk-buttons-spec.md § 0–6)
 - **One rule for button padding**, in one "Buttons" section at the end of `#bk-polish-fix` (the four layers merged; `.chip.on` defined once): main buttons (class-less), ghost, small, chips, chip / filter rows and the selector thumb reach 44 px tall by themselves (tap target built in), with optical side space; a smaller button = a smaller font only. Small buttons, ghost small and chips go from 24–32 px to 44–46 px.
 - **Pills:** radius = half the real height. Icons (`.i`) sit `--py` from the edge at either end. `text-box` trimming removed from chips / selector tabs.
