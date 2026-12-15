@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92y beta · 2026-12-15 · "Start a new week" removed
+
+- **D, second part (Serena: "remove it"):** since 0.92u the week rolls over by itself on Monday and takes what was planned in Next week, so the "Start a new week" button in Kitchen › Plan & groceries only wiped this week's meals, grocery ticks and cooked portions in one tap, with no undo. Removed with its `newWeek()` function; the This week / Next week switch now takes the whole row (`.pwseg`).
+- **C:** already fixed (Serena, 15 Dec), nothing to do.
+- **Tested** (Chrome, 390 and 320 px, light and dark): no button left, switch full width (16–374 px at 390), This week ↔ Next week still switch; no page errors.
+
 ## 0.92x beta · 2026-12-15 · Fix: Today moves to the new day after midnight
 
 - **HQ check (Serena's screenshots at 01:06 / 01:08, 15 Dec):** the same week showed "6 days left" then "7 days left", carbs 266 → 242 g, fat 69 → 63 g, empty rings then filled. Those are two different days: Tuesday 15 (6 days left, nothing logged yet) and Monday 14 (7 days left, Monday's meals and targets). Cause: Today's day (`logDate`) was set once when the app opened (behaviour from the first versions): an app left open or brought back after midnight kept showing yesterday as if it were today (week budget, days left, macro targets and rings all follow that day).

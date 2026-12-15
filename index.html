@@ -1518,6 +1518,9 @@ body.focusfix .livehead button::after{content:"";position:absolute;left:0;right:
 .plantoday .plrow:active,.plantoday .plrow:active:not(:disabled){transform:none;background-color:color-mix(in oklch,var(--plum) 9%,transparent);transition-duration:0s}
 .plantoday .plrow:active::before,.plantoday .plrow:active+.plrow::before{opacity:0}
 .plantoday .plrow:focus-visible{outline:2px solid var(--plum);outline-offset:-2px}
+
+/* 0.92y: "Start a new week" removed: the This week / Next week switch takes the whole row */
+.pwseg{flex:1 1 auto;max-width:none}
 </style>
 </head>
 <body>
@@ -3807,7 +3810,7 @@ function setPrice(id,v,shop){v=+String(v).replace(",",".").replace(/[^0-9.]/g,""
 function planCounts(){const c={};Object.values(S.core.plan.slots).forEach(id=>{if(id)c[id]=(c[id]||0)+1});for(const id in S.core.plan.extras){c[id]=(c[id]||0)+(+S.core.plan.extras[id]||0)}return c}
 function vShop(){migrateShops();
  const pl=S.core.plan;const R=S.core.recipes;
- let h=`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:.6rem"><div class="seg pwseg" role="tablist" aria-label="${LL("Week to plan","Semaine à planifier")}"><button role="tab" aria-selected="${!S.core._pswap}" class="${S.core._pswap?"":"on"}" onclick="planWeekGo(0)">${LL("This week","Cette semaine")}</button><button role="tab" aria-selected="${!!S.core._pswap}" class="${S.core._pswap?"on":""}" onclick="planWeekGo(1)">${LL("Next week","Semaine pro")}</button></div>${S.core._pswap?"":`<button class="ghost small" onclick="newWeek()">${LL("Start a new week","Nouvelle semaine")}</button>`}</div><div class="muted" style="margin:.3rem 0 0">${S.core._pswap?LL("Next week","Semaine prochaine")+" · ":""}${weekRange(pl.week)}${S.core._pswap?`<br><span style="font-size:.85rem">${LL("The grocery list below is for next week, after what this week still needs.","La liste de courses ci-dessous est pour la semaine prochaine, après ce dont cette semaine a encore besoin.")}</span>`:""}</div>`;
+ let h=`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:.6rem"><div class="seg pwseg" role="tablist" aria-label="${LL("Week to plan","Semaine à planifier")}"><button role="tab" aria-selected="${!S.core._pswap}" class="${S.core._pswap?"":"on"}" onclick="planWeekGo(0)">${LL("This week","Cette semaine")}</button><button role="tab" aria-selected="${!!S.core._pswap}" class="${S.core._pswap?"on":""}" onclick="planWeekGo(1)">${LL("Next week","Semaine pro")}</button></div></div><div class="muted" style="margin:.3rem 0 0">${S.core._pswap?LL("Next week","Semaine prochaine")+" · ":""}${weekRange(pl.week)}${S.core._pswap?`<br><span style="font-size:.85rem">${LL("The grocery list below is for next week, after what this week still needs.","La liste de courses ci-dessous est pour la semaine prochaine, après ce dont cette semaine a encore besoin.")}</span>`:""}</div>`;
  if(!R.length)return h+`<div class="box"><p style="margin:0 0 .6rem">No recipes yet.</p><div class="row"><button onclick="tab='kitchen';kView='discover';render();window.scrollTo(0,0)">Discover recipes</button><button class="ghost" onclick="tab='kitchen';kView='mine';render();window.scrollTo(0,0)">Log a new recipe</button></div></div>`;
  const ro=(sel,slot)=>`<option value="">—</option><option value="__add">＋ Add recipes…</option><option value="crous" ${sel==="crous"?"selected":""}>🍽 Crous</option>`+(slot?R.slice().sort((a,b)=>((b.meal||"").includes(slot))-((a.meal||"").includes(slot))):R).map(r=>`<option value="${r.id}" ${sel===r.id?"selected":""}>${recipeConflicts(r).length?"⚠ ":""}${slot&&(r.meal||"").includes(slot)?"★ ":""}${esc(r.name)}</option>`).join("");
  {const fr=LANG()==="fr";const DN=fr?["L","M","M","J","V","S","D"]:["M","T","W","T","F","S","S"];const ck=[6,(prefs().prepMode||"sunthu")==="sunwed"?2:3];if(planDay==null){const ti=Math.round((new Date(today()+"T12:00")-new Date(pl.week+"T12:00"))/864e5);planDay=ti>=0&&ti<7?ti:0}const pd=planDay;
@@ -4236,7 +4239,7 @@ function setSlot(k,v){if(v==="__add"){tab="kitchen";kView="discover";render();wi
 function setHave(id,v){const pl=S.core.plan;pl.have=pl.have||{};pl.haveAt=pl.haveAt||{};const was=+pl.have[id]||0;if(+v>0){pl.have[id]=+v;if(+v>was)pl.haveAt[id]=today()}else{delete pl.have[id];delete pl.haveAt[id]}save("core");render()}
 function setExtra(id,v){S.core.plan.extras[id]=+v||0;save("core");render()}
 function toggle(map,id){S.core[map][id]=!S.core[map][id];save("core");render()}
-async function newWeek(){if(!await ask("Start a new week?"))return;freshWeek(false);save("core");render()}
+/* 0.92y: "Start a new week" removed (Serena): Monday rolls the week by itself (0.92u) */
 
 /* training */
 function schedule(mon){const o=(S.core.weekSched||{})[mon||mondayOf(today())];if(o&&o.length===7)return o;return baseSchedule()}
@@ -6770,7 +6773,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92x beta";
+const APP_VERSION="0.92y beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
