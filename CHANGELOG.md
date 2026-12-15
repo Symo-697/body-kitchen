@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93a beta · 2026-12-15 · A clear "meal logged" confirmation, and a check before logging the same meal twice
+
+- **P (Serena: she logs meals twice, thinking it didn't save):** every way of logging food (Log food, recipe, Crous / eating out, Describe a meal, Photo of my meal, saved meal, planned-meal tick, copy yesterday) now ends the same way: the sheet closes, the pencil tick draws on Today's meal row (or next to kcal left), and a toast with a green check says "Lunch logged · 836 kcal" (date added when it's another day; "Déjeuner noté", "Collation notée" in French) with **Undo**; short vibration where the phone allows it.
+- **Same meal again within 10 minutes** (same food / recipe / Crous, same day, same meal): "Already logged at 12:41. Log it again?" — Cancel removes the new entry (stock, cooked portions and the planned-meal tick given back), Log again keeps it.
+- How: one watcher after every render (`fdScan`) sees new entries on the day shown right after a tap; nothing new is stored. No toast at start-up or when changing day. Reduced motion: no tick, toast still shown.
+- Tested (Chrome, 390 px, light / dark, EN / FR, her backup): planned lunch tick, recipe from Log food, Crous, Describe a meal; re-log → question; Cancel → 1 entry; Log again → 2; Undo → 1; day change → nothing. Old version: no message at all. No page errors. Before / after approved by Serena.
+
 ## 0.92z beta · 2026-12-15 · App mode "Full", new My body and My gym tiles, first grow-into-page
 
 - **M (Serena):** Settings › App mode: "Nutrition + training" is now **Full / Complet** (also in the friend links, share text and first-run choice). Icons sit above the name, so the three options fit at 320 / 375 / 390 px in English and French (they spilled out of the selector before).

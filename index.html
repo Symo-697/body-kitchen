@@ -1591,6 +1591,12 @@ body.gpon #totop,body.gpon #fab,body.gpon .livebar,body.gpon #restpill:not(.infl
 .pten-leg b{display:flex;align-items:center;gap:.35rem;font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pten-leg b i{width:8px;height:8px;border-radius:50%;flex:none}
 .pten-leg small{padding-left:calc(8px + .35rem)}
+
+/* 0.93a · P · "meal logged" toast (fdSnack): plain .snack + a sage check circle */
+.snack.fdsnack{gap:.6rem;width:max-content}
+.snack.fdsnack>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fdok{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--sage);color:#fff}
+.fdok svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -6876,7 +6882,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92z beta";
+const APP_VERSION="0.93a beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7994,6 +8000,50 @@ setInterval(()=>{if(document.visibilityState==="visible"&&today()!==_dayNow&&!do
 /* 0.92o (🐞 chat 2): Live workout stats follows the workout while open (sets typed / ticked / added / removed, exercises added / removed) */
 {const _ul=updLive;updLive=function(){const r=_ul.apply(this,arguments);try{lsRefresh()}catch(e){console.warn("lsRefresh",e)}return r}}
 {const _rr=render;render=function(){const r=_rr.apply(this,arguments);try{lsRefresh()}catch(e){console.warn("lsRefresh",e)}return r}}
+/* 0.93a · P (Serena, 15 Dec: she logs meals twice, thinking it didn't save). One watcher after every render catches every way of
+   logging food (Log food, recipe, Crous / eating out, Describe a meal, Photo of my meal, saved meal, planned-meal tick, copy yesterday):
+   new entries in the day shown (more entries than last time, right after a tap) →
+   - same food / recipe / Crous already logged in the same meal slot less than 10 min ago → "Already logged at 12:41. Log it again?" (Cancel removes the new one, stock / cooked portions / slot tick given back);
+   - otherwise the sheet closes, the pencil tick draws on Today's meal row (or the kcal left number, which counts down through mvAfter), a toast "Lunch logged · 650 kcal" with Undo, a short vibration where supported.
+   Reduced motion: no tick, toast still shown. Entries are only marked in memory (WeakSet / WeakMap), nothing new is stored. */
+let _fdSeen=new WeakSet(),_fdT=new WeakMap(),_fdDay=null,_fdN=0,_fdKey=0;
+const FD_WIN=10*60*1000;
+function fdMealName(k){return({b:LL("Breakfast","Petit-déjeuner"),l:LL("Lunch","Déjeuner"),d:LL("Dinner","Dîner"),s:LL("Snack","Collation")})[k]||LL("Meal","Repas")}
+function fdId(e){return e.spec?"s:"+specKey(e.spec):e.crous?"c:"+(e.label||""):"l:"+(e.label||"")}
+function fdWhen(e,d){const t=_fdT.get(e);if(t)return t;if(d===today()&&e.at&&/^\d\d:\d\d$/.test(e.at)){const x=new Date();const[h,m]=e.at.split(":");x.setHours(+h,+m,0,0);return +x}return 0}
+function fdHM(ms){return new Date(ms).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit"})}
+function fdScan(){if(typeof S==="undefined"||!S.core||!S.logs||typeof logDate==="undefined")return;const d=logDate;
+ const L=((S.logs[monthKey(d)]||{}).days||{})[d];const f=(L&&L.food)||[];
+ if(_fdDay!==d){_fdDay=d;_fdN=f.length;f.forEach(e=>_fdSeen.add(e));return}
+ const nw=f.filter(e=>!_fdSeen.has(e));const grew=f.length>_fdN;_fdN=f.length;nw.forEach(e=>{_fdSeen.add(e);_fdT.set(e,Date.now())});
+ if(!nw.length||!grew)return;
+ const user=(_pt&&Date.now()-_pt.t<15000)||Date.now()-_fdKey<15000;if(!user||nw.length>12)return;
+ const now=Date.now();let dup=null;
+ for(const e of nw){const id=fdId(e),meal=e.meal||"";for(const p of f){if(nw.includes(p)||(p.meal||"")!==meal||fdId(p)!==id)continue;const t=fdWhen(p,d);if(t&&now-t<FD_WIN&&now-t>=0){if(!dup||t>dup.t)dup={e,p,t}}}}
+ if(_pt)_pt.t=0; /* the confirmation draws its own tick on Today's row */
+ setTimeout(()=>fdAfter(d,nw,dup),0)}
+function fdRemove(d,list){const L=dayLog(d);list.forEach(x=>{const i=L.food.indexOf(x);if(i<0)return;if(x.used)stockUse(x.used,-1);ckPoolBack(x);if(x.slot&&L.slotsDone)delete L.slotsDone[x.slot];L.food.splice(i,1)});if(d===_fdDay)_fdN=L.food.length;save(monthKey(d));render()}
+function fdCloseSheet(){try{if(typeof lfOn!=="undefined"&&lfOn){lfClose();return}}catch(_){}if(document.getElementById("sheetmodal"))closeSheet()}
+async function fdAfter(d,nw,dup){
+ if(dup){const v=await dlg(`<p style="margin:0 0 .3rem;font-weight:650">${LL("Already logged at","Déjà noté à")} ${fdHM(dup.t)}.</p><p class="muted" style="margin:0 0 1rem">${esc(String(dup.e.label||"").split(" · ")[0])} · ${fdMealName(dup.e.meal)}. ${LL("Log it again?","Le noter encore ?")}</p><div class="row" style="justify-content:flex-end;gap:.5rem"><button class="ghost" data-v="no">${LL("Cancel","Annuler")}</button><button data-v="ok">${LL("Log again","Noter encore")}</button></div>`);
+  if(!v){fdRemove(d,nw);fdCloseSheet();flash(LL("Not logged again.","Pas noté une deuxième fois."));return}}
+ fdCloseSheet();
+ const kc=Math.round(nw.reduce((a,x)=>a+(+x.kcal||0),0));const meal=(nw[0]&&nw[0].meal)||mealNow();
+ const dd=d!==today()?` (${new Date(d+"T12:00").toLocaleDateString(LOC(),{weekday:"short",day:"numeric"})})`:"";
+ fdSnack(`${fdMealName(meal)} ${LL("logged",meal==="s"?"notée":"noté")}${dd} · ${kc} kcal`,()=>{fdRemove(d,nw);flash(LL("Meal removed.","Repas retiré."))});
+ try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+ if(RM())return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tab!=="today")return;const app=document.getElementById("app");if(!app)return;
+  const row=[...app.querySelectorAll(".plantoday .plrow")].find(b=>(b.getAttribute("onclick")||"").includes(`unlogSlot('${meal}')`));
+  const el=row||app.querySelector(".left-num");if(!el)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  tickDraw(row?r.right-34:r.right+18,r.top+r.height/2)}))}
+function fdSnack(msg,undo){document.querySelectorAll(".snack").forEach(x=>x.remove());const d=document.createElement("div");d.className="snack fdsnack";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+ d.innerHTML=`<span class="fdok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6L17.5 8.5"/></svg></span><span>${esc(msg)}</span><button>${LL("Undo","Annuler")}</button>`;
+ d.querySelector("button").onclick=()=>{d.remove();undo()};document.body.appendChild(d);
+ if(!RM()){d.animate([{opacity:0,transform:"translate(-50%,12px) scale(.97)"},{opacity:1,transform:"translate(-50%,0)"}],{duration:MT.std,easing:EZ.out});const p=d.querySelector(".fdok path");if(p&&p.getTotalLength){const n=p.getTotalLength();p.style.strokeDasharray=n;p.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:MT.std,delay:120,easing:EZ.out,fill:"backwards"})}}
+ setTimeout(()=>{if(!d.isConnected)return;if(RM()){d.remove();return}d.animate([{opacity:1},{opacity:0}],{duration:MT.exit,easing:EZ.in}).onfinish=()=>d.remove()},5000)}
+document.addEventListener("keydown",e=>{if(e.key==="Enter")_fdKey=Date.now()},true);
+{const _rf=render;render=function(){const r=_rf.apply(this,arguments);try{fdScan()}catch(e){console.warn("fdScan",e)}return r}}
 
 </script>
 
