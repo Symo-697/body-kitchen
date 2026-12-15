@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92t beta · 2026-12-15 · Fix: Crous meal from Today; logging stays on the day you're looking at
+
+- **A (Serena):** in Today's meals card, the "Lunch · Crous" row (＋) did nothing. Cause: **0.86a** (Today redesign) reused `logSlot`, whose Crous branch only switched the old log page to its Crous form, a page Today no longer shows. **Fix:** the row opens the Log food sheet on its Crous form for that meal; when the Crous meal is saved, the row is marked done (✓, `slotsDone`) like the other planned meals.
+- **B (Serena):** going back to yesterday in Today and tapping Log food jumped back to today. Cause: **0.83c** made Today's Log food button go through the ＋ menu's `fabFood`, which always set the day to today. **Fix:** `logDayShown()`: Log food, Describe a meal and Photo of my meal log on the day shown in Today; from another tab they still log today.
+- **Tested** (Chrome, her 1 Dec backup, 390 px, Today on Mon 14 Dec with a Crous lunch planned): old version: Log food → 15 Dec, Crous row → nothing; new: Log food stays on 14 Dec, Crous row opens the Crous form, "Log Crous meal" adds the meal to 14 Dec as lunch and ticks the row. No page errors.
+
 ## 0.92s beta · 2026-12-14 · Focus fits one screen again
 - 0.92r made the "Refilled" button under the rest timer 44 px tall (36 before), so Focus scrolled ~8 px more on 375 × 667 and 320. It keeps its 36 px look now; the Focus header buttons keep theirs (40 / 32 / 42 px). All of them get a 44 px tap area with an invisible `::after` (buttons spec § 2, small chips).
 - Checked 390 × 844, 375 × 667 and 320 × 568 with the rest timer, light and dark: same Focus layout as 0.92q to the pixel, tap area 44 px on each button.

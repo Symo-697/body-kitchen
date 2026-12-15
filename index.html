@@ -1788,13 +1788,15 @@ function fastCardHTML(){fastAutoCheck();const goal=fastGoal();const f=S.core.fas
 function fabMenuOld(){const L=dayLog(today());const T=targets();let left="";if(T){const k=L.food.reduce((a,x)=>a+(x.kcal||0),0);left=` <span class="muted" style="font-weight:400;font-size:.85rem">· ${r0(T.kcal-k)} kcal left</span>`}
  const w=latestWeight();openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">‹</button><b>${LL("A little check-in","Un petit point")}</b><span></span></div>${hasFood()?`${sheetBtn("🔎","Log food"+left,"fabFood('search')")}${sheetBtn("✨","Describe a meal","fabFood('ai')")}<label class="sheetbtn" style="cursor:pointer"><span class="sheeticon">📷</span>Photo of my meal<input type="file" accept="image/*" style="display:none" onchange="closeSheet();aiPhoto(this)"></label>`:""}
  ${sheetBtn("💧",`Water +250 ml <span class="muted" style="font-weight:400;font-size:.85rem">· ${(L.water||0)} ml</span>`,"fabWater()")}${sheetBtn("⚖️",`Weight <span class="muted" style="font-weight:400;font-size:.85rem">· ${w?r1(w)+" kg":"—"}</span>`,"closeSheet();fabWeight()")}${!hasTrain()?"":sheetBtn("🏋️",A()?"Resume workout":"Start a workout","fabWorkout()")}${sheetBtn("🍷",LL("I drank yesterday","J’ai bu hier")+(drinkLv()?` <span class="muted" style="font-weight:400;font-size:.85rem">· ${drinkLv()}/5</span>`:""),"drinkSheet()")}${fastOn()&&hasFood()?(fastAutoCheck(),sheetBtn("⏳",LL("Fasting","Jeûne")+` <span class="muted" style="font-weight:400;font-size:.85rem">· ${S.core.fast?fmtFast(Date.now()-S.core.fast.start)+" / "+fastGoal()+" h":LL("not fasting","pas en jeûne")}</span>`,"fastSheet()")):""}`)}
-function fabFood(m){closeSheet();logDate=today();tab="today";settingsOpen=false;statsOpen=false;render();lfOpen(m==="ai"?"describe":m==="barcode"?"barcode":"search")}
+/* 0.92t (🐞 chat 2): logging food stays on the day shown in Today (0.83c's Log food button went through fabFood, which forced today) */
+function logDayShown(){return tab==="today"&&!settingsOpen&&!statsOpen&&logDate?logDate:today()}
+function fabFood(m){closeSheet();logDate=logDayShown();tab="today";settingsOpen=false;statsOpen=false;render();lfOpen(m==="ai"?"describe":m==="barcode"?"barcode":"search")}
 function fabWater(){closeSheet();const L=dayLog(today());L.water=(L.water||0)+250;save(monthKey(today()));render();flash(`💧 ${L.water} ml today`)}
 async function fabWeight(){const v=await askDial("Today's weight (kg)",{min:30,max:250,step:.1,unit:"kg",major:5,label:"Weight",val:latestWeight()||+S.core.profile.weight||null,dflt:70});if(v==null||v==="")return;const n=+v;if(n>20&&n<400){addMeas("weight",n,today());flash(`⚖️ ${n} kg saved`)}}
 function fabWorkout(){closeSheet();if(A()){tab="train";trainView="live";render();window.scrollTo(0,0);return}const di=(new Date().getDay()+6)%7;const dk=schedule()[di];if(dk&&dk!=="rest"&&S.core.workout[dk]){startWorkout(dk);return}tab="train";trainView="plan";render();window.scrollTo(0,0)}
 function fabPaintOld(){let b=document.getElementById("fab");if(!b){b=document.createElement("button");b.id="fab";b.setAttribute("aria-label","Quick add");b.textContent="＋";b.onclick=()=>fabMenu();document.body.appendChild(b)}b.style.display=(typeof setupOn!=="undefined"&&setupOn)||(tab==="train"&&trainView==="live")?"none":""}
 /* photo logging */
-async function aiPhoto(inp){const file=inp.files&&inp.files[0];inp.value="";if(!file)return;if(inAISheet()){logDate=today();aiOpen=true;aiDraft={text:""};paintAI()}else{tab="today";logDate=today();settingsOpen=false;aiOpen=true;crousOpen=false;qaOpen=false;aiDraft={text:""};render()}
+async function aiPhoto(inp){const file=inp.files&&inp.files[0];inp.value="";if(!file)return;if(inAISheet()){logDate=logDayShown();aiOpen=true;aiDraft={text:""};paintAI()}else{logDate=logDayShown();tab="today";settingsOpen=false;aiOpen=true;crousOpen=false;qaOpen=false;aiDraft={text:""};render()}
  const eng=await aiEngine();if(eng==="local"){aiErr="Photos need Claude: open the app in claude.ai, or add an API key in Settings › AI.";paintAI();return}
  aiBusy=true;aiErr="";paintAI();const list=allFoods().map(f=>`${f.id}: ${f.name}`).join("\n");
  const prompt=`This photo shows a meal someone is about to eat or just ate. Identify each food and estimate the eaten weight in grams (realistic portions; use the plate, cutlery and packaging for scale). If a food matches one of the ingredients below, give its id; otherwise give null and estimate its values per 100 g.\n\nIngredients (id: name):\n${list}\n\nReply with ONLY a JSON array, no other text, like:\n[{"name":"grilled chicken","grams":150,"id":"poulet","kcal100":null,"p100":null,"c100":null,"f100":null,"fib100":null}]\nFor foods with id null, fill kcal100, p100, c100, f100 and fib100 as numbers. Include visible sauces and likely cooking oil as their own items.\n\nCOOKED vs DRY: estimate weights as eaten (cooked). Some ingredients in the list are stored raw/dry (names with cru, sec, sèche, raw, dry, uncooked: rice, pasta, couscous, bulgur, quinoa, lentils, dried beans, oats). If you match one of those, convert the cooked weight you see to the dry weight before giving grams: rice ÷ 3, pasta ÷ 2.5, couscous or bulgur ÷ 2.5, quinoa ÷ 2.7, lentils or dried beans ÷ 2.5, oats eaten as porridge ÷ 4. Example: 270 g of cooked rice → "grams":90 with the id of "Riz basmati cru". Never give a cooked weight with a raw/dry ingredient id.${LANG()==="fr"?" Write the names in French.":""}`;
@@ -3046,7 +3048,7 @@ function logCardHTML(L){const n=L.food.length,k=L.food.reduce((a,x)=>a+(x.kcal||
 function lfOpen(t){lfTab=t||"search";if(lfTab==="describe"){aiOpen=true;crousOpen=false}else if(lfTab==="crous"){crousOpen=true;CR=null;aiOpen=false;curMeal=curMeal||mealNow()}else{aiOpen=false;crousOpen=false}if(lfTab==="barcode")offOpen=true;lfOn=true;
  openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="lfClose()">‹</button><b>${LL("Log food","Noter un repas")}</b><span></span></div><div id="lfbody"></div>`);const m=document.getElementById("sheetmodal");if(m)m.onclick=e=>{if(e.target===m)lfClose()};lfPaint();
  setTimeout(()=>{const e=document.getElementById(lfTab==="describe"?"aitext":lfTab==="barcode"?"offq":lfTab==="search"?"lf":"");if(e)e.focus()},90)}
-function lfClose(){lfOn=false;aiOpen=false;crousOpen=false;aiDraft=null;closeSheet();render()}
+function lfClose(){lfOn=false;_crSlot=null;aiOpen=false;crousOpen=false;aiDraft=null;closeSheet();render()}
 function lfTabGo(t){const keep={aiDraft};lfTab=t;aiOpen=t==="describe";crousOpen=t==="crous";if(t==="crous")CR=null;if(t==="barcode")offOpen=true;lfPaint()}
 function lfPaint(){const el=document.getElementById("lfbody");if(!el){lfOn=false;return}const L=dayLog(logDate);
  const seg=`<div class="seg cmp" role="group" aria-label="${LL("Meal","Repas")}" style="margin:.1rem 0 .5rem">${MEALS.map(([k,l])=>`<button class="${mealNow()===k?"on":""}" onclick="curMeal='${k}';lfPaint()">${l}</button>`).join("")}</div><label class="aitime">${ic("clock")} ${LL("Eaten at","Mangé à")} <input type="time" value="${esc(mealAt||(logDate===today()?nowHM():""))}" onchange="mealAt=this.value"></label>`;
@@ -3333,7 +3335,7 @@ function aiBoxHTML(){if(!aiOpen)return"";
 function inAISheet(){return!!document.querySelector("#sheetmodal #aibox")}
 function aiSheetSeg(){return`<div class="seg cmp" role="group" aria-label="Meal" style="margin:.2rem 0 .5rem">${MEALS.map(([k,l])=>`<button class="${mealNow()===k?"on":""}" onclick="curMeal='${k}';aiSheetPaint()">${l}</button>`).join("")}</div><label class="aitime">${ic("clock")} ${LL("Eaten at","Mangé à")} <input type="time" value="${esc(mealAt||nowHM())}" onchange="mealAt=this.value"></label>`}
 function aiSheetPaint(){const a=document.getElementById("aiseg");if(a)a.innerHTML=aiSheetSeg();paintAI()}
-function aiSheet(){logDate=today();mealAt="";aiOpen=true;crousOpen=false;qaOpen=false;aiErr="";openSheet(`<div class="wkbar"><button class="circbtn" aria-label="Back" onclick="aiSheetClose()">‹</button><b>${LL("Describe your meal","Décris ton repas")}</b><span></span></div><div id="aiseg">${aiSheetSeg()}</div><div id="aibox">${aiBoxHTML()}</div>`);setTimeout(()=>{const e=document.getElementById("aitext");if(e)e.focus()},80)}
+function aiSheet(){logDate=logDayShown();mealAt="";aiOpen=true;crousOpen=false;qaOpen=false;aiErr="";openSheet(`<div class="wkbar"><button class="circbtn" aria-label="Back" onclick="aiSheetClose()">‹</button><b>${LL("Describe your meal","Décris ton repas")}</b><span></span></div><div id="aiseg">${aiSheetSeg()}</div><div id="aibox">${aiBoxHTML()}</div>`);setTimeout(()=>{const e=document.getElementById("aitext");if(e)e.focus()},80)}
 function aiSheetClose(){aiOpen=false;aiDraft=null;aiErr="";mealAt="";closeSheet();render()}
 function paintAI(){const el=document.getElementById("aibox");if(el)el.innerHTML=aiBoxHTML()}
 function aiItemMacros(it){if(it.recipe){const r=S.core.recipes.find(x=>x.id===it.recipe);if(r){const m=portionWith(r,false);const o={};for(const k in m)o[k]=m[k]*(it.portions||1);return o}}const f=it.food&&food(it.food);if(f)return macrosFood(f,it.g);const k=it.g/100;return{kcal:(+it.kcal100||0)*k,p:(+it.p100||0)*k,c:(+it.c100||0)*k,f:(+it.f100||0)*k,fib:(+it.fib100||0)*k}}
@@ -3401,7 +3403,8 @@ function planBarHTML(L){const pt=plannedSlots(logDate);if(!pt.length)return"";co
  if(mode==="modify"){if(!modDraft)h+=`<p class="muted" style="margin:0 0 .3rem">Which planned meal did you change?</p>`+pt.filter(x=>x[2]!=="crous").map(([k,l,id])=>`<button class="sheetbtn" onclick="startMod('${k}')"><span class="sheeticon">✎</span><span style="text-align:left"><span class="muted" style="font-size:.78rem;display:block">${l}</span>${esc(slotName(id))}</span></button>`).join("");else h+=modHTML()}
  return h}
 function logSlot(k){const id=(plannedSlots(logDate).find(x=>x[0]===k)||[])[2];if(!id)return;
- if(id==="crous"){logMode="other";crousOpen=true;CR=null;curMeal=k;render();return}
+ /* 0.92t (🐞 chat 2): Today's Crous row opens the Log food sheet on its Crous form (0.86a only set crousOpen for the old log page) and marks the slot done when saved */
+ if(id==="crous"){_crSlot=k;curMeal=k;lfOpen("crous");return}
  if(addEntry({type:"recipe",ref:id,qty:1,sides:true},k)){const L=dayLog(logDate);const e=L.food[L.food.length-1];e.slot=k;L.slotsDone=Object.assign(L.slotsDone||{},{[k]:true})}commitLog()}
 function startMod(k){const id=(plannedSlots(logDate).find(x=>x[0]===k)||[])[2];const r=S.core.recipes.find(x=>x.id===id);if(!r)return;const n=Math.max(1,+r.portions||1);
  const items={};r.items.forEach(it=>items[it.food]=(items[it.food]||0)+it.g/n);(r.sides||[]).forEach(it=>items[it.food]=(items[it.food]||0)+it.g);
@@ -3510,9 +3513,11 @@ function crousEstimate(){const m=CROUS_MAIN.find(x=>x[0]===CR.main)||CROUS_MAIN[
  if(CR.bread)add(CROUS_BREAD);e.fib=(CROUS_FIB[CR.main]||0)+(CR.pastry?1:[CR.one1,CR.one2].reduce((a,k)=>a+(CROUS_FIB[k]||0),0))+(CR.bread?1.5:0);
  if(+CR.kcal){const k=+CR.kcal/e.kcal;e.c*=k;e.f*=k;e.kcal=+CR.kcal}if(CR.p!==""&&!isNaN(+CR.p))e.p=+CR.p;return e}
 function paintCrous(){const el=document.getElementById("crousbox");if(el)el.innerHTML=crousFormHTML()}
+let _crSlot=null;
 function saveCrous(){const e=crousEstimate();const cost=crousCost();const main=(CROUS_MAIN.find(x=>x[0]===CR.main)||[0,""])[1];
  const sides=CR.pastry?["pastry"]:[CR.one1,CR.one2].filter(k=>k!=="none").map(k=>(CROUS_ONE.find(x=>x[0]===k)||[0,k])[1].split(" (")[0].toLowerCase());
  dayLog(logDate).food.push({label:`Crous · ${CR.desc.trim()||main}${sides.length?" + "+sides.join(", "):""}${CR.bread?" + bread":""}${CR.drink!=="none"?" + "+(CR.drink==="soda"?"soda":"water"):""}`,kcal:e.kcal,p:e.p,c:e.c,f:e.f,fib:e.fib,veg:e.veg,meal:mealNow(),at:mealAt||(logDate===today()?nowHM():""),crous:{cost:+cost.toFixed(2),pastry:!!CR.pastry,drink:CR.drink!=="none",desc:CR.desc.trim()}});
+ if(_crSlot){const L=dayLog(logDate);const en=L.food[L.food.length-1];en.slot=_crSlot;en.meal=_crSlot;L.slotsDone=Object.assign(L.slotsDone||{},{[_crSlot]:true});_crSlot=null}
  crousOpen=false;CR=null;commitLog()}
 async function editCrousPrices(){const pr=crousPrice();const m=await askText("Price of the main + dessert (€)",pr.meal);if(m===null)return;const pt=await askText("Pastry extra (€)",pr.point);if(pt===null)return;const dr=await askText("Price of a drink (€)",pr.drink);if(dr===null)return;
  S.core.crousPrice={meal:+String(m).replace(",",".")||1,point:+String(pt).replace(",",".")||.55,drink:+String(dr).replace(",",".")||1};save("core");paintCrous()}
@@ -6750,7 +6755,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92s beta";
+const APP_VERSION="0.92t beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
