@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92z beta · 2026-12-15 · App mode "Full", new My body and My gym tiles, first grow-into-page
+
+- **M (Serena):** Settings › App mode: "Nutrition + training" is now **Full / Complet** (also in the friend links, share text and first-run choice). Icons sit above the name, so the three options fit at 320 / 375 / 390 px in English and French (they spilled out of the selector before).
+- **N (Serena: "boring and soulless"):** My body and My gym tiles redone (own class `.ptl`): soft filled tiles, small plum icon + name, big value with its unit right after it, the whole tile focuses its field. My body on 2 columns (Age, Height, Sex, Activity). **Weight:** one tile, current weight (latest weigh-in) → pulsing arrow → goal (plum); start weight still editable below. **Daily target:** one panel with the target and a protein / carbs / fat bar with grams (maintenance and the "vs maintenance" pill removed, Serena). My gym: Refill, Wait (now "30 min" never cut), Per refill with icons; Wait on its own line under 360 px. Every value and field kept.
+- **Painful joints / Foods I avoid:** two small buttons (icon + count). Tapping one **grows into a full page** (Selected = tap to remove, Tap to add, Other…); **Back shrinks it into the button**, at its current place. First use of the grow / shrink helper (`gpOpen` / `gpClose`, ui-design-standards § 7a) that Q will reuse.
+- Checked in Chrome at 320 / 375 / 390 px, light and dark, English and French: every select / value fits its tile, values save (age, activity, goal weight, wait, kcal per refill, joints), no page errors. Before / after approved by Serena.
+
 ## 0.92y beta · 2026-12-15 · "Start a new week" removed
 
 - **D, second part (Serena: "remove it"):** since 0.92u the week rolls over by itself on Monday and takes what was planned in Next week, so the "Start a new week" button in Kitchen › Plan & groceries only wiped this week's meals, grocery ticks and cooked portions in one tap, with no undo. Removed with its `newWeek()` function; the This week / Next week switch now takes the whole row (`.pwseg`).
