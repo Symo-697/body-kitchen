@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93b beta · 2026-12-15 · Details grow out of their list item and shrink back into it
+
+- **Q (Serena; ui-design-standards § 7a):** a recipe card (Kitchen), an exercise row (library, My gym, plan) or a session (history, calendar) now **grows into a full page**; Back (‹, ✕, Escape, drag down) **shrinks the page into that item at its current place** (found again even if the list re-rendered or scrolled; a short fade if it's gone or off screen). Page → page: a record opening its session, and Back from that session to its exercise, swap pages without shrinking, so the last Back shrinks into the first item. The calendar's day panel grows out of the tapped day. Reduced motion: instant.
+- Same sheets and exercise page as before (same content and buttons); sheets not opened from a list (＋ menu, menus, forms) are unchanged bottom sheets.
+- How: `openSheet` / `showEx` wrappers add `.pgmode` + a clip-path grow (`pgMake`), `closeSheet` / `closeEx` shrink (`pgShrink`, `pgFind` = same `data-gk` or same `onclick`), `pgTake` for page → page; shares `gpClip` with 0.92z's `gpOpen`.
+- Tested (Chrome, 390 px, light / dark, her backup): recipe, library, My gym, plan exercise, history session, calendar session, record → session → Back → exercise → Back; ＋ menu still a sheet; no page errors. Approved by Serena (animation shown slowed down).
+
 ## 0.93a beta · 2026-12-15 · A clear "meal logged" confirmation, and a check before logging the same meal twice
 
 - **P (Serena: she logs meals twice, thinking it didn't save):** every way of logging food (Log food, recipe, Crous / eating out, Describe a meal, Photo of my meal, saved meal, planned-meal tick, copy yesterday) now ends the same way: the sheet closes, the pencil tick draws on Today's meal row (or next to kcal left), and a toast with a green check says "Lunch logged · 836 kcal" (date added when it's another day; "Déjeuner noté", "Collation notée" in French) with **Undo**; short vibration where the phone allows it.

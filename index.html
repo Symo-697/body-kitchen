@@ -1597,6 +1597,10 @@ body.gpon #totop,body.gpon #fab,body.gpon .livebar,body.gpon #restpill:not(.infl
 .snack.fdsnack>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fdok{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--sage);color:#fff}
 .fdok svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* 0.93b · Q · details opened from a list item are full pages (pgOpen-like grow / shrink, see pgMake / pgShrink) */
+.modal.pgmode{background:var(--surface-2);align-items:stretch;padding-top:env(safe-area-inset-top,0px)}
+.modal.pgmode>.sheet{max-width:600px;width:100%;max-height:none;height:100%;border-radius:0;box-shadow:none}
 </style>
 </head>
 <body>
@@ -6882,7 +6886,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.93a beta";
+const APP_VERSION="0.93b beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -8044,6 +8048,44 @@ function fdSnack(msg,undo){document.querySelectorAll(".snack").forEach(x=>x.remo
  setTimeout(()=>{if(!d.isConnected)return;if(RM()){d.remove();return}d.animate([{opacity:1},{opacity:0}],{duration:MT.exit,easing:EZ.in}).onfinish=()=>d.remove()},5000)}
 document.addEventListener("keydown",e=>{if(e.key==="Enter")_fdKey=Date.now()},true);
 {const _rf=render;render=function(){const r=_rf.apply(this,arguments);try{fdScan()}catch(e){console.warn("fdScan",e)}return r}}
+/* 0.93b · Q (Serena, 15 Dec; ui-design-standards § 7a): a list item that opens a detail grows into a full page, and Back shrinks the page
+   into that item at its current place. Recipes (Kitchen cards), exercises (library, My gym, plan rows), sessions (history, calendar),
+   records rows and left / right rows. Those details are still the same sheets / exercise modal (same code, same buttons): a sheet opened
+   from one of these items gets .pgmode (full screen, no scrim) and a clip-path grow from the item's rect; closeSheet / closeEx then
+   find the item again (same data-gk or same onclick) and shrink into it, or fade if it's gone or off screen. Reduced motion: instant. */
+const PG_SRC=".rtile,.librow,.wkro,.calsess,[onclick^='openEntry('],[onclick^='lrDetail(']";
+function pgSrc(){if(!_pt||Date.now()-_pt.t>700||!_pt.el||!_pt.el.closest)return null;let el=_pt.el.closest(PG_SRC);while(el&&!(el.dataset.gk||el.getAttribute("onclick")))el=el.parentElement&&el.parentElement.closest(PG_SRC);if(!el||!el.isConnected||el.closest(".modal,#gpage"))return null;return el}
+function pgSel(el){if(el.dataset&&el.dataset.gk)return`[data-gk="${CSS.escape(el.dataset.gk)}"]`;const oc=el.getAttribute("onclick");return oc?`[onclick="${CSS.escape(oc)}"]`:null}
+function pgFind(sel){if(!sel)return null;let el=null;try{el=[...document.querySelectorAll("#app "+sel)].find(x=>x.getClientRects().length)}catch(_){}if(!el)return null;const r=el.getBoundingClientRect();if(!r.width||r.bottom<=0||r.top>=innerHeight)return null;return{r,rad:parseFloat(getComputedStyle(el).borderTopLeftRadius)||0}}
+/* page → page (a record opening its session, Back from a session to its exercise): a page that started closing < 150 ms ago is removed
+   at once and the new detail takes its place as a page, so Back later shrinks into the first list item */
+function pgTake(){const o=[...document.querySelectorAll(".modal.pgout")].find(x=>Date.now()-(x._pgT||0)<150);if(!o)return null;o.getAnimations({subtree:true}).forEach(a=>{a.onfinish=null;a.oncancel=null;a.cancel()});const sel=o.dataset.pg;o.remove();return sel}
+function pgBody(){document.body.classList.toggle("gpon",!!document.getElementById("gpage")||!!document.querySelector(".modal.pgmode:not(.pgout)"))}
+function pgMake(m,sel,from){m.classList.add("pgmode","noanim");m.dataset.pg=sel;pgBody();
+ if(!from||RM())return;const clip=gpClip(from);m.animate([{clipPath:clip},{clipPath:"inset(0px 0px 0px 0px round 0px)"}],{duration:MT.large+60,easing:EZ.out});
+ const sh=m.querySelector(".sheet");if(sh)sh.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:MT.std,delay:70,easing:EZ.out,fill:"backwards"})}
+function pgShrink(m,after){if(!m||m.classList.contains("pgout"))return;m.classList.add("pgout");m._pgT=Date.now();m.setAttribute("inert","");if(m.id==="sheetmodal")m.id="sheetmodal-out";else if(m.id==="exmodal")m.id="exmodal-out";
+ const done=()=>{m.remove();pgBody();after&&after()};if(RM()){done();return}
+ const to=pgFind(m.dataset.pg);let a;const sh=m.querySelector(".sheet");
+ if(to){if(sh)sh.animate([{opacity:1},{opacity:0}],{duration:MT.micro,easing:"ease-in",fill:"forwards"});a=m.animate([{clipPath:"inset(0px 0px 0px 0px round 0px)"},{clipPath:gpClip(to)}],{duration:MT.large,easing:EZ.out,fill:"forwards"})}
+ else a=m.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.98)"}],{duration:MT.std,easing:EZ.in,fill:"forwards"});
+ a.onfinish=done;a.oncancel=done}
+{const _os=openSheet,_cs=closeSheet;
+ window.openSheet=openSheet=function(html){const old=document.getElementById("sheetmodal");const keep=old&&old.classList.contains("pgmode")?old.dataset.pg:null;
+  const src=!old?pgSrc():null;const sel=src&&pgSel(src);const from=sel?{r:src.getBoundingClientRect(),rad:parseFloat(getComputedStyle(src).borderTopLeftRadius)||0}:null;
+  if(sel)_pt.t=0; /* the older "grow from the card" sheet animation stays out of the way */
+  const r=_os.apply(this,arguments);const m=document.getElementById("sheetmodal");
+  if(m){const tk=!sel&&!keep?pgTake():null;if(sel)pgMake(m,sel,from);else if(keep||tk)pgMake(m,keep||tk,null)}pgBody();return r};
+ window.closeSheet=closeSheet=function(){const m=document.getElementById("sheetmodal");if(m&&m.classList.contains("pgmode")){pgShrink(m);return}return _cs.apply(this,arguments)}}
+{const _se=showEx,_ce=closeEx;let _seIn=false,_seKeep=null;
+ window.closeEx=closeEx=function(){const m=document.getElementById("exmodal");if(m&&m.classList.contains("pgmode")){if(_seIn){_seKeep=m.dataset.pg;m.remove();pgBody();return}pgShrink(m);return}return _ce.apply(this,arguments)};
+ window.showEx=showEx=function(){const had=!!document.getElementById("exmodal");const src=!had?pgSrc():null;const sel=src&&pgSel(src);const from=sel?{r:src.getBoundingClientRect(),rad:parseFloat(getComputedStyle(src).borderTopLeftRadius)||0}:null;
+  _seIn=true;_seKeep=null;let r;try{r=_se.apply(this,arguments)}finally{_seIn=false}const m=document.getElementById("exmodal");
+  if(m){const tk=!sel&&!_seKeep?pgTake():null;if(sel)pgMake(m,sel,from);else if(_seKeep||tk)pgMake(m,_seKeep||tk,null)}_seKeep=null;pgBody();return r}}
+/* calendar: the day panel grows out of the tapped day (FLIP), the panel stays inline below the month */
+{const _rc=render;render=function(){const pr=tab==="cal"&&_pt&&Date.now()-_pt.t<700&&_pt.el&&_pt.el.closest?_pt.el.closest(".calday"):null;const cr=pr&&pr.isConnected?pr.getBoundingClientRect():null;
+ const r=_rc.apply(this,arguments);try{if(cr&&!RM()){const p=document.querySelector("#app .cday");if(p){const R=p.getBoundingClientRect();if(R.width&&R.height){const sx=cr.width/R.width,sy=cr.height/R.height;
+  p.style.transformOrigin="0 0";p.animate([{transform:`translate(${cr.left-R.left}px,${cr.top-R.top}px) scale(${sx},${sy})`,opacity:.25,borderRadius:"12px"},{transform:"none",opacity:1}],{duration:MT.large,easing:EZ.out})}}}}catch(e){console.warn("cdGrow",e)}return r}}
 
 </script>
 
