@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92v beta · 2026-12-15 · Fix: the duration number counts up like volume and workouts
+
+- **I (Serena):** in Train › Progress, the big number of the weekly chart counted up from 0 for Volume and Workouts but not for Duration. Cause: **0.89d** (play on view) and `countUp` only animate a text with a single number, and a duration like "1h25min" has two.
+- **Fix:** the duration number carries its value in minutes (`data-min`); play on view (`rvHold` / `rvPlay`), between-render changes (`mvAfter`) and `countUp` count those minutes and write each step with `fmtMin` (0 min → 10 min → … → 1h25min).
+- **Tested** (Chrome, 390 px, her backup + an 85 min workout this week): old version: "1h25min" from the start; new: 0 min, 10 min, 30 min, 59 min, 1h08min … 1h25min; Volume and Workouts unchanged. No page errors.
+
 ## 0.92u beta · 2026-12-15 · Fix: the week planned in "Next week" is there on Monday
 
 - **D (Serena):** meals planned in Kitchen › Plan & groceries › Next week were gone when that week became this week. Cause: **0.89q** put the "Monday promotes the planned week" rule in a wrapper defined near the end of the script, but the app's first render runs before that line: the old `rollPlan` cleared the week first, and the wrapper then deleted the planned week as out of date. Second case, also from 0.89q: if the app was left on the "Next week" view, `planFlip` replaced last week with an empty week and the planned week was deleted the same way.

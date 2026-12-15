@@ -2308,7 +2308,9 @@ const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}
 let _pt=null;document.addEventListener("pointerdown",e=>{_pt={x:e.clientX,y:e.clientY,t:Date.now(),el:e.target}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const r=document.activeElement&&document.activeElement.getBoundingClientRect&&document.activeElement.getBoundingClientRect();if(r&&r.width)_pt={x:r.left+r.width/2,y:r.top+r.height/2,t:Date.now(),el:document.activeElement}}},true);
 function numOf(t){const m=String(t).replace(/[  \s,]/g,"").match(/-?\d+(\.\d+)?/);return m?+m[0]:null}
-function countUp(el,from,to,ms){if(!el||RM()||from==null||to==null||from===to)return;const txt=el.textContent;const dec=(String(txt).match(/[.,](\d+)\D*$/)||[])[1];const nd=dec&&!/,\d{3}\b/.test(txt)?dec.length:0;const t0=performance.now(),D=ms||MT.count;const tn=el.firstChild&&el.firstChild.nodeType===3?el.firstChild:null;if(!tn)return;const fin=tn.data;if((fin.match(/\d[\d,.\u202f\u00a0]*/g)||[]).length!==1)return;
+function countUp(el,from,to,ms){if(!el||RM()||from==null||to==null||from===to)return;
+ /* 0.92v (🐞 chat 2): durations ("1h25min", "40 min") have two numbers, so they count in minutes through fmtMin (data-min = the value in minutes) */
+ if(el.dataset&&el.dataset.min!=null){const tn=el.firstChild&&el.firstChild.nodeType===3?el.firstChild:null;if(!tn)return;const fin=tn.data,t0=performance.now(),D=ms||MT.count;const st=now=>{if(!tn.isConnected)return;const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);tn.data=k<1?fmtMin(from+(to-from)*e):fin;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st);return}const txt=el.textContent;const dec=(String(txt).match(/[.,](\d+)\D*$/)||[])[1];const nd=dec&&!/,\d{3}\b/.test(txt)?dec.length:0;const t0=performance.now(),D=ms||MT.count;const tn=el.firstChild&&el.firstChild.nodeType===3?el.firstChild:null;if(!tn)return;const fin=tn.data;if((fin.match(/\d[\d,.\u202f\u00a0]*/g)||[]).length!==1)return;
  const fmt=v=>{const r=nd?v.toFixed(nd):String(Math.round(v));return /\d,\d{3}/.test(fin)||/\d[  ]\d{3}/.test(fin)?(+r).toLocaleString(/[  ]/.test(fin)?"fr-FR":"en-US",{minimumFractionDigits:nd,maximumFractionDigits:nd}):r};
  const pre=fin.match(/^\D*/)[0],post=fin.match(/[^\d]*$/)[0];
  const step=now=>{if(!tn.isConnected)return;const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);tn.data=k<1?pre+fmt(from+(to-from)*e)+post:fin;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -2326,7 +2328,7 @@ const _mv={};let _mvFirst=true,_mvNav=null,_mvFocus=null,_mvCal=null;const _seen
 const MV_SEL=[".left-num",".wkbh b",".nring b",".mtv",".quicklog small"];
 function mvAfter(){const app=document.getElementById("app");if(!app)return;const nv=navOf(tab)+(settingsOpen?"-s":"");const navChanged=_mvNav!==null&&_mvNav!==nv;
  if(navChanged&&!RM())app.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:MT.micro,easing:EZ.out});
- MV_SEL.forEach(sel=>app.querySelectorAll(sel).forEach((el,i)=>{const k=nv+sel+i;const v=numOf(el.textContent);const old=_mv[k];_mv[k]=v;if(navChanged&&!_mvFirst)return;
+ MV_SEL.forEach(sel=>app.querySelectorAll(sel).forEach((el,i)=>{const k=nv+sel+i;const v=el.dataset.min!=null?+el.dataset.min:numOf(el.textContent);const old=_mv[k];_mv[k]=v;if(navChanged&&!_mvFirst)return;
   if(old!=null&&v!=null&&old!==v)countUp(el,old,v)}));
  app.querySelectorAll(".nring svg circle:nth-of-type(2),.wtrack i,.wkbud .fill").forEach((el,i)=>{const k=nv+"arc"+i;const isC=el.tagName.toLowerCase()==="circle";const v=isC?parseFloat(el.getAttribute("stroke-dasharray")):el.getBoundingClientRect().width;const old=_mv[k];_mv[k]=v;if(RM()||(navChanged&&!_mvFirst))return;
   const from=old;if(from==null||Math.abs(from-v)<.5)return;
@@ -2352,7 +2354,7 @@ const RV_K=2.2,RV_WAIT=120;/* slower than the in-page motion so the eye has time
 function rvPage(){return[tab,settingsOpen?1:0,typeof statsOpen!=="undefined"&&statsOpen?1:0,typeof statOff!=="undefined"?statOff:0,typeof calOff!=="undefined"?calOff:0,tab==="train"?trainView:"",typeof exRange!=="undefined"?exRange:"",typeof meView!=="undefined"?JSON.stringify(meView||null):"",typeof mRange!=="undefined"?mRange:""].join("|")}
 function rvPlay(el){if(RM())return;
  if(el.matches(".bmap")){bmLight(el);return}
-  if(el.matches(".left-num,.rvnum")){const v=numOf(el.textContent);if(v)countUp(el,0,v,Math.round(MT.count*RV_K));return}
+  if(el.matches(".left-num,.rvnum")){const v=el.dataset.min!=null?+el.dataset.min:numOf(el.textContent);if(v)countUp(el,0,v,Math.round(MT.count*RV_K));return}
  if(el.tagName.toLowerCase()==="circle"){const d=String(el.getAttribute("stroke-dasharray")||"").split(" ");const v=parseFloat(d[0]),C=parseFloat(d[1]);if(v>0&&C)el.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${v} ${C}`}],{duration:MT.large*RV_K,easing:EZ.out});return}
  if(el.matches(".wkbars")||el.tagName.toLowerCase()==="svg"){drawIn(el,RV_K);return}
  el.style.transformOrigin="left center";el.animate([{transform:"scaleX(0)"},{transform:"none"}],{duration:MT.large*RV_K,easing:EZ.out})}
@@ -2363,7 +2365,8 @@ function rvIn(en){const rb=en.rootBounds;const h=en.boundingClientRect.height||1
    then restarted (0.89h: that jump was what looked buggy). */
 function rvType(el){return el.matches(".bmap")?"m":el.matches(".left-num,.rvnum")?"n":el.tagName.toLowerCase()==="circle"?"c":el.matches(".wkbars")||el.tagName.toLowerCase()==="svg"?"g":"b"}
 function rvHold(el){const t=rvType(el);el.dataset.rvh=t;
- if(t==="n"){const tn=el.firstChild&&el.firstChild.nodeType===3?el.firstChild:null;if(!tn||!/\d/.test(tn.data)||(tn.data.match(/\d[\d,.  ]*/g)||[]).length!==1){delete el.dataset.rvh;return}el.dataset.rvfin=tn.data;tn.data=tn.data.replace(/\d[\d,.  ]*/,"0")}
+ if(t==="n"&&el.dataset.min!=null){const tn=el.firstChild&&el.firstChild.nodeType===3?el.firstChild:null;if(!tn){delete el.dataset.rvh;return}el.dataset.rvfin=tn.data;tn.data=fmtMin(0)}
+ else if(t==="n"){const tn=el.firstChild&&el.firstChild.nodeType===3?el.firstChild:null;if(!tn||!/\d/.test(tn.data)||(tn.data.match(/\d[\d,.  ]*/g)||[]).length!==1){delete el.dataset.rvh;return}el.dataset.rvfin=tn.data;tn.data=tn.data.replace(/\d[\d,.  ]*/,"0")}
  else if(t==="c"){const d=String(el.getAttribute("stroke-dasharray")||"").split(" ");el.style.strokeDasharray=`0 ${d[1]||0}`}
  else if(t==="g")el.style.opacity="0";
  else if(t==="m"){if(el.dataset.bm==="today"){el.style.opacity="0"}else el.classList.add("bmhold")}
@@ -6281,7 +6284,7 @@ function progOverviewHTML(){const from=mondayOf(rangeFrom(progRange));const week
  const fmtV=v=>progMetric==="dur"?fmtMin(v):progMetric==="wk"?r1(v)+"":r0(v).toLocaleString()+" kg";
  const unit=progMetric==="dur"?"min":progMetric==="wk"?"":"kg";
  return`<div class="box"><div class="seg" style="margin-bottom:.6rem">${[["3m","3M"],["6m","6M"],["1y","Year"],["all","All"]].map(([k,l])=>`<button class="${progRange===k?"on":""}" onclick="progRange='${k}';progSel=null;render()">${l}</button>`).join("")}</div>
- <div class="muted" style="font-size:.85rem">${selI===pts.length-1?"This week":"Week of "+new Date(pts[selI].date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"})}</div><div class="left-num" style="font-size:2rem">${fmtV(cur)}${progMetric==="wk"?` <span style="font-size:1rem;font-weight:600">workout${cur===1?"":"s"}</span>`:""}</div>
+ <div class="muted" style="font-size:.85rem">${selI===pts.length-1?"This week":"Week of "+new Date(pts[selI].date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"})}</div><div class="left-num" style="font-size:2rem"${progMetric==="dur"?` data-min="${Math.round(cur)}"`:""}>${fmtV(cur)}${progMetric==="wk"?` <span style="font-size:1rem;font-weight:600">workout${cur===1?"":"s"}</span>`:""}</div>
  <div class="muted" style="font-size:.8rem;margin-bottom:.3rem">Weekly average over this period: ${fmtV(avg)}${progMetric==="wk"?" workouts":""}</div>
  ${overviewChart(pts,progMetric==="vol",selI,fmtV)}
  <div class="chips" style="margin-top:.6rem">${[["dur","clock","Duration"],["vol","progress","Volume"],["wk","train","Workouts"]].map(([k,n,l])=>`<button class="chip ${progMetric===k?"on":""}" onclick="progMetric='${k}';progSel=null;render()">${ic(n)} <span>${l}</span></button>`).join("")}</div></div>`}
@@ -6757,7 +6760,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92u beta";
+const APP_VERSION="0.92v beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
