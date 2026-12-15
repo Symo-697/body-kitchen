@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93c beta · 2026-12-15 · Swipe between tabs
+
+- **Serena ("like Claude's sidebar"):** swipe left / right on a main page to go to the next / previous tab (Today · Kitchen · Train · Progress). The page follows the finger: going right, the next tab comes in from the right over the current page, which moves back slower and dims a little; going left, the page slides away to the right and shows the previous tab under it. Released early and slowly = back where it was (same scroll). At the ends the page resists and springs back. Tapping the tab bar plays the same slide in the right direction.
+- Not started on things that already move sideways or take input: carousels and filters (Kitchen), the week strip, selectors, chips, fields, Focus, an open sheet / page, Settings, setup. Vertical scrolling unchanged. Train's daily intro waits for the slide to finish. Reduced motion: the swipe changes tab without sliding.
+- How: `#app{touch-action:pan-y}` + pointer handlers; the current page is copied into `#tabghost` (`svgUniq` for body maps), the new tab renders into `#app` at once and both move with `tsSet(p)`; `tsEnd` finishes or reverts.
+- Tested (Chrome, touch events, 390 px, her backup): Today → Kitchen → Train by swipe, Train → Kitchen, a short swipe stays, tab bar taps both ways, vertical scroll still scrolls; no page errors. Approved by Serena (GIF).
+
 ## 0.93b beta · 2026-12-15 · Details grow out of their list item and shrink back into it
 
 - **Q (Serena; ui-design-standards § 7a):** a recipe card (Kitchen), an exercise row (library, My gym, plan) or a session (history, calendar) now **grows into a full page**; Back (‹, ✕, Escape, drag down) **shrinks the page into that item at its current place** (found again even if the list re-rendered or scrolled; a short fade if it's gone or off screen). Page → page: a record opening its session, and Back from that session to its exercise, swap pages without shrinking, so the last Back shrinks into the first item. The calendar's day panel grows out of the tapped day. Reduced motion: instant.
