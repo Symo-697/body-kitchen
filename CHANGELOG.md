@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92u beta · 2026-12-15 · Fix: the week planned in "Next week" is there on Monday
+
+- **D (Serena):** meals planned in Kitchen › Plan & groceries › Next week were gone when that week became this week. Cause: **0.89q** put the "Monday promotes the planned week" rule in a wrapper defined near the end of the script, but the app's first render runs before that line: the old `rollPlan` cleared the week first, and the wrapper then deleted the planned week as out of date. Second case, also from 0.89q: if the app was left on the "Next week" view, `planFlip` replaced last week with an empty week and the planned week was deleted the same way.
+- **Fix:** the old `rollPlan` doesn't clear the week while a Next week is planned (or shown) and the wrapper isn't installed yet: it waits one tick and renders again (`window._rollW`). The wrapper first handles a Monday reached on the Next week view: last week is archived, the planned week stays, cooked portions carry over.
+- **Tested** (Chrome, her 1 Dec backup, page reloaded on Tuesday 15 Dec with last week 7 Dec planned + next week 14 Dec planned): old version: this week empty in both cases; new: Monday dinner, Tuesday lunch and Wednesday dinner planned, today's lunch shows in Today, nothing left in Next week, no page errors. Without a planned Next week the week is still cleared on Monday as before.
+
 ## 0.92t beta · 2026-12-15 · Fix: Crous meal from Today; logging stays on the day you're looking at
 
 - **A (Serena):** in Today's meals card, the "Lunch · Crous" row (＋) did nothing. Cause: **0.86a** (Today redesign) reused `logSlot`, whose Crous branch only switched the old log page to its Crous form, a page Today no longer shows. **Fix:** the row opens the Log food sheet on its Crous form for that meal; when the Crous meal is saved, the row is marked done (✓, `slotsDone`) like the other planned meals.
