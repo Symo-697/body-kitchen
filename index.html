@@ -1427,8 +1427,8 @@ button:focus-visible, .chip:focus-visible, .trio button:focus-visible,
 /* 0.92d · fixes after testing bk-polish-v2 (Serena, 10 Dec) */
 /* 1. selected chips keep their plum text (white on the pale chip was unreadable) */
 /* 2. flat buttons stay flat: unselected selector tabs, See all, week strip, small / badge / toggle buttons */
-:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn),
-:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn):active:not(:disabled) {
+:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn, .plantoday .plrow),
+:is(.seg button:not(.on), .seeall, .wkd, .rirb, .focustog, .strrow, button.small, .box .sheetbtn, .plantoday .plrow):active:not(:disabled) {
   box-shadow: none;
 }
 /* 3. the tab bar is 8 px taller: lift what floats above it by the same amount */
@@ -1508,6 +1508,16 @@ body.focusfix .livehead button{position:relative}
 body.focusfix .livehead button::after{content:"";position:absolute;left:0;right:0;top:min(0px,(100% - 44px) / 2);bottom:min(0px,(100% - 44px) / 2)}
 .swmini button.small{--py:calc((36px - 1lh) / 2);position:relative}
 .swmini button.small::after{content:"";position:absolute;inset:-4px 0}
+
+/* 0.92w (🐞 chat 2, Serena): Today's planned meals card = iPhone Settings rows like 0.92i (no shadow per row, rows reach the card's sides, inset hairline, tint on press, concentric corner rows) */
+.plantoday .plrow{position:relative;width:calc(100% + 1.8rem);margin-inline:-.9rem;padding-inline:1.1rem;border:0;filter:none;transform:none;transition:background-color .15s ease}
+.plantoday .plrow+.plrow{border-top:0}
+.plantoday .plrow+.plrow::before{content:"";position:absolute;top:0;right:0;left:calc(1.1rem + 2rem + .75rem);height:1px;background:var(--line);pointer-events:none;transition:opacity .15s ease}
+.plantoday>.plrow:first-child{border-top-left-radius:max(0px,calc(var(--r-lg) - 1px - .3rem));border-top-right-radius:max(0px,calc(var(--r-lg) - 1px - .3rem))}
+.plantoday>.plrow:last-child{border-bottom-left-radius:max(0px,calc(var(--r-lg) - 1px - .3rem));border-bottom-right-radius:max(0px,calc(var(--r-lg) - 1px - .3rem))}
+.plantoday .plrow:active,.plantoday .plrow:active:not(:disabled){transform:none;background-color:color-mix(in oklch,var(--plum) 9%,transparent);transition-duration:0s}
+.plantoday .plrow:active::before,.plantoday .plrow:active+.plrow::before{opacity:0}
+.plantoday .plrow:focus-visible{outline:2px solid var(--plum);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -2526,7 +2536,7 @@ function fabActs(){const app=document.getElementById("app");const vis=sel=>{if(!
   {k:"fast",on:fastOn()&&hasFood(),shown:vis(`[onclick*="fastSheet"]`),html:()=>(fastAutoCheck(),sheetBtn("⏳",LL("Fasting","Jeûne")+mut(S.core.fast?fmtFast(Date.now()-S.core.fast.start)+" / "+fastGoal()+" h":LL("not fasting","pas en jeûne")),"fastSheet()")),run:()=>fastSheet()}
  ].filter(a=>a.on&&!a.shown)}
 function fabMenu(){const acts=fabActs();if(acts.length===1&&acts[0].run){acts[0].run();return}
- openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">‹</button><b>${LL("A little check-in","Un petit point")}</b><span></span></div>${acts.map(a=>a.html()).join("")}`)}
+ openSheet(`<div class="wkbar"><button class="circbtn" aria-label="${LL("Close","Fermer")}" onclick="closeSheet()">‹</button><b>${LL("A little check-in","Un petit point")}</b><span></span></div><div class="box fabbox" style="padding:.3rem .9rem">${acts.map(a=>a.html()).join("")}</div>`)}
 function fabPaint(){let b=document.getElementById("fab");if(!b){b=document.createElement("button");b.id="fab";b.setAttribute("aria-label","Quick add");b.textContent="＋";b.onclick=()=>fabMenu();document.body.appendChild(b)}
  const off=(typeof setupOn!=="undefined"&&setupOn)||(tab==="train"&&trainView==="live");let n=1;try{n=off?0:fabActs().length}catch(e){}b.style.display=off||!n?"none":""}
 /* ---------- W5 · ruler dial (weight, goal weight, setup age / height / weight) ----------
@@ -6760,7 +6770,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92v beta";
+const APP_VERSION="0.92w beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},

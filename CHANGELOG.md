@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92w beta · 2026-12-15 · Fix: ＋ menu and Today's meals card in one card with flat rows
+
+- **L (Serena):** the ＋ menu ("A little check-in": Log food, Describe a meal, Photo of my meal, Water, Weight, Start a workout, I drank yesterday) showed each row as its own shadowed card touching the next, and Today's planned meals (Lunch / Dinner / Snack) looked like shadowed cards inset in their card. Cause: **0.92d** (bk-polish: a shadow on every `button`); the ＋ menu rows weren't in a card, so 0.92i's flat-row rule didn't reach them, and the meal rows (`.plrow`) weren't in the flat list.
+- **Fix:** the ＋ menu rows sit in one card (`.box.fabbox`), so they get 0.92i's iPhone Settings rows (flat, hairline separators lined up with the text, tint on press). Today's meal rows: `.plantoday .plrow` added to the flat list (rest and `:active`), rows reach the card's sides, inset hairline instead of the full-width border, plum tint on press, no scale, corner rows concentric with the card.
+- **Tested** (Chrome, 390 and 320 px, light and dark): ＋ menu 6 rows and Today 3 meal rows: no shadow, inside the card (1 px from its border), nothing cut off; no page errors.
+
 ## 0.92v beta · 2026-12-15 · Fix: the duration number counts up like volume and workouts
 
 - **I (Serena):** in Train › Progress, the big number of the weekly chart counted up from 0 for Volume and Workouts but not for Duration. Cause: **0.89d** (play on view) and `countUp` only animate a text with a single number, and a duration like "1h25min" has two.
