@@ -6770,7 +6770,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.92w beta";
+const APP_VERSION="0.92x beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7877,6 +7877,13 @@ function strOvSync(){const p=document.getElementById("strplay");let ov=document.
 #strov .strovdots i.ok{background:rgb(255 255 255 / 70%)}
 #strov .strovdots i.cur{background:#fff;transform:scale(1.3)}
 @media (max-height:620px){#strov .strbig{font-size:clamp(4.5rem,24vw,8rem);margin:.4rem 0 .6rem}#strov .strnext{margin:.7rem 0 .9rem}}`;document.head.appendChild(st)})();
+
+/* 0.92x (🐞 chat 2, HQ midnight check): when the date changes while the app stays open (or comes back from the background), a Today that was on "today" moves to the new day (week budget, days left, macro targets and rings all follow logDate); a day picked on purpose stays */
+let _dayNow=today();
+function dayRoll(){const t=today();if(t===_dayNow)return false;const was=_dayNow;_dayNow=t;if(logDate===was)logDate=t;return true}
+{const _r0=render;render=function(){try{dayRoll()}catch(e){console.warn("dayRoll",e)}return _r0.apply(this,arguments)}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&today()!==_dayNow){try{render()}catch(e){console.warn("dayRoll",e)}}});
+setInterval(()=>{if(document.visibilityState==="visible"&&today()!==_dayNow&&!document.getElementById("sheetmodal")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){try{render()}catch(e){console.warn("dayRoll",e)}}},60000);
 
 /* 0.92o (🐞 chat 2): Live workout stats follows the workout while open (sets typed / ticked / added / removed, exercises added / removed) */
 {const _ul=updLive;updLive=function(){const r=_ul.apply(this,arguments);try{lsRefresh()}catch(e){console.warn("lsRefresh",e)}return r}}

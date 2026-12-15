@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.92x beta · 2026-12-15 · Fix: Today moves to the new day after midnight
+
+- **HQ check (Serena's screenshots at 01:06 / 01:08, 15 Dec):** the same week showed "6 days left" then "7 days left", carbs 266 → 242 g, fat 69 → 63 g, empty rings then filled. Those are two different days: Tuesday 15 (6 days left, nothing logged yet) and Monday 14 (7 days left, Monday's meals and targets). Cause: Today's day (`logDate`) was set once when the app opened (behaviour from the first versions): an app left open or brought back after midnight kept showing yesterday as if it were today (week budget, days left, macro targets and rings all follow that day).
+- **Fix:** `dayRoll()` before every render: when the date has changed and Today was on "today", it moves to the new day; a day picked on purpose (week strip, date) stays. Also checked when the app comes back to the screen and once a minute while it stays open (not while a sheet is open or a field is being typed in).
+- **Tested** (Chrome with a fake clock, Paris time, her backup): opened Monday 14 at 23:58, 4 minutes later: old version still Monday / "7 days left"; new: Tuesday 15 / "6 days left"; with Saturday 12 picked, it stays on Saturday. No page errors.
+- Training-day / rest-day targets come from the day shown, so they now switch with it.
+
 ## 0.92w beta · 2026-12-15 · Fix: ＋ menu and Today's meals card in one card with flat rows
 
 - **L (Serena):** the ＋ menu ("A little check-in": Log food, Describe a meal, Photo of my meal, Water, Weight, Start a workout, I drank yesterday) showed each row as its own shadowed card touching the next, and Today's planned meals (Lunch / Dinner / Snack) looked like shadowed cards inset in their card. Cause: **0.92d** (bk-polish: a shadow on every `button`); the ＋ menu rows weren't in a card, so 0.92i's flat-row rule didn't reach them, and the meal rows (`.plrow`) weren't in the flat list.
