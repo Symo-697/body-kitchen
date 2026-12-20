@@ -8,10 +8,10 @@
 //    Nothing from another site is ever cached (no RUNTIME list any more): Open Food Facts, the Anthropic API and anything
 //    else not ours go straight to the network. New library or font: add the file to the repo and to SHELL, never a CDN.
 //  - B&K Prep (./prep/) has its own service worker: this one leaves its requests alone.
-const CACHE = "body-kitchen-v93c";
+const CACHE = "body-kitchen-v93d";
 const PREFIX = "body-kitchen-";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
-  "fonts/bricolage-latin.woff2", "fonts/bricolage-latin-ext.woff2", "fonts/figtree-latin.woff2", "fonts/figtree-latin-ext.woff2",
+  "fonts/bricolage-std-latin.woff2", "fonts/bricolage-std-latin-ext.woff2", "fonts/instrument-sans-latin.woff2", "fonts/instrument-sans-latin-ext.woff2",
   "vendor/zxing-0.21.3.min.js", "vendor/pdf-3.11.174.min.js", "vendor/pdf-3.11.174.worker.min.js"];
 const BASE = new URL("./", self.location).pathname;
 const SKIP = BASE + "prep/";
