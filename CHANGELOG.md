@@ -2,6 +2,12 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93g beta · 2026-12-24 · Fix: Finish fits at 320 px; a tab tapped during a cancelled swipe opens
+
+- **(a) To do 17, found by Claude Code in 0.93c:** at 320 px the live workout header (2 icon buttons, Focus, ⋯, Finish) was 29 px wider than the screen, so Finish stuck out on the right and the page could slide sideways (Serena's rule 2). Cause: the header got too full when the Focus toggle joined it (**0.84a**); measured already in 0.86b (21 px) and wider since. **Fix:** under 360 px the header's gaps go from 8 to 4 px and the Focus / Finish side padding is slightly smaller; heights and tap areas unchanged, nothing changes at 375 / 390 px.
+- **(b) To do 17:** a tab tapped during the < 0.4 s return of a cancelled swipe was ignored. Cause: **0.93c** swallows every click while a slide runs (`body.tson`), tab bar included. **Fix:** a tab tapped during a slide is remembered (`_tsTap`) and opened as soon as the slide has finished (`goNav`); other clicks are still swallowed. No render wrapper (hooks rule since 0.93d).
+- **Tested** (Chrome, her backup, touch emulation): header 288 / 288 px at 320 (was 288 / 317, page 333 px wide), Finish 238–304 inside the screen, list and Focus, light and dark; 390 px unchanged (Finish 303–374). Tab tap 80 ms into a cancelled swipe's return: old = stays on Today, new = opens Progress. No page errors.
+
 ## 0.93f beta · 2026-12-24 · Small audit fixes (M2, M3, M4, M7, M8)
 
 - **M2:** while the passcode screen is up, the app, the tab bar, ＋ and "Back to top" are `inert` (no keyboard focus, not read out); removed when it opens. This screen only keeps curious eyes away, it doesn't protect the data.

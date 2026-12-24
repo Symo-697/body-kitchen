@@ -1608,6 +1608,9 @@ body.gpon #totop,body.gpon #fab,body.gpon .livebar,body.gpon #restpill:not(.infl
 body.tson{overflow-x:hidden}
 #tabghost{box-shadow:none}
 body.tson #app{box-shadow:0 0 28px rgb(0 0 0 / 12%)}
+
+/* 0.93g (🐞 chat 2): at 320 px the live workout header (2 icons, Focus, ⋯, Finish) was 29 px wider than the screen and pushed Finish out (since the Focus toggle joined the header, 0.84a; rule 2): tighter gaps and side padding under 360 px, same heights / tap areas */
+@media (max-width:359px){.livehead{gap:4px}.livehead .focustog{padding-inline:7px}.livehead>button:not(.iconbtn):not(.focustog){padding-inline:12px}}
 </style>
 </head>
 <body>
@@ -6883,7 +6886,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.93f beta";
+const APP_VERSION="0.93g beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -8100,8 +8103,11 @@ function tsSet(p){const t=_ts;if(!t)return;const app=$("#app"),W=t.W;p=Math.max(
  else{t.g.style.transform=`translateX(${W*p}px)`;app.style.transform=`translateX(${-W*TS_PAR*(1-p)}px)`;t.dim.style.opacity=TS_DIM*(1-p)}}
 function tsEnd(commit,v){const t=_ts;if(!t)return;const p0=t.p||0,p1=commit?1:0;const dur=Math.max(160,Math.min(380,Math.abs(p1-p0)*(v?260/Math.max(.6,v):380)));const t0=performance.now();
  const step=now=>{const k=Math.min(1,(now-t0)/dur);const e=1-Math.pow(1-k,3);tsSet(p0+(p1-p0)*e);if(k<1){requestAnimationFrame(step);return}
-  const app=$("#app");if(!commit){go(t.from);window.scrollTo(0,t.y)}t.g.remove();t.dim.remove();app.style.transform="";app.style.position="";app.style.zIndex="";app.style.willChange="";document.body.classList.remove("tson");_ts=null};
+  const app=$("#app");if(!commit){go(t.from);window.scrollTo(0,t.y)}t.g.remove();t.dim.remove();app.style.transform="";app.style.position="";app.style.zIndex="";app.style.willChange="";document.body.classList.remove("tson");_ts=null;
+  /* 0.93g (🐞 chat 2): a tab tapped while the slide was finishing (e.g. the < 0.4 s return of a cancelled swipe) runs now instead of being lost */
+  if(_tsTap){const n=_tsTap;_tsTap=null;setTimeout(()=>{try{goNav(n)}catch(e){console.warn("tab tap",e)}},0)}};
  requestAnimationFrame(step)}
+let _tsTap=null;
 /* Train's daily intro waits until the slide has finished (it blurred the sliding page) */
 {const _tic=trIntroCheck;window.trIntroCheck=trIntroCheck=function(){if(_ts||document.body.classList.contains("tson")){setTimeout(()=>trIntroCheck(),120);return}return _tic.apply(this,arguments)}}
 /* tab bar taps slide too */
@@ -8128,7 +8134,7 @@ function tsEnd(commit,v){const t=_ts;if(!t)return;const p0=t.p||0,p1=commit?1:0;
   if(!_ts)return;const v=st.dir>0?-st.v:st.v;tsEnd(e.type!=="pointercancel"&&(_ts.p>.35||v>.45),Math.abs(st.v))};
  document.addEventListener("pointerup",up,{passive:true});document.addEventListener("pointercancel",up,{passive:true});
  /* a swipe that moved the page isn't a tap on what was under the finger */
- document.addEventListener("click",e=>{if(document.body.classList.contains("tson")){e.stopPropagation();e.preventDefault()}},true);})();
+ document.addEventListener("click",e=>{if(document.body.classList.contains("tson")){const tb=e.target&&e.target.closest&&e.target.closest("nav.tabs button");const tm=tb&&(tb.getAttribute("onclick")||"").match(/goNav\('([^']+)'\)/);if(tm)_tsTap=tm[1];e.stopPropagation();e.preventDefault()}},true);})();
 /* calendar: the day panel grows out of the tapped day (FLIP), the panel stays inline below the month */
 /* (unshift: measured before anything else, as before 0.93d; the rect goes from one hook to the other through cx) */
 BEFORE_RENDER.unshift(function calendarFrom(cx){const pr=tab==="cal"&&_pt&&Date.now()-_pt.t<700&&_pt.el&&_pt.el.closest?_pt.el.closest(".calday"):null;cx.calDay=pr&&pr.isConnected?pr.getBoundingClientRect():null});
