@@ -2,6 +2,18 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93d beta · 2026-12-24 · One render, with "before" and "after" lists (audit I8)
+
+- **I8:** `render` was wrapped 19 times (`const _r=render; render=…`), and the first render ran before 12 of those wrappers existed. There is now **one `render()`**: `BEFORE_RENDER` hooks, then `renderPage()` (the old base render), then `AFTER_RENDER` hooks. Each hook is a named function in its own `try`: one that fails is logged (`render hook: <name>`) and stops nothing else.
+- **First render only when the whole script is loaded:** `firstRender()` is the last line of the script. A `render()` called earlier does nothing. If an error ever stops the script before that line, the `load` event still draws the app.
+- **Same work, same order.** The 19 wrappers → 2 "before" + 18 "after" hooks (the calendar one had both parts):
+  - Before: `calendarFrom` (tapped day's place) · `newDay` (`dayRoll`, 0.92x)
+  - After: `motion` (`mvAfter`) · `playOnView` (`rvAfter`) · `recipeNames` (`recFit`) · `bodyMaps` (`bmAfter`) · `steppers` (`w4After`) · `focusFlag` (`body.focusfix`, `--navh`) · `logFood` (`lfPaint`) · `trainIntro` · `stretchCard` · `calendarDay` · `libraryRows` · `rdfQuestion` · `liveIntro` · `focusFit` (`fFit`) · `td6Question` · `liveStats` (`lsRefresh`; `updLive` still calls it too) · `mealLogged` (`fdScan`) · `calendarGrow`
+- **Fixed by this:** the first meal logged after opening the app now gets its "Lunch logged" confirmation and the 10-minute check (0.93a's watcher missed it); questions about held imported sets (rdf / td6) come at opening instead of after the first tap; a Monday reached on the "Next week" view is settled at opening.
+- `rollPlan`: the wait for its wrapper (0.92u) is gone since the wrapper is always there first; a planned Next week is still never cleared without it.
+- `body.haslive` is set while the live bar is drawn (`renderPage`), no more check every 500 ms.
+- **Tested** (Chrome, touch, fictional data, 390 and 320 px, light and dark): order of calls compared with 0.93c on 15 screens / states (identical); Today, Kitchen, Train, live workout, Focus with the rest timer, grow / shrink, tab swipe, meal logged / Undo / same meal, midnight, Monday roll-over (3 cases), reload during a workout, first run, unreadable data, offline; imported history unchanged; no page errors.
+
 ## 0.93c beta · 2026-12-15 · Swipe between tabs
 
 - **Serena ("like Claude's sidebar"):** swipe left / right on a main page to go to the next / previous tab (Today · Kitchen · Train · Progress). The page follows the finger: going right, the next tab comes in from the right over the current page, which moves back slower and dims a little; going left, the page slides away to the right and shows the previous tab under it. Released early and slowly = back where it was (same scroll). At the ends the page resists and springs back. Tapping the tab bar plays the same slide in the right direction.
