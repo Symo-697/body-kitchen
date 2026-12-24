@@ -2,6 +2,13 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93e beta · 2026-12-24 · Saves grouped every 300 ms (audit lot 5)
+
+- Every change used to rewrite all the data at once (several times for one tap). `localSave()` now only notes that something changed, and `saveNow()` writes once, **at most 300 ms after the first change** (non-stop typing doesn't push it back).
+- **Nothing lost on closing:** `saveFlush()` writes at once when the app is hidden (`visibilitychange`) or closed / reloaded (`pagehide`), before an automatic copy (`preBackup`) and after a restore or a fresh start. While the app is hidden, every save is immediate.
+- **Rules of 0.92e–g kept:** red banner when a write fails (up to 300 ms later than before; hiding the app tries again), nothing written while `_loadFail`, saves held while an automatic copy is being written. The empty `catch` around the B&K Prep targets (`bkTargetsWrite`) now logs its error.
+- **Tested** (Chrome, fictional data): 20 saves in a row = 1 write; 1.5 s of non-stop changes = 4 writes; hide, close and reload right after a change keep it; full storage → banner → gone once it works; unreadable data untouched; copy holds then releases saves, with the state from before the change; restore. Whole 0.93d pass again at 390 and 320 px, light and dark, including reload during a workout.
+
 ## 0.93d beta · 2026-12-24 · One render, with "before" and "after" lists (audit I8)
 
 - **I8:** `render` was wrapped 19 times (`const _r=render; render=…`), and the first render ran before 12 of those wrappers existed. There is now **one `render()`**: `BEFORE_RENDER` hooks, then `renderPage()` (the old base render), then `AFTER_RENDER` hooks. Each hook is a named function in its own `try`: one that fails is logged (`render hook: <name>`) and stops nothing else.

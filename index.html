@@ -2095,13 +2095,21 @@ function localLoad(){let r=null;try{r=localStorage.getItem(LS)}catch(e){console.
   _loadRawKept=idbPut("corrupt-"+Date.now(),r).then(()=>true,err=>{console.error("localLoad: copy not kept",err);return false});
   setTimeout(loadFailShow,0)}}
 /* 0.92e · audit C1: a failed write (storage full…) is no longer silent: banner #savefail (saveFailShow) with Export backup,
-   until a save works again. localSave() returns true / false. */
+   until a save works again. saveNow() returns true / false. */
 /* 0.92f · audit I1: while an automatic copy is being written (preBackup), saves wait (_bkHold, _saveQueued), so changed data never
    replaces the stored data before its copy exists; bkRelease() saves what waited. */
-let _saveFail=false,_bkHold=0,_saveQueued=false;
-function localSave(){if(_loadFail)return false;if(_bkHold){_saveQueued=true;return false}
+/* 0.93e · grouped saves: localSave() only notes that something changed (_lsDirty); the whole data is written once, at most SAVE_MS after
+   the first change (typing doesn't push it back). saveFlush() writes at once what is waiting: when the app is hidden or closed
+   (visibilitychange, pagehide), before an automatic copy (preBackup), after a restore. While hidden, every save is immediate.
+   After a failed write _lsDirty stays true, so the next save or flush tries again. Only saveNow() writes LS. */
+const SAVE_MS=300;let _saveFail=false,_bkHold=0,_saveQueued=false,_lsDirty=false,_lsT=0;
+function localSave(){if(_loadFail)return false;_lsDirty=true;if(document.visibilityState==="hidden")return saveNow();if(!_lsT)_lsT=setTimeout(saveNow,SAVE_MS);return true}
+function saveFlush(){return _lsDirty?saveNow():true}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveFlush()});
+window.addEventListener("pagehide",()=>saveFlush());
+function saveNow(){clearTimeout(_lsT);_lsT=0;if(_loadFail)return false;if(_bkHold){_saveQueued=true;return false}
  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){console.error("localSave",e);if(!_saveFail){_saveFail=true;saveFailShow()}return false}
- if(_saveFail){_saveFail=false;saveFailShow();try{flash(LL("Saved again","De nouveau enregistré"))}catch(_){}}return true}
+ _lsDirty=false;if(_saveFail){_saveFail=false;saveFailShow();try{flash(LL("Saved again","De nouveau enregistré"))}catch(_){}}return true}
 function saveFailShow(){let b=document.getElementById("savefail");if(!_saveFail){if(b)b.remove();return}
  if(!b){b=document.createElement("div");b.id="savefail";b.setAttribute("role","alert");document.body.appendChild(b)}
  b.innerHTML=`<span>${esc(LL("Not saved: the app's storage on this phone is full. Your latest changes will be lost when the app closes. Export a backup now.","Non enregistré : le stockage de l'app sur ce téléphone est plein. Tes derniers changements seront perdus à la fermeture de l'app. Exporte une sauvegarde maintenant."))}</span><button type="button" onclick="exportData()">${esc(LL("Export backup","Exporter"))}</button>`}
@@ -2119,10 +2127,10 @@ async function dlText(text,name){const blob=new Blob([text],{type:"application/j
 async function loadFailFresh(){if(!_loadFail)return;const kept=_loadRawKept?await _loadRawKept:false;
  if(!await ask(kept?LL("Start fresh with an empty app? The unreadable copy stays on this phone.","Repartir de zéro avec une app vide ? La copie illisible reste sur ce téléphone.")
   :LL("The unreadable copy couldn't be kept on this phone. Download it first if you want to keep it. Start fresh anyway?","La copie illisible n'a pas pu être gardée sur ce téléphone. Télécharge-la d'abord si tu veux la garder. Repartir de zéro quand même ?")))return;
- _loadFail=false;_loadRaw=null;loadFailShow();save("core");save("body");render()}
+ _loadFail=false;_loadRaw=null;loadFailShow();save("core");save("body");saveFlush();render()}
 /* bk-targets-v1: small read-only summary for B&K Prep on the same site (written on each save) */
 let _bkt=null;function bkTargetsWrite(){clearTimeout(_bkt);if(_loadFail)return;_bkt=setTimeout(()=>{try{const T=targets();if(!T)return;const r=x=>Math.round(x*10)/10;const W=weekBudget(today(),T);
- localStorage.setItem("bk-targets-v1",JSON.stringify({at:Date.now(),kcalBy:kcalByWeek()?"week":"day",t:{kcal:r(T.kcal),p:r(T.p),c:r(T.c),f:r(T.f)},week:W?{mon:W.mon,before:r(W.before),ratio:Math.round(W.ratio*1000)/1000,status:W.status,finish:r(W.finish)}:null}))}catch(e){}},300)}
+ localStorage.setItem("bk-targets-v1",JSON.stringify({at:Date.now(),kcalBy:kcalByWeek()?"week":"day",t:{kcal:r(T.kcal),p:r(T.p),c:r(T.c),f:r(T.f)},week:W?{mon:W.mon,before:r(W.before),ratio:Math.round(W.ratio*1000)/1000,status:W.status,finish:r(W.finish)}:null}))}catch(e){console.error("bkTargetsWrite",e)}},300)}
 const timers={},chains={};
 function save(which){ // which: "core" | "body" | month key
  if(which==="core"&&S.core&&S.core._exCat===EXCAT_V){try{exResolve()}catch(e){console.warn(e)}}
@@ -6809,7 +6817,7 @@ async function importText(txt){try{const o=JSON.parse(txt);if(!o||o.app!=="seren
   S.core=Object.assign(defaultCore(),o.core);S.body=o.body||{entries:[],photos:[]};S.logs=o.logs||{};if(_loadFail){_loadFail=false;_loadRaw=null;loadFailShow();if(autoSetup&&(S.core.setup||S.core.profile.age)){setupOn=false;SD=null;autoSetup=false}}try{exIdMigrate("import")}catch(e){console.warn(e)}
   if(o.photos){Object.entries(o.photos).forEach(([id,d])=>{if(BK_NOT_PHOTO.test(String(id)))return;photoCache[id]=d;idbPut(id,d).catch(()=>{})});
    S.body.photos=(S.body.photos||[]).filter(ph=>o.photos[ph.id])}seedRecipes();
-  save("core");save("body");Object.keys(S.logs).forEach(k=>save(k));render();flash(LL("Backup restored","Sauvegarde restaurée"))}catch(e){console.warn("import",e);toast(LL("That file isn't a backup from this app.","Ce fichier n'est pas une sauvegarde de cette app."))}}
+  save("core");save("body");Object.keys(S.logs).forEach(k=>save(k));saveFlush();render();flash(LL("Backup restored","Sauvegarde restaurée"))}catch(e){console.warn("import",e);toast(LL("That file isn't a backup from this app.","Ce fichier n'est pas une sauvegarde de cette app."))}}
 
 /* ---------- measurements ---------- */
 const MEAS_BODY=[["waist","Waist"],["chest","Chest"],["bicep_l","Left bicep"],["bicep_r","Right bicep"],["hips","Hips"],["glutes","Glutes (fullest point)"],["thigh_l","Left thigh"],["thigh_r","Right thigh"],["neck","Neck"],["shoulders","Shoulders"],["calf_l","Left calf"],["calf_r","Right calf"],["forearm_l","Left forearm"],["forearm_r","Right forearm"]];
@@ -6905,7 +6913,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.93d beta";
+const APP_VERSION="0.93e beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -7028,14 +7036,14 @@ async function idbPhotos(){const d=await idb();return new Promise((res,rej)=>{co
  r.onsuccess=()=>r.result.filter(k=>!BK_NOT_PHOTO.test(String(k))).forEach(k=>{const g=st.get(k);g.onsuccess=()=>{out[k]=g.result}});t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
 async function idbGet(id){const d=await idb();return new Promise((res,rej)=>{const r=d.transaction("photos").objectStore("photos").get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbKeys(){const d=await idb();return new Promise((res,rej)=>{const r=d.transaction("photos").objectStore("photos").getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function preBackup(key,note,o){o=o||{};if(_loadFail)return Promise.resolve(false);let snap;
+function preBackup(key,note,o){o=o||{};if(_loadFail)return Promise.resolve(false);if(!_bkHold)saveFlush();let snap;
  try{snap=JSON.stringify({app:"serena-body-kitchen",version:1,exported:today(),at:Date.now()+(_bkSeq++)/1000,note,core:S.core,body:S.body,logs:S.logs})}catch(e){console.error("preBackup",e);return Promise.resolve(false)}
  _bkHold++;const lim=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000));
  /* 0.92g: a copy made before 0.92f (no "at") is never overwritten: the new one gets "<key>-<time>" */
  const put=idbGet(key).catch(()=>undefined).then(v=>{if(v!==undefined&&bkIsOld(v))key=key+"-"+Date.now();return idbPut(key,snap)});
  return Promise.race([put,lim]).then(()=>{bkRelease();bkPrune(key).catch(e=>console.warn("bkPrune",e));return true},
   e=>{console.error("preBackup "+key,e);if(o.soft){bkRelease();return false}_bkFails.push({key,snap});bkFailShow();return false})}
-function bkRelease(){if(_bkHold>0)_bkHold--;if(!_bkHold&&_saveQueued){_saveQueued=false;localSave()}}
+function bkRelease(){if(_bkHold>0)_bkHold--;if(!_bkHold&&_saveQueued){_saveQueued=false;saveNow()}}
 /* 0.92g · Serena: copies made before 0.92f (old format, no "at": pre-0.85a, pre-0.91e, pre-catalog-4/5) are never removed or
    overwritten automatically; only bkDelOld() (Settings › Data › Automatic copies › Delete old copies, after a confirmation) removes them.
    BK_KEEP applies to new copies only. */
