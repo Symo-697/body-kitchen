@@ -6,7 +6,7 @@
 //  - An error page (404, 5xx…) never replaces or hides the saved copy; never wait more than 4 s for the network.
 //  - 0.92q (audit I7): the fonts are files of this site (../fonts/, shared with B&K), precached in SHELL. Nothing from
 //    another site is ever cached (no RUNTIME list any more). New font or library: add it to the repo and to SHELL, never a CDN.
-const CACHE = "bk-prep-v8";
+const CACHE = "bk-prep-v9";
 const PREFIX = "bk-prep-";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
   "../fonts/bricolage-latin.woff2", "../fonts/bricolage-latin-ext.woff2", "../fonts/figtree-latin.woff2", "../fonts/figtree-latin-ext.woff2"];

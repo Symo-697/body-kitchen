@@ -2,6 +2,16 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93f beta · 2026-12-24 · Small audit fixes (M2, M3, M4, M7, M8)
+
+- **M2:** while the passcode screen is up, the app, the tab bar, ＋ and "Back to top" are `inert` (no keyboard focus, not read out); removed when it opens. This screen only keeps curious eyes away, it doesn't protect the data.
+- **M3:** the search fields (`.libsearch`: exercise library, recipes, icons…) show the plum focus outline around the whole pill.
+- **M4:** dead code of the old cloud sync removed: `connect()`, `ensureMonth()`, the Firestore part of `save()`, the month loop in `exportData()`, the old photo upload; `db`, `uid`, `assets`, `timers`, `chains`. What was still useful in `connect()` is `persistAsk()` (asks the browser to keep the storage). `setLogDate`, `calJump`, `openStats` and `statNav` now draw at once. **Backup format unchanged.**
+- **M7:** `WGER_RAW` authors: only the part before `@` is kept (17 rows).
+- **M8:** the switch's wider thumb no longer sticks out on the right while a switched-on toggle is pressed.
+- M1 (day colours) left out on purpose: the whole app is being redesigned.
+- **Tested** (Chrome, fictional data): exported backup identical, character for character, to the one from 0.93c, and it restores; dates, calendar jump, statistics, copy yesterday; passcode screen locked / wrong code / opened; order of render calls and the whole 0.93d pass again at 390 and 320 px, light and dark; no page errors.
+
 ## 0.93e beta · 2026-12-24 · Saves grouped every 300 ms (audit lot 5)
 
 - Every change used to rewrite all the data at once (several times for one tap). `localSave()` now only notes that something changed, and `saveNow()` writes once, **at most 300 ms after the first change** (non-stop typing doesn't push it back).
@@ -19,7 +29,7 @@ Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 - **Fixed by this:** the first meal logged after opening the app now gets its "Lunch logged" confirmation and the 10-minute check (0.93a's watcher missed it); questions about held imported sets (rdf / td6) come at opening instead of after the first tap; a Monday reached on the "Next week" view is settled at opening.
 - `rollPlan`: the wait for its wrapper (0.92u) is gone since the wrapper is always there first; a planned Next week is still never cleared without it.
 - `body.haslive` is set while the live bar is drawn (`renderPage`), no more check every 500 ms.
-- **Tested** (Chrome, touch, fictional data, 390 and 320 px, light and dark): order of calls compared with 0.93c on 15 screens / states (identical); Today, Kitchen, Train, live workout, Focus with the rest timer, grow / shrink, tab swipe, meal logged / Undo / same meal, midnight, Monday roll-over (3 cases), reload during a workout, first run, unreadable data, offline; imported history unchanged; no page errors.
+- **Tested** (Chrome, touch, fictional data, 390 and 320 px, light and dark): order of calls compared with 0.93c on 17 screens / states (identical); Today, Kitchen, Train, live workout, Focus with the rest timer, grow / shrink, tab swipe, meal logged / Undo / same meal, midnight, Monday roll-over (3 cases), reload during a workout, first run, unreadable data, offline; imported history unchanged; no page errors.
 
 ## 0.93c beta · 2026-12-15 · Swipe between tabs
 
