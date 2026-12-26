@@ -2,6 +2,14 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93i beta · 2026-12-26 · "Me" tab, step 1: Overview · Exercises · Measurements
+
+- **Me page, step 1** (spec `claude/bk-me-page-spec.md` § 1, § 4, § 8): the "Progress" tab is now **"Me" / "Moi"**, with a switch **Overview · Exercises · Measurements** at the top. The Calendar / Stats switch and the Overview / Nutrition / Training / Body chips are gone.
+- **Measurements** (in the spec's order): My body & profile card; **Weight** = current weight + goal ("X kg to go" or Set goal) + ＋; weigh-ins of the last 30 days as 3 × 10 dots with "n/7 this week ›" (opens the weight list); weight chart with 1M / 3M / 6M / Year / All and the change over the period; changes over 3 / 7 / 14 / 30 / 90 days / all time (mini line, kg, ↓ Lost / ↑ Gained / → Stable); **Weekly check-in in numbers only** (7-day average, BMI, waist ÷ height, phase, phase plan, weight goal); body composition, progress photos, body / other / custom measurements.
+- **Overview and Exercises are temporary** until their own steps: Overview = the calendar, then the former Stats content (phase, health and supplements stay there until they move to Settings in step 5); Exercises = the exercise list of Train › Progress (`exListHTML()`, still also in Train until step 4).
+- Internals: new tab ids `mex` / `meas` (`navOf`, `go`, `goNav`, `TAB_ALIAS`); `tab "me"` only hosts the Statistics page; an open sub-page (`meView`) or Statistics shows on any Me sub-tab; old `pSub "me"` opens Overview; `meShow()` now picks sections by place (`window._meSec`), no chips.
+- **Tested** (Chrome, her backup, 390 and 320 px, light and dark): the three sub-tabs, weight list page, chart periods, no new overflow, no errors. Reviewed by Serena in the app artifact first. Not tested on iPhone.
+
 ## 0.93h beta · 2026-12-26 · 7 colour themes, with paint that spreads when you change theme or light / dark
 
 - **7 themes** (HQ spec `claude/bk-palettes-spec.md`, Serena): Farine (neutral, **default for everyone**), Tomate, Potager, Myrtille, Fraise, Banane, and **Prune = the plum look until now**, each in light and dark. Settings › Appearance › Theme: 7 swatches with their name, the chosen one has a dark border + ✓.
