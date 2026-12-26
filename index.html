@@ -1646,9 +1646,8 @@ body.tson #app{box-shadow:0 0 28px rgb(0 0 0 / 12%)}
 .dd{color:#fff}
 #app a:not([class]){color:var(--plum)}
 .lrwarn{color:color-mix(in oklch,var(--warn) 70%,var(--ink))}
-/* theme change ink blot/* theme change ink spreading (themeInk): the View Transition's own cross-fade is off, the new view is revealed by a clip-path blot */
-html.thvt::view-transition-old(root),html.thvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
-html.thvt::view-transition-new(root){z-index:2}
+/* theme change ink blot/* theme change ink spreading (themeInk): colour-only transitions, each element delayed by its distance from the tap (--thd) */
+html.think,html.think body,html.think *,html.think *::before,html.think *::after{transition-property:background-color,color,border-color,outline-color,fill,stroke,box-shadow,text-decoration-color!important;transition-duration:var(--t-std,260ms)!important;transition-timing-function:ease-out!important;transition-delay:var(--thd,0ms)!important}
 /* theme picker (Settings › Appearance › Theme) */
 .thpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr));gap:.5rem}
 .thsw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:64px;padding:.5rem .25rem;border-radius:var(--r-in-card,7px);background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:600;font-size:.85rem}
@@ -6963,18 +6962,24 @@ function applyTheme(){try{const m=prefs().theme||"system";const root=document.do
  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content",pk==="prune"?c1:LOOKS[pk][dark?"dark":"light"][2])}catch(e){}}
 /* 0.93h · the 7 colour themes: [main, soft, paper] light / dark, for the picker swatches and theme-color (tokens in <style id="bk-themes">) */
 const LOOKS=(()=>{const c={"farine": {"light": ["#3E3D39", "#D3D0C8", "#F4F4F2"], "dark": ["#CFCCC4", "#55534E", "#161615"]}, "tomate": {"light": ["#CF3B23", "#F4A774", "#F4F2EC"], "dark": ["#FF745B", "#734B30", "#1A0E0C"]}, "potager": {"light": ["#2F6B4F", "#A8CFAE", "#EEF0E8"], "dark": ["#78B495", "#475B4A", "#09140F"]}, "myrtille": {"light": ["#3D5BD9", "#AFBDF5", "#F1F2F6"], "dark": ["#7F9FFE", "#4C5471", "#0E111B"]}, "fraise": {"light": ["#D2335A", "#F5B3C1", "#F6F1F1"], "dark": ["#FE6E87", "#6C4A52", "#190E0F"]}, "banane": {"light": ["#E2B100", "#F6E39A", "#F5F3E6"], "dark": ["#E8B716", "#5F552F", "#151107"]}, "prune": {"light": ["#6B2D5C", "#F1E4EE", "#F7F3F6"], "dark": ["#D08BBE", "#3A2536", "#211A20"]}};const n={farine:"Farine",tomate:"Tomate",potager:"Potager",myrtille:"Myrtille",fraise:"Fraise",banane:"Banane",prune:"Prune"};Object.keys(c).forEach(k=>c[k].l=n[k]);return c})();
-/* 0.93h · theme change = ink spreading (Serena): the new theme appears inside an irregular ink blot that grows from the tapped swatch and recolours
-   the screen as it spreads; the screen never disappears (View Transition: old view below, new view clipped by the blot, wavy edge settling as it grows).
-   ~750 ms, clip-path only. Without View Transitions (old iOS) or with reduced motion: the theme changes at once. */
+/* 0.93h · theme change = ink spreading (Serena): the new theme tints the screen outward from the tapped swatch, element by element, like ink
+   soaking in; the screen stays live and visible (no overlay, no frozen snapshot). How: each visible element gets --thd = delay from the distance
+   between the tap and its nearest edge (+ a wavy edge from the angle), html.think turns on colour-only transitions with that delay, then the new
+   theme's tokens are set WITHOUT re-rendering (a re-render would make new nodes that skip the transitions); render() runs once it's done.
+   Reduced motion: instant. */
 function themeInk(k,btn){const P=prefs();const cur=LOOKS[P.look]?P.look:"farine";if(!LOOKS[k]||cur===k)return;
- const apply=()=>{P.look=k;save("core");applyTheme();render()};const root=document.documentElement;
- if(RM()||!btn||!document.startViewTransition||root.classList.contains("thvt")){apply();return}
+ const root=document.documentElement;const fin=()=>{root.classList.remove("think");render()};
+ if(RM()||!btn||root.classList.contains("think")){P.look=k;save("core");applyTheme();render();return}
  const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,W=innerWidth,H=innerHeight;
- const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y)),ph=Math.random()*6.283,N=60;
- const blot=(s,w)=>"polygon("+Array.from({length:N},(_,i)=>{const t=i/N*6.283;const rr=R*s*(1+w*(.1*Math.sin(3*t+ph)+.07*Math.sin(5*t+ph*1.7)+.05*Math.sin(11*t+ph*.6)));return (x+rr*Math.cos(t)).toFixed(1)+"px "+(y+rr*Math.sin(t)).toFixed(1)+"px"}).join(",")+")";
- root.classList.add("thvt");let vt;try{vt=document.startViewTransition(apply)}catch(_){root.classList.remove("thvt");apply();return}
- vt.ready.then(()=>{root.animate({clipPath:[blot(.02,1),blot(.16,1.5),blot(.45,1.2),blot(.85,.7),blot(1.3,.25)]},{duration:760,easing:"cubic-bezier(.33,.0,.2,1)",fill:"both",pseudoElement:"::view-transition-new(root)"})}).catch(()=>{});
- vt.finished.finally(()=>root.classList.remove("thvt"))}
+ const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y)),ph=Math.random()*6.283,SPAN=620;
+ document.querySelectorAll("body *").forEach(e=>{const q=e.getBoundingClientRect();if(!q.width||q.bottom<0||q.top>H||q.right<0||q.left>W){e.style.removeProperty("--thd");return}
+  const nx=Math.max(q.left,Math.min(x,q.right)),ny=Math.max(q.top,Math.min(y,q.bottom)),dx=nx-x,dy=ny-y,t=Math.atan2(dy,dx);
+  const d=Math.hypot(dx,dy)*(1+.16*Math.sin(3*t+ph)+.1*Math.sin(5*t+ph*1.7)+.06*Math.sin(11*t+ph*.6));
+  e.style.setProperty("--thd",Math.max(0,Math.round(d/R*SPAN))+"ms")});
+ root.classList.add("think");void root.offsetWidth;
+ P.look=k;save("core");applyTheme();root.classList.remove("theme-switching");
+ document.querySelectorAll(".thsw").forEach(b=>{const on=b===btn;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+ setTimeout(()=>{fin();document.querySelectorAll("[style*='--thd']").forEach(e=>e.style.removeProperty("--thd"))},SPAN*1.25+MT.std+80)}
 let settingsOpen=false;
 const swDefaults=()=>({on:false,ml:500,wait:30,kcal:3});
 function setGym(g){const P=prefs();P.gym=g;P.sw=Object.assign(swDefaults(),P.sw||{});save("core");render()}
