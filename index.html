@@ -1646,9 +1646,9 @@ body.tson #app{box-shadow:0 0 28px rgb(0 0 0 / 12%)}
 .dd{color:#fff}
 #app a:not([class]){color:var(--plum)}
 .lrwarn{color:color-mix(in oklch,var(--warn) 70%,var(--ink))}
-/* theme change ink blot/* theme change ink blot (themeInk) */
-#thinkov{position:fixed;inset:0;z-index:3000;overflow:hidden;pointer-events:auto;contain:strict}
-#thinkov i{position:absolute;display:block;will-change:transform}
+/* theme change ink blot/* theme change ink spreading (themeInk): the View Transition's own cross-fade is off, the new view is revealed by a clip-path blot */
+html.thvt::view-transition-old(root),html.thvt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.thvt::view-transition-new(root){z-index:2}
 /* theme picker (Settings › Appearance › Theme) */
 .thpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr));gap:.5rem}
 .thsw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:64px;padding:.5rem .25rem;border-radius:var(--r-in-card,7px);background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:600;font-size:.85rem}
@@ -6963,23 +6963,18 @@ function applyTheme(){try{const m=prefs().theme||"system";const root=document.do
  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content",pk==="prune"?c1:LOOKS[pk][dark?"dark":"light"][2])}catch(e){}}
 /* 0.93h · the 7 colour themes: [main, soft, paper] light / dark, for the picker swatches and theme-color (tokens in <style id="bk-themes">) */
 const LOOKS=(()=>{const c={"farine": {"light": ["#3E3D39", "#D3D0C8", "#F4F4F2"], "dark": ["#CFCCC4", "#55534E", "#161615"]}, "tomate": {"light": ["#CF3B23", "#F4A774", "#F4F2EC"], "dark": ["#FF745B", "#734B30", "#1A0E0C"]}, "potager": {"light": ["#2F6B4F", "#A8CFAE", "#EEF0E8"], "dark": ["#78B495", "#475B4A", "#09140F"]}, "myrtille": {"light": ["#3D5BD9", "#AFBDF5", "#F1F2F6"], "dark": ["#7F9FFE", "#4C5471", "#0E111B"]}, "fraise": {"light": ["#D2335A", "#F5B3C1", "#F6F1F1"], "dark": ["#FE6E87", "#6C4A52", "#190E0F"]}, "banane": {"light": ["#E2B100", "#F6E39A", "#F5F3E6"], "dark": ["#E8B716", "#5F552F", "#151107"]}, "prune": {"light": ["#6B2D5C", "#F1E4EE", "#F7F3F6"], "dark": ["#D08BBE", "#3A2536", "#211A20"]}};const n={farine:"Farine",tomate:"Tomate",potager:"Potager",myrtille:"Myrtille",fraise:"Fraise",banane:"Banane",prune:"Prune"};Object.keys(c).forEach(k=>c[k].l=n[k]);return c})();
-/* 0.93h · theme change = an ink blot (Serena): the new theme's accent spreads from the tapped swatch with a few droplets until it covers the screen,
-   the theme switches underneath, then the ink fades off to reveal it. Transform / opacity only, taps blocked while it runs, instant with reduced motion. */
+/* 0.93h · theme change = ink spreading (Serena): the new theme appears inside an irregular ink blot that grows from the tapped swatch and recolours
+   the screen as it spreads; the screen never disappears (View Transition: old view below, new view clipped by the blot, wavy edge settling as it grows).
+   ~750 ms, clip-path only. Without View Transitions (old iOS) or with reduced motion: the theme changes at once. */
 function themeInk(k,btn){const P=prefs();const cur=LOOKS[P.look]?P.look:"farine";if(!LOOKS[k]||cur===k)return;
- const apply=()=>{P.look=k;save("core");applyTheme();render()};
- if(RM()||!btn||!document.body.animate||document.getElementById("thinkov")){apply();return}
+ const apply=()=>{P.look=k;save("core");applyTheme();render()};const root=document.documentElement;
+ if(RM()||!btn||!document.startViewTransition||root.classList.contains("thvt")){apply();return}
  const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,W=innerWidth,H=innerHeight;
- const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))*1.18,ink=LOOKS[k][isDarkNow()?"dark":"light"][0];
- const ov=document.createElement("div");ov.id="thinkov";ov.setAttribute("aria-hidden","true");
- const blob=(sz,cx,cy,rad)=>{const b=document.createElement("i");b.style.cssText=`left:${cx-sz/2}px;top:${cy-sz/2}px;width:${sz}px;height:${sz}px;background:${ink};border-radius:${rad}`;ov.appendChild(b);return b};
- const main=blob(R*2,x,y,"47% 53% 44% 56% / 55% 42% 58% 45%"),drops=[];
- for(let i=0;i<7;i++){const a=i/7*Math.PI*2+Math.random()*.6,d=40+Math.random()*90,sz=10+Math.random()*26;drops.push([blob(sz,x+Math.cos(a)*d,y+Math.sin(a)*d,"50% 45% 55% 48% / 48% 55% 45% 52%"),i])}
- document.body.appendChild(ov);
- drops.forEach(([b,i])=>b.animate([{transform:"scale(0)"},{transform:"scale(1.15)",offset:.6},{transform:"scale(1)"}],{duration:260,delay:40+i*25,easing:EZ.out,fill:"both"}));
- const a=main.animate([{transform:"scale(.015) rotate(-24deg)"},{transform:"scale(.42) rotate(-6deg)",offset:.45},{transform:"scale(1) rotate(8deg)"}],{duration:460,easing:"cubic-bezier(.45,.05,.25,1)",fill:"both"});
- const done=()=>{try{ov.remove()}catch(_){}};
- a.onfinish=()=>{apply();requestAnimationFrame(()=>{const f=ov.animate([{opacity:1},{opacity:0}],{duration:MT.large,easing:EZ.out,fill:"both"});f.onfinish=done;setTimeout(done,MT.large+300)})};
- setTimeout(()=>{if(P.look!==k)apply();done()},1600)}
+ const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y)),ph=Math.random()*6.283,N=60;
+ const blot=(s,w)=>"polygon("+Array.from({length:N},(_,i)=>{const t=i/N*6.283;const rr=R*s*(1+w*(.1*Math.sin(3*t+ph)+.07*Math.sin(5*t+ph*1.7)+.05*Math.sin(11*t+ph*.6)));return (x+rr*Math.cos(t)).toFixed(1)+"px "+(y+rr*Math.sin(t)).toFixed(1)+"px"}).join(",")+")";
+ root.classList.add("thvt");let vt;try{vt=document.startViewTransition(apply)}catch(_){root.classList.remove("thvt");apply();return}
+ vt.ready.then(()=>{root.animate({clipPath:[blot(.02,1),blot(.16,1.5),blot(.45,1.2),blot(.85,.7),blot(1.3,.25)]},{duration:760,easing:"cubic-bezier(.33,.0,.2,1)",fill:"both",pseudoElement:"::view-transition-new(root)"})}).catch(()=>{});
+ vt.finished.finally(()=>root.classList.remove("thvt"))}
 let settingsOpen=false;
 const swDefaults=()=>({on:false,ml:500,wait:30,kcal:3});
 function setGym(g){const P=prefs();P.gym=g;P.sw=Object.assign(swDefaults(),P.sw||{});save("core");render()}
