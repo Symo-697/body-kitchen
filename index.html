@@ -1646,6 +1646,9 @@ body.tson #app{box-shadow:0 0 28px rgb(0 0 0 / 12%)}
 .dd{color:#fff}
 #app a:not([class]){color:var(--plum)}
 .lrwarn{color:color-mix(in oklch,var(--warn) 70%,var(--ink))}
+/* theme change ink blot/* theme change ink blot (themeInk) */
+#thinkov{position:fixed;inset:0;z-index:3000;overflow:hidden;pointer-events:auto;contain:strict}
+#thinkov i{position:absolute;display:block;will-change:transform}
 /* theme picker (Settings › Appearance › Theme) */
 .thpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr));gap:.5rem}
 .thsw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:64px;padding:.5rem .25rem;border-radius:var(--r-in-card,7px);background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:600;font-size:.85rem}
@@ -6960,6 +6963,23 @@ function applyTheme(){try{const m=prefs().theme||"system";const root=document.do
  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content",pk==="prune"?c1:LOOKS[pk][dark?"dark":"light"][2])}catch(e){}}
 /* 0.93h · the 7 colour themes: [main, soft, paper] light / dark, for the picker swatches and theme-color (tokens in <style id="bk-themes">) */
 const LOOKS=(()=>{const c={"farine": {"light": ["#3E3D39", "#D3D0C8", "#F4F4F2"], "dark": ["#CFCCC4", "#55534E", "#161615"]}, "tomate": {"light": ["#CF3B23", "#F4A774", "#F4F2EC"], "dark": ["#FF745B", "#734B30", "#1A0E0C"]}, "potager": {"light": ["#2F6B4F", "#A8CFAE", "#EEF0E8"], "dark": ["#78B495", "#475B4A", "#09140F"]}, "myrtille": {"light": ["#3D5BD9", "#AFBDF5", "#F1F2F6"], "dark": ["#7F9FFE", "#4C5471", "#0E111B"]}, "fraise": {"light": ["#D2335A", "#F5B3C1", "#F6F1F1"], "dark": ["#FE6E87", "#6C4A52", "#190E0F"]}, "banane": {"light": ["#E2B100", "#F6E39A", "#F5F3E6"], "dark": ["#E8B716", "#5F552F", "#151107"]}, "prune": {"light": ["#6B2D5C", "#F1E4EE", "#F7F3F6"], "dark": ["#D08BBE", "#3A2536", "#211A20"]}};const n={farine:"Farine",tomate:"Tomate",potager:"Potager",myrtille:"Myrtille",fraise:"Fraise",banane:"Banane",prune:"Prune"};Object.keys(c).forEach(k=>c[k].l=n[k]);return c})();
+/* 0.93h · theme change = an ink blot (Serena): the new theme's accent spreads from the tapped swatch with a few droplets until it covers the screen,
+   the theme switches underneath, then the ink fades off to reveal it. Transform / opacity only, taps blocked while it runs, instant with reduced motion. */
+function themeInk(k,btn){const P=prefs();const cur=LOOKS[P.look]?P.look:"farine";if(!LOOKS[k]||cur===k)return;
+ const apply=()=>{P.look=k;save("core");applyTheme();render()};
+ if(RM()||!btn||!document.body.animate||document.getElementById("thinkov")){apply();return}
+ const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,W=innerWidth,H=innerHeight;
+ const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))*1.18,ink=LOOKS[k][isDarkNow()?"dark":"light"][0];
+ const ov=document.createElement("div");ov.id="thinkov";ov.setAttribute("aria-hidden","true");
+ const blob=(sz,cx,cy,rad)=>{const b=document.createElement("i");b.style.cssText=`left:${cx-sz/2}px;top:${cy-sz/2}px;width:${sz}px;height:${sz}px;background:${ink};border-radius:${rad}`;ov.appendChild(b);return b};
+ const main=blob(R*2,x,y,"47% 53% 44% 56% / 55% 42% 58% 45%"),drops=[];
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2+Math.random()*.6,d=40+Math.random()*90,sz=10+Math.random()*26;drops.push([blob(sz,x+Math.cos(a)*d,y+Math.sin(a)*d,"50% 45% 55% 48% / 48% 55% 45% 52%"),i])}
+ document.body.appendChild(ov);
+ drops.forEach(([b,i])=>b.animate([{transform:"scale(0)"},{transform:"scale(1.15)",offset:.6},{transform:"scale(1)"}],{duration:260,delay:40+i*25,easing:EZ.out,fill:"both"}));
+ const a=main.animate([{transform:"scale(.015) rotate(-24deg)"},{transform:"scale(.42) rotate(-6deg)",offset:.45},{transform:"scale(1) rotate(8deg)"}],{duration:460,easing:"cubic-bezier(.45,.05,.25,1)",fill:"both"});
+ const done=()=>{try{ov.remove()}catch(_){}};
+ a.onfinish=()=>{apply();requestAnimationFrame(()=>{const f=ov.animate([{opacity:1},{opacity:0}],{duration:MT.large,easing:EZ.out,fill:"both"});f.onfinish=done;setTimeout(done,MT.large+300)})};
+ setTimeout(()=>{if(P.look!==k)apply();done()},1600)}
 let settingsOpen=false;
 const swDefaults=()=>({on:false,ml:500,wait:30,kcal:3});
 function setGym(g){const P=prefs();P.gym=g;P.sw=Object.assign(swDefaults(),P.sw||{});save("core");render()}
@@ -6977,7 +6997,7 @@ function vSettings(){const m=prefs().theme||"system",pal=prefs().palette||"plum"
  <h2>Language</h2><div class="box"><div class="chips">${[["en","English"],["fr","Français"]].map(([k,l])=>`<button class="chip ${LANG()===k?"on":""}" translate="no" onclick="setLang('${k}')">${l}</button>`).join("")}</div></div>
  <h2>Appearance</h2><div class="box"><div class="seg cmp">${[["system",LL("System","Système")],["light",LL("Light","Clair")],["dark",LL("Dark","Sombre")],["auto","Auto"]].map(([k,l])=>`<button class="${m===k?"on":""}" onclick="prefs().theme='${k}';save('core');applyTheme();render()">${l}</button>`).join("")}</div>
  ${m==="auto"?`<div class="row" style="justify-content:center;gap:.5rem;margin-top:.6rem;flex-wrap:nowrap"><span>🌙</span><input type="time" style="width:auto" value="${esc(prefs().darkFrom||"20:00")}" onchange="prefs().darkFrom=this.value;save('core');applyTheme();render()"><span class="muted">→</span><span>☀️</span><input type="time" style="width:auto" value="${esc(prefs().darkTo||"07:00")}" onchange="prefs().darkTo=this.value;save('core');applyTheme();render()"></div>`:""}
- <label style="margin-top:.8rem">${LL("Theme","Thème")}</label><div class="thpick" role="radiogroup" aria-label="${LL("Theme","Thème")}">${Object.entries(LOOKS).map(([k,v])=>{const c=v[isDarkNow()?"dark":"light"];const on=(LOOKS[prefs().look]?prefs().look:"farine")===k;return `<button class="thsw ${on?"on":""}" role="radio" aria-checked="${on}" onclick="prefs().look='${k}';save('core');applyTheme();render()"><i style="background:linear-gradient(135deg,${c[0]} 0 50%,${c[1]} 50% 100%)"></i><span>${v.l}</span></button>`}).join("")}</div>
+ <label style="margin-top:.8rem">${LL("Theme","Thème")}</label><div class="thpick" role="radiogroup" aria-label="${LL("Theme","Thème")}">${Object.entries(LOOKS).map(([k,v])=>{const c=v[isDarkNow()?"dark":"light"];const on=(LOOKS[prefs().look]?prefs().look:"farine")===k;return `<button class="thsw ${on?"on":""}" role="radio" aria-checked="${on}" onclick="themeInk('${k}',this)"><i style="background:linear-gradient(135deg,${c[0]} 0 50%,${c[1]} 50% 100%)"></i><span>${v.l}</span></button>`}).join("")}</div>
  </div>
  <div class="box setrow" style="margin-top:1.2rem"><span>🌙 ${LL("Usual bedtime","Heure du coucher")} <button class="x" aria-label="Info" style="font-size:1rem;padding:0 .3rem" onclick="stDlg('<p>'+LL('Used for caffeine warnings and to order Today through the day.','Sert aux alertes caféine et à organiser l’écran Aujourd’hui.')+'</p>')">ⓘ</button></span><input type="time" value="${esc(prefs().bedtime||"23:00")}" onchange="prefs().bedtime=this.value;save('core')"></div>`;
  h+=profileBoxHTML();
