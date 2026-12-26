@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Body & Kitchen</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#6B2D5C">
+<meta name="theme-color" content="#F4F4F2">
+<script>/* 0.93h · theme before first paint: bk-look = {p: palette, m: system|light|dark|auto, f, t} mirrored by applyTheme(); the real setting lives in S.core.prefs (backups) */
+(function(){var p="farine",d=false;try{var L=JSON.parse(localStorage.getItem("bk-look")||"{}");p=L.p||p;var m=L.m||"system";
+if(m==="dark")d=true;else if(m==="light")d=false;else if(m==="auto"&&L.f){var n=new Date(),x=n.getHours()*60+n.getMinutes(),q=function(s){var a=s.split(":");return a[0]*60+ +a[1]},f=q(L.f),t=q(L.t||"07:00");d=f>t?(x>=f||x<t):(x>=f&&x<t)}else d=matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}
+var r=document.documentElement;r.setAttribute("data-pal",p);r.setAttribute("data-mode",d?"dark":"light");if(L&&L.m&&L.m!=="system")r.setAttribute("data-theme",d?"dark":"light")})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1612,6 +1616,49 @@ body.tson #app{box-shadow:0 0 28px rgb(0 0 0 / 12%)}
 /* 0.93g (🐞 chat 2): at 320 px the live workout header (2 icons, Focus, ⋯, Finish) was 29 px wider than the screen and pushed Finish out (since the Focus toggle joined the header, 0.84a; rule 2): tighter gaps and side padding under 360 px, same heights / tap areas */
 @media (max-width:359px){.livehead{gap:4px}.livehead .focustog{padding-inline:7px}.livehead>button:not(.iconbtn):not(.focustog){padding-inline:12px}}
 </style>
+<style id="bk-themes">
+/* ===== 0.93h · colour themes on the current look (HQ spec claude/bk-palettes-spec.md) =====
+   7 user themes: Farine (default), Tomate, Potager, Myrtille, Fraise, Banane (values = claude/bk-identity-spec.md § 2) + Prune (= the plum look, no override).
+   :root gets data-pal (theme key) and data-mode (light|dark) from applyTheme() and from the early script in <head> (localStorage "bk-look").
+   Roles: --paper (page) --card --raised (sheets) --ink --ink-2 (secondary text) --main (accent) --main-t (accent as text / fill: ≥ 4.6:1 on paper, card and tint)
+   --on-main-t (text on it) --main-soft (soft accent) --tint (soft mixed into card). They feed the old names below, so every screen recolours with its layout untouched.
+   Functional colours (macros --p / --c / --f, --sage, --warn, --over, body maps, day colours) are NOT themed; Tomate / Fraise get a plum --over so "over target" never looks like the accent.
+   New theme: add its 2 token lines here + an entry in LOOKS (JS). Only colours here: no shadows, fonts, sizes or motion. */
+:root[data-pal="farine"][data-mode="light"]{--paper:#F4F4F2;--card:#FBFBFA;--raised:#FBFBFA;--ink:#1F1F1D;--ink-2:#5E5C57;--main:#3E3D39;--on-main:#FFFFFF;--main-t:#3E3D39;--on-main-t:#FFFFFF;--main-soft:#D3D0C8;--tint:#EFEEEB}
+:root[data-pal="farine"][data-mode="dark"]{--paper:#161615;--card:#20201E;--raised:#2A2A27;--ink:#EEEDEA;--ink-2:#B5B3AE;--main:#CFCCC4;--on-main:#161615;--main-t:#CFCCC4;--on-main-t:#161615;--main-soft:#55534E;--tint:#373633}
+:root[data-pal="tomate"][data-mode="light"]{--paper:#FEEAE6;--card:#FEFBFA;--raised:#FEFBFA;--ink:#22201C;--ink-2:#5F5A52;--main:#CF3B23;--on-main:#FFFFFF;--main-t:#C12C13;--on-main-t:#FFFFFF;--main-soft:#F4A774;--tint:#FDE2D2;--over:oklch(45% .15 330)}
+:root[data-pal="tomate"][data-mode="dark"]{--paper:#1C0D0A;--card:#291814;--raised:#37231F;--ink:#F2EDEC;--ink-2:#B7ABA8;--main:#FF745B;--on-main:#1C0D0A;--main-t:#FF745B;--on-main-t:#1C0D0A;--main-soft:#734B30;--tint:#492E21;--over:oklch(74% .12 330)}
+:root[data-pal="potager"][data-mode="light"]{--paper:#E3F4EA;--card:#FAFCFB;--raised:#FAFCFB;--ink:#1D2A22;--ink-2:#56635A;--main:#2F6B4F;--on-main:#FFFFFF;--main-t:#2F6B4F;--on-main-t:#FFFFFF;--main-soft:#A8CFAE;--tint:#E1EEE4}
+:root[data-pal="potager"][data-mode="dark"]{--paper:#06150E;--card:#0F2118;--raised:#1A2E24;--ink:#EBF0ED;--ink-2:#A6B1AB;--main:#78B495;--on-main:#06150E;--main-t:#78B495;--on-main-t:#06150E;--main-soft:#475B4A;--tint:#273A2D}
+:root[data-pal="myrtille"][data-mode="light"]{--paper:#E9EFFF;--card:#FBFCFE;--raised:#FBFCFE;--ink:#1B1E2B;--ink-2:#575C6E;--main:#3D5BD9;--on-main:#FFFFFF;--main-t:#3D5BD9;--on-main-t:#FFFFFF;--main-soft:#AFBDF5;--tint:#E4E9FC}
+:root[data-pal="myrtille"][data-mode="dark"]{--paper:#0C111E;--card:#171C2B;--raised:#222839;--ink:#EDEEF3;--ink-2:#AAAEB8;--main:#7F9FFE;--on-main:#0C111E;--main-t:#7F9FFE;--on-main-t:#0C111E;--main-soft:#4C5471;--tint:#2E3449}
+:root[data-pal="fraise"][data-mode="light"]{--paper:#FEE9EB;--card:#FEFBFB;--raised:#FEFBFB;--ink:#2A1D20;--ink-2:#6B5A5E;--main:#D2335A;--on-main:#FFFFFF;--main-t:#C52450;--on-main-t:#FFFFFF;--main-soft:#F5B3C1;--tint:#FDE5E9;--over:oklch(45% .15 330)}
+:root[data-pal="fraise"][data-mode="dark"]{--paper:#1C0C0E;--card:#291719;--raised:#372225;--ink:#F2EDED;--ink-2:#B7AAAB;--main:#FE6E87;--on-main:#1C0C0E;--main-t:#FE6E87;--on-main-t:#1C0C0E;--main-soft:#6C4A52;--tint:#462D31;--over:oklch(74% .12 330)}
+:root[data-pal="banane"][data-mode="light"]{--paper:#F5EFDF;--card:#FDFCF9;--raised:#FDFCF9;--ink:#26231A;--ink-2:#66604E;--main:#E2B100;--on-main:#26231A;--main-t:#846706;--on-main-t:#FFFFFF;--main-soft:#F6E39A;--tint:#FBF5DE}
+:root[data-pal="banane"][data-mode="dark"]{--paper:#171104;--card:#231C0C;--raised:#2F2816;--ink:#F0EEEA;--ink-2:#B2AEA3;--main:#E8B716;--on-main:#171104;--main-t:#E8B716;--on-main-t:#171104;--main-soft:#5F552F;--tint:#3D341B}
+:root[data-pal]:not([data-pal="prune"]){
+  --bg:var(--paper);--surface-2:var(--raised);--muted:var(--ink-2);
+  --line:color-mix(in oklch,var(--ink) 13%,transparent);--line-strong:color-mix(in oklch,var(--ink) 22%,transparent);
+  --plum:var(--main-t);--plum-soft:var(--tint);--on-accent:var(--on-main-t)}
+/* text-safe pairs in the themes (Prune unchanged): an active chip sits on --tint, where --main-t is ≥ 4.6:1 */
+:root[data-pal]:not([data-pal="prune"]) .chip.on{background:var(--plum-soft)}
+/* every theme incl. Prune: day letters white on their (dcFix-darkened) day colour, also in dark mode; plain links in the accent; the left / right gap warning readable as text */
+.dd{color:#fff}
+#app a:not([class]){color:var(--plum)}
+.lrwarn{color:color-mix(in oklch,var(--warn) 70%,var(--ink))}
+/* theme change ink blot/* theme / light-dark change ink spreading (inkSwitch): colour-only transitions, each element delayed by its distance from the tap (--thd) */
+html.think,html.think body,html.think *,html.think *::before,html.think *::after{transition-property:background-color,color,border-color,outline-color,fill,stroke,box-shadow,text-decoration-color!important;transition-duration:var(--t-std,260ms)!important;transition-timing-function:ease-out!important;transition-delay:var(--thd,0ms)!important}
+#inkov{position:fixed;inset:0;z-index:3000;pointer-events:none;contain:strict}
+#inkov svg{display:block}#inkov .inkg{will-change:transform}
+/* theme picker (Settings › Appearance › Theme) */
+.thpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr));gap:.5rem}
+.thsw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:64px;padding:.5rem .25rem;border-radius:var(--r-in-card,7px);background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:600;font-size:.85rem}
+.thsw:active{box-shadow:none}
+.thsw.on{border-color:var(--ink);background:var(--plum-soft)}
+.thsw.on::after{content:"✓";position:absolute;top:3px;right:6px;font-size:.75rem;font-weight:800;color:var(--ink)}
+.thsw i{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--ink) 18%,transparent)}
+.thsw span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+</style>
 </head>
 <body>
 <main id="app"></main>
@@ -2352,7 +2399,7 @@ function injuryTips(ex){const t=norm(S.core.profile.injuries);if(!t.trim())retur
 
 /* ---------- render ---------- */
 const PAL6=["#8E44AD","#16A085","#D35400","#2C3E50","#C0392B","#27AE60","#2980B9","#AD7B1F"];
-function ensureColors(){Object.keys(S.core.workout||{}).forEach(k=>{const w=S.core.workout[k];if(w.col)DAYCOL[k]=w.col;else if(!DAYCOL[k])DAYCOL[k]=PAL6[(k.charCodeAt(0)-65)%PAL6.length]})}
+function ensureColors(){Object.keys(S.core.workout||{}).forEach(k=>{const w=S.core.workout[k];if(w.col)DAYCOL[k]=dcFix(w.col);else if(!DAYCOL[k])DAYCOL[k]=dcFix(PAL6[(k.charCodeAt(0)-65)%PAL6.length])})}
 function migRecomp(){try{if(S.core.migRecomp||typeof setupOn!=="undefined"&&setupOn)return;const a=(S.core.setup||{}).answers||{};const h=+S.core.profile.height/100,w=latestWeight();S.core.migRecomp=1;
  if(a.goal==="recomp"&&S.core.phase.name==="build"&&!S.core.phase.miniCut&&h&&w&&!S.core.phasePlan){const k=w/(h*h)>=25&&!S.core.profile.noDeficit?"cut":"recomp";switchPhase(k,S.core.phase.pace);save("core");setTimeout(()=>toast(k==="cut"?"Your goal is to lose fat and build muscle, so your phase is now Fat loss: a deficit instead of a surplus. Your calories and carbs are lower.":"Your goal is to lose fat and build muscle, so your phase is now Recomposition: a small deficit instead of a surplus. Your calories and carbs are lower."),600)}else save("core")}catch(e){}}
 function migHS(){try{const M={"Hammer Strength Abdominal Crunch":"Abdominal Crunch Machine","Hammer Strength MTS Abdominal Crunch":"MTS Abdominal Crunch Machine"};CRUNCH_DUPS.forEach(n=>M[n]="Abdominal Crunch Machine");const c=S.core;if(!c)return;let ch=false;
@@ -4624,7 +4671,7 @@ function lrSess(name){const out=[];(S.core.lifts[name]||[]).forEach(h=>{const se
   if(best.L&&best.R){const wl=best.L.w,wr=best.R.w;out.push({date:h.date,sid:h.sid,L:best.L,R:best.R,d:(best.L.v-best.R.v)/Math.max(best.L.v,best.R.v)*100,odd:!!(wl&&wr&&Math.max(wl,wr)/Math.min(wl,wr)>=2.5)})}});return out}
 function lrHTML(){const rows=[];for(const name of Object.keys(S.core.lifts||{})){const ss=lrSess(name).filter(x=>!x.odd).slice(-4);if(ss.length)rows.push([name,ss.reduce((a,x)=>a+x.d,0)/ss.length])}
  if(!rows.length)return"";rows.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
- return`<div class="box"><h3>Left vs right</h3>${rows.slice(0,8).map(([n,d])=>{const big=Math.abs(d)>=8;return`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;padding:.25rem 0;cursor:pointer" onclick="lrDetail(${esc(JSON.stringify(n))})"><span style="min-width:0">${esc(n)}</span><b style="${big?"color:var(--warn)":"color:var(--muted)"}">${Math.abs(d)<3?LL("balanced","équilibré"):`${d>0?LL("Left","Gauche"):LL("Right","Droite")} +${Math.round(Math.abs(d))}%`} ›</b></div>`}).join("")}${rows.some(r=>Math.abs(r[1])>=8)?`<p class="muted" style="font-size:.78rem;margin:.3rem 0 0">${LL("Start with the weaker side and match its reps on the other.","Commence par le côté faible et fais le même nombre de reps de l'autre.")}</p>`:""}</div>`}
+ return`<div class="box"><h3>Left vs right</h3>${rows.slice(0,8).map(([n,d])=>{const big=Math.abs(d)>=8;return`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;padding:.25rem 0;cursor:pointer" onclick="lrDetail(${esc(JSON.stringify(n))})"><span style="min-width:0">${esc(n)}</span><b class="${big?"lrwarn":""}" style="${big?"":"color:var(--muted)"}">${Math.abs(d)<3?LL("balanced","équilibré"):`${d>0?LL("Left","Gauche"):LL("Right","Droite")} +${Math.round(Math.abs(d))}%`} ›</b></div>`}).join("")}${rows.some(r=>Math.abs(r[1])>=8)?`<p class="muted" style="font-size:.78rem;margin:.3rem 0 0">${LL("Start with the weaker side and match its reps on the other.","Commence par le côté faible et fais le même nombre de reps de l'autre.")}</p>`:""}</div>`}
 function lrDetail(name){const ss=lrSess(name).slice(-6).reverse();const f=x=>`${x.w?x.w+" kg × ":""}${x.r}`;
  openSheet(`<h3 style="margin:0 0 .2rem">${esc(name)}</h3><p class="muted" style="margin:0 0 .6rem;font-size:.8rem">${LL("Best set per side, each session","Meilleure série par côté, à chaque séance")}</p>
  <div class="row" style="flex-wrap:nowrap;font-size:.75rem;color:var(--muted);padding:.2rem 0"><span style="flex:1.2">${LL("Date","Date")}</span><span style="flex:1;text-align:center">${LL("Left","Gauche")}</span><span style="flex:1;text-align:center">${LL("Right","Droite")}</span><span style="flex:.7;text-align:right">Δ</span></div>
@@ -4904,7 +4951,9 @@ function startEmpty(){if(A()){toast("Finish or discard the workout in progress f
 function startCardio(i){const c=cardioFor(i)||CARDIO_DEF;if(A()){toast("Finish or discard the workout in progress first.");return}
  S.core.active={day:"CARDIO",start:Date.now(),notes:"",photo:null,rest:null,ex:[newLiveEx(c.name||CARDIO_DEF.name,1,String(c.mins||CARDIO_DEF.mins))]};S.core.active.ex[0].open=true;S.core.active.ex[0].cStart=Date.now();save("core");tab="train";trainView="live";render();startTicker()}
 /* ---------- workout calendar & log ---------- */
-const DAYCOL={A:"#E0793A",B:"#6B2D5C",C:"#4F7A5A",D:"#5B7CE0",E:"#C28A1E",F:"#B0457A",CARDIO:"#2BA3A3",H:"#7A7A8C",FREE:"#555B6E"};
+/* 0.93h · audit M1: day colours carry white letters, so each is darkened (same hue) until white text is ≥ 4.6:1. Every way a day colour is set goes through dcFix. */
+function dcFix(h){try{if(typeof h!=="string"||!/^#[0-9a-f]{6}$/i.test(h))return h;let r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);const L=()=>[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);let n=0;while(1.05/(L()+.05)<4.6&&n++<60){r*=.97;g*=.97;b*=.97}return n?"#"+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""):h}catch(_){return h}}
+const DAYCOL={A:"#E0793A",B:"#6B2D5C",C:"#4F7A5A",D:"#5B7CE0",E:"#C28A1E",F:"#B0457A",CARDIO:"#2BA3A3",H:"#7A7A8C",FREE:"#555B6E"};Object.keys(DAYCOL).forEach(k=>DAYCOL[k]=dcFix(DAYCOL[k]));
 function weekDate(i,base){const m=new Date(mondayOf(base||today())+"T12:00");m.setDate(m.getDate()+i);return m.toLocaleDateString("sv-SE")}
 let calOff=0,calSel=null,sessEdit=null;
 function calJump(v){if(!v)return;if(v>today())v=today();const n=new Date(today()+"T12:00"),d=new Date(v+"T12:00");calOff=Math.max(0,(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth());calSel=v;render()}
@@ -6886,7 +6935,7 @@ function setupBackupHTML(){let h="";
  return h}
 
 /* ---------- settings, appearance & palettes ---------- */
-const APP_VERSION="0.93g beta";
+const APP_VERSION="0.93h beta";
 const PALETTES={plum:{l:"Plum (default)",light:["#6B2D5C","#F1E4EE","#E0793A"],dark:["#D08BBE","#3A2536","#F0A56E"]},
  ocean:{l:"Ocean",light:["#1F5A85","#E3EEF6","#E07A5F"],dark:["#7FB7E6","#1E3243","#F2A08A"]},
  forest:{l:"Forest",light:["#2F6B4F","#E4F0E9","#D9893B"],dark:["#8CCBA8","#203329","#F0B070"]},
@@ -6905,9 +6954,48 @@ function isDarkNow(){const m=prefs().theme||"system";if(m==="dark")return true;i
  try{return matchMedia("(prefers-color-scheme: dark)").matches}catch(e){return false}}
 function applyTheme(){try{const m=prefs().theme||"system";const root=document.documentElement;root.classList.add("theme-switching");requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove("theme-switching")));const dark=isDarkNow();
  if(m==="system")root.removeAttribute("data-theme");else root.setAttribute("data-theme",dark?"dark":"light");
- const pal=PALETTES[prefs().palette||"plum"]||PALETTES.plum;const [c1,c2,c3]=pal[dark?"dark":"light"];
- root.style.setProperty("--plum",c1);root.style.setProperty("--plum-soft",c2);root.style.setProperty("--apricot",c3);root.style.setProperty("--p",c1);root.style.setProperty("--c",c3);
- const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content",c1)}catch(e){}}
+ /* 0.93h · colour themes: data-pal = prefs().look (default Farine, saved in backups) + data-mode; mirrored to "bk-look" for the early <head> script.
+    Prune = the old plum values inline (exact current look); other themes clear them so the bk-themes tokens apply. Macros --p / --c stay plum / apricot in every theme. */
+ const pk=LOOKS[prefs().look]?prefs().look:"farine";root.setAttribute("data-pal",pk);root.setAttribute("data-mode",dark?"dark":"light");
+ const [c1,c2,c3]=PALETTES.plum[dark?"dark":"light"];
+ if(pk==="prune"){root.style.setProperty("--plum",c1);root.style.setProperty("--plum-soft",c2)}else{root.style.removeProperty("--plum");root.style.removeProperty("--plum-soft")}
+ root.style.setProperty("--apricot",c3);root.style.setProperty("--p",c1);root.style.setProperty("--c",c3);
+ try{localStorage.setItem("bk-look",JSON.stringify({p:pk,m,f:prefs().darkFrom||"",t:prefs().darkTo||""}))}catch(_){}
+ const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content",pk==="prune"?c1:LOOKS[pk][dark?"dark":"light"][2])}catch(e){}}
+/* 0.93h · the 7 colour themes: [main, soft, paper] light / dark, for the picker swatches and theme-color (tokens in <style id="bk-themes">) */
+const LOOKS=(()=>{const c={"farine": {"light": ["#3E3D39", "#D3D0C8", "#F4F4F2"], "dark": ["#CFCCC4", "#55534E", "#161615"]}, "tomate": {"light": ["#CF3B23", "#F4A774", "#FEEAE6"], "dark": ["#FF745B", "#734B30", "#1C0D0A"]}, "potager": {"light": ["#2F6B4F", "#A8CFAE", "#E3F4EA"], "dark": ["#78B495", "#475B4A", "#06150E"]}, "myrtille": {"light": ["#3D5BD9", "#AFBDF5", "#E9EFFF"], "dark": ["#7F9FFE", "#4C5471", "#0C111E"]}, "fraise": {"light": ["#D2335A", "#F5B3C1", "#FEE9EB"], "dark": ["#FE6E87", "#6C4A52", "#1C0C0E"]}, "banane": {"light": ["#E2B100", "#F6E39A", "#F5EFDF"], "dark": ["#E8B716", "#5F552F", "#171104"]}, "prune": {"light": ["#6B2D5C", "#F1E4EE", "#F7F3F6"], "dark": ["#D08BBE", "#3A2536", "#211A20"]}};const n={farine:"Farine",tomate:"Tomate",potager:"Potager",myrtille:"Myrtille",fraise:"Fraise",banane:"Banane",prune:"Prune"};Object.keys(c).forEach(k=>c[k].l=n[k]);return c})();
+/* 0.93h · theme and light / dark changes = ink spreading (Serena): the new colours soak into the screen outward from the tapped button,
+   element by element; the screen stays live and visible (no overlay, no frozen snapshot). inkSwitch(btn, change): each visible element that paints a background
+   (card, button, chip, bar…) gets --thd = delay from its distance to the tap (small elements: nearest edge; big surfaces: their centre, so cards and the page tint as the ink
+   reaches them) + a wavy edge from the angle; text, icons and borders inside inherit their surface's --thd, so they never flip before their card does; html.think turns on colour-only transitions with that delay; change() sets the new tokens WITHOUT
+   re-rendering (new nodes would skip the transitions); the tapped group's .on is moved by hand; render() runs once it's done. Reduced motion: instant. */
+function inkSwitch(btn,change){const root=document.documentElement;
+ /* interruptible (Serena): a new tap during a spread stops the old paint and starts again from the new button; colours already halfway
+    simply continue from where they are (CSS transitions retarget from the current value) */
+ const I=window._ink;if(I){clearTimeout(I.t);clearTimeout(I.t2);try{I.ov&&I.ov.remove()}catch(_){};window._ink=null}
+ if(RM()||!btn){root.classList.remove("think");change();render();return}
+ const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,W=innerWidth,H=innerHeight;
+ const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y)),ph=Math.random()*6.283,SPAN=650,big=W*H*.22;
+ const dl=(px,py)=>{const dx=px-x,dy=py-y,t=Math.atan2(dy,dx);return Math.max(0,Math.round(Math.hypot(dx,dy)*(1+.16*Math.sin(3*t+ph)+.1*Math.sin(5*t+ph*1.7)+.06*Math.sin(11*t+ph*.6))/R*SPAN))+"ms"};
+ root.style.setProperty("--thd",dl(W/2,H/2));
+ document.querySelectorAll("body *").forEach(e=>{const bg=getComputedStyle(e).backgroundColor;if(!bg||bg==="transparent"||/,\s*0\)$|\/\s*0\)$/.test(bg))return;const q=e.getBoundingClientRect();if(!q.width||q.bottom<0||q.top>H||q.right<0||q.left>W)return;
+  e.style.setProperty("--thd",q.width*q.height>big?dl(q.left+q.width/2,Math.max(0,q.top)+(Math.min(H,q.bottom)-Math.max(0,q.top))/2):dl(Math.max(q.left,Math.min(x,q.right)),Math.max(q.top,Math.min(y,q.bottom))))});
+ root.classList.add("think");void root.offsetWidth;const st=window._ink={};
+ change();root.classList.remove("theme-switching");
+ /* the paint itself: a see-through blot with a wet edge in the new accent, same wavy shape as the delays, so its edge is exactly where things recolour.
+    Edge at time τ = (τ/SPAN)·R/(1+n(θ)) → one fixed path scaled from the tap (transform only); pointer-events none: the screen stays usable. */
+ try{const ink=getComputedStyle(root).getPropertyValue("--plum").trim()||"#888",N=120,pts=[];
+  for(let i=0;i<N;i++){const t=i/N*6.283,n=.16*Math.sin(3*t+ph)+.1*Math.sin(5*t+ph*1.7)+.06*Math.sin(11*t+ph*.6),rr=R/(1+n);pts.push((rr*Math.cos(t)).toFixed(1)+","+(rr*Math.sin(t)).toFixed(1))}
+  const ov=document.createElement("div");ov.id="inkov";ov.setAttribute("aria-hidden","true");
+  ov.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g transform="translate(${x} ${y})"><g class="inkg"><path d="M${pts.join("L")}Z" fill="${ink}" fill-opacity=".1" stroke="${ink}" stroke-opacity=".5" stroke-width="16" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></g></svg>`;
+  document.body.appendChild(ov);st.ov=ov;const g=ov.querySelector(".inkg");
+  g.animate([{transform:"scale(0)"},{transform:"scale(1.5)"}],{duration:SPAN*1.5,easing:"linear",fill:"both"});
+  ov.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}],{duration:SPAN*1.5+260,easing:"ease-out",fill:"both"}).onfinish=()=>ov.remove();
+  st.t2=setTimeout(()=>{try{ov.remove()}catch(_){}},SPAN*1.5+800)}catch(_){}
+ const grp=btn.parentElement;if(grp)[...grp.children].forEach(b=>{if(b.tagName!=="BUTTON")return;const on=b===btn;b.classList.toggle("on",on);if(b.hasAttribute("aria-checked"))b.setAttribute("aria-checked",on)});
+ st.t=setTimeout(()=>{if(window._ink===st)window._ink=null;root.classList.remove("think");root.style.removeProperty("--thd");document.querySelectorAll("[style*='--thd']").forEach(e=>e.style.removeProperty("--thd"));render()},SPAN*1.3+260+80)}
+function themeInk(k,btn){const P=prefs();const cur=LOOKS[P.look]?P.look:"farine";if(!LOOKS[k]||cur===k)return;inkSwitch(btn,()=>{P.look=k;save("core");applyTheme()})}
+function modeInk(k,btn){const P=prefs();if((P.theme||"system")===k)return;inkSwitch(btn,()=>{P.theme=k;save("core");applyTheme()})}
 let settingsOpen=false;
 const swDefaults=()=>({on:false,ml:500,wait:30,kcal:3});
 function setGym(g){const P=prefs();P.gym=g;P.sw=Object.assign(swDefaults(),P.sw||{});save("core");render()}
@@ -6923,9 +7011,9 @@ function vSettings(){const m=prefs().theme||"system",pal=prefs().palette||"plum"
  
  <details><summary class="muted" style="font-size:.85rem;cursor:pointer">🔗 ${LL("Links for friends","Liens pour tes amis")}</summary><p class="muted" style="font-size:.8rem;margin:.4rem 0">${LL("Each link opens the app straight in that mode.","Chaque lien ouvre l'appli directement dans ce mode.")}</p>${modeLinksHTML()}</details></div>
  <h2>Language</h2><div class="box"><div class="chips">${[["en","English"],["fr","Français"]].map(([k,l])=>`<button class="chip ${LANG()===k?"on":""}" translate="no" onclick="setLang('${k}')">${l}</button>`).join("")}</div></div>
- <h2>Appearance</h2><div class="box"><div class="seg cmp">${[["system",LL("System","Système")],["light",LL("Light","Clair")],["dark",LL("Dark","Sombre")],["auto","Auto"]].map(([k,l])=>`<button class="${m===k?"on":""}" onclick="prefs().theme='${k}';save('core');applyTheme();render()">${l}</button>`).join("")}</div>
+ <h2>Appearance</h2><div class="box"><div class="seg cmp">${[["system",LL("System","Système")],["light",LL("Light","Clair")],["dark",LL("Dark","Sombre")],["auto","Auto"]].map(([k,l])=>`<button class="${m===k?"on":""}" onclick="modeInk('${k}',this)">${l}</button>`).join("")}</div>
  ${m==="auto"?`<div class="row" style="justify-content:center;gap:.5rem;margin-top:.6rem;flex-wrap:nowrap"><span>🌙</span><input type="time" style="width:auto" value="${esc(prefs().darkFrom||"20:00")}" onchange="prefs().darkFrom=this.value;save('core');applyTheme();render()"><span class="muted">→</span><span>☀️</span><input type="time" style="width:auto" value="${esc(prefs().darkTo||"07:00")}" onchange="prefs().darkTo=this.value;save('core');applyTheme();render()"></div>`:""}
- <label style="margin-top:.8rem">Colour palette</label><div class="chips">${Object.entries(PALETTES).map(([k,v])=>`<button class="chip ${pal===k?"on":""}" onclick="prefs().palette='${k}';save('core');render()"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${v[isDarkNow()?"dark":"light"][0]};margin-right:.35rem;vertical-align:-1px"></span>${v.l}</button>`).join("")}</div>
+ <label style="margin-top:.8rem">${LL("Theme","Thème")}</label><div class="thpick" role="radiogroup" aria-label="${LL("Theme","Thème")}">${Object.entries(LOOKS).map(([k,v])=>{const c=v[isDarkNow()?"dark":"light"];const on=(LOOKS[prefs().look]?prefs().look:"farine")===k;return `<button class="thsw ${on?"on":""}" role="radio" aria-checked="${on}" onclick="themeInk('${k}',this)"><i style="background:linear-gradient(135deg,${c[0]} 0 50%,${c[1]} 50% 100%)"></i><span>${v.l}</span></button>`}).join("")}</div>
  </div>
  <div class="box setrow" style="margin-top:1.2rem"><span>🌙 ${LL("Usual bedtime","Heure du coucher")} <button class="x" aria-label="Info" style="font-size:1rem;padding:0 .3rem" onclick="stDlg('<p>'+LL('Used for caffeine warnings and to order Today through the day.','Sert aux alertes caféine et à organiser l’écran Aujourd’hui.')+'</p>')">ⓘ</button></span><input type="time" value="${esc(prefs().bedtime||"23:00")}" onchange="prefs().bedtime=this.value;save('core')"></div>`;
  h+=profileBoxHTML();

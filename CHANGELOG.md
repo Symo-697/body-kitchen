@@ -2,6 +2,15 @@
 
 Newest first. Each version = one upload of `index.html` + `sw.js` to GitHub.
 
+## 0.93h beta · 2026-12-26 · 7 colour themes, with paint that spreads when you change theme or light / dark
+
+- **7 themes** (HQ spec `claude/bk-palettes-spec.md`, Serena): Farine (neutral, **default for everyone**), Tomate, Potager, Myrtille, Fraise, Banane, and **Prune = the plum look until now**, each in light and dark. Settings › Appearance › Theme: 7 swatches with their name, the chosen one has a dark border + ✓.
+- **Only colours change:** page background (lightly tinted in each theme, cards stay near-white), cards, sheets, text, hairlines and the accent (buttons, active chips, tab bar pill, glows). Layout, fonts, shadows, corners unchanged. Functional colours stay the same in every theme: macros, success, warning, body maps; Tomate / Fraise use a plum "over target" so it never looks like their accent.
+- **How:** `<style id="bk-themes">` (last style block) = role tokens per `:root[data-pal][data-mode]` mapped onto the old names (`--plum` → `--main-t`…); `applyTheme()` sets `data-pal` / `data-mode`, Prune keeps the old inline plum values. Theme saved in `prefs().look` (in backups), copied to localStorage `bk-look` and applied by a small script in `<head>` before the first paint (no flash).
+- **Paint effect (Serena):** a see-through blot in the new accent, with a wet edge, spreads from the tapped button (theme or System / Light / Dark / Auto); everything recolours as its edge passes. The screen stays visible and usable (no overlay, no frozen snapshot); tapping again mid-spread restarts it from the new button. Instant with reduced motion. (`inkSwitch`, `themeInk`, `modeInk`.)
+- **Contrast (audit M1 + spec):** every text ≥ 4.5:1 on 7 pages in the 7 themes, light and dark: day colours darkened just enough for their white letters (`dcFix`, also for custom day colours), day letters white in dark mode too, active chips on the theme tint, left / right warning text, plain links.
+- **Tested** (Chrome, her backup, 390 and 320 px): contrast scan 7 themes × light / dark; Prune pixel-identical to 0.93g except the darker day colours; Focus with rest timer fits (390 × 844, 320 × 568); grow page, sheet, tab bar 74 px; theme kept after reload and in the saved data; paint effect interrupted 3 times in a row ends on the last choice with nothing left over. Not tested on iPhone.
+
 ## 0.93g beta · 2026-12-24 · Fix: Finish fits at 320 px; a tab tapped during a cancelled swipe opens
 
 - **(a) To do 17, found by Claude Code in 0.93c:** at 320 px the live workout header (2 icon buttons, Focus, ⋯, Finish) was 29 px wider than the screen, so Finish stuck out on the right and the page could slide sideways (Serena's rule 2). Cause: the header got too full when the Focus toggle joined it (**0.84a**); measured already in 0.86b (21 px) and wider since. **Fix:** under 360 px the header's gaps go from 8 to 4 px and the Focus / Finish side padding is slightly smaller; heights and tap areas unchanged, nothing changes at 375 / 390 px.
